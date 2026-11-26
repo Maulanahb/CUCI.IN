@@ -990,7 +990,7 @@
                     const errBox = document.getElementById('quick-customer-errors');
                     if (errBox) errBox.classList.add('hidden');
                     const errList = document.getElementById('quick-customer-errors-list');
-                    if (errList) errList.innerHTML = '';
+                    if (errList) errList.replaceChildren();
                     const form = document.getElementById('form-quick-customer');
                     if (form) form.reset();
                     setTimeout(() => {
@@ -1208,7 +1208,7 @@
             spinner.classList.remove('hidden');
             btnText.textContent = 'Menyimpan...';
             errorBox.classList.add('hidden');
-            errorList.innerHTML = '';
+            errorList.replaceChildren();
 
             try {
                 const csrfMeta = document.querySelector('meta[name="csrf-token"]');
@@ -1248,7 +1248,7 @@
 
                     closeQuickCustomerModal();
                 } else if (response.status === 422 && data.errors) {
-                    errorList.innerHTML = '';
+                    errorList.replaceChildren();
                     Object.values(data.errors).forEach(errArray => {
                         errArray.forEach(err => {
                             const li = document.createElement('li');
@@ -1258,11 +1258,17 @@
                     });
                     errorBox.classList.remove('hidden');
                 } else {
-                    errorList.innerHTML = `<li>${data.message || 'Gagal menyimpan data pelanggan.'}</li>`;
+                    errorList.replaceChildren();
+                    const li = document.createElement('li');
+                    li.textContent = data.message || 'Gagal menyimpan data pelanggan.';
+                    errorList.appendChild(li);
                     errorBox.classList.remove('hidden');
                 }
             } catch (err) {
-                errorList.innerHTML = '<li>Terjadi kesalahan koneksi. Silakan coba lagi.</li>';
+                errorList.replaceChildren();
+                const li = document.createElement('li');
+                li.textContent = 'Terjadi kesalahan koneksi. Silakan coba lagi.';
+                errorList.appendChild(li);
                 errorBox.classList.remove('hidden');
             } finally {
                 btn.disabled = false;
