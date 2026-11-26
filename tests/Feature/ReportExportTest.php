@@ -59,6 +59,14 @@ class ReportExportTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
+    public function test_staff_cannot_access_or_export_admin_reports(): void
+    {
+        $this->actingAs($this->staff)->get(route('admin.reports.index'))->assertForbidden();
+        $this->actingAs($this->staff)->get(route('admin.reports.export.pdf'))->assertForbidden();
+        $this->actingAs($this->staff)->get(route('admin.reports.export.excel'))->assertForbidden();
+        $this->actingAs($this->staff)->get(route('admin.reports.export.csv'))->assertForbidden();
+    }
+
     public function test_admin_can_view_reports_page_with_data_and_kpis(): void
     {
         $transaction = Transaction::factory()->create([

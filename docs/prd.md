@@ -82,7 +82,6 @@ Staff dapat:
 * Mencetak bukti transaksi.
 * Menangani pengaduan.
 * Melihat dashboard.
-* Melihat laporan.
 
 ### 4.3 Customer
 
