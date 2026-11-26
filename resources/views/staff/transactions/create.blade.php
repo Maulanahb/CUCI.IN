@@ -682,7 +682,6 @@
                                         </label>
                                     </div>
                                 </div>
-                            </div>
 
                                 {{-- Input Nominal DP jika memilih DP --}}
                                 <div x-show="paymentChoice === 'dp'" x-transition>
