@@ -522,4 +522,70 @@ class IdempotencyTransactionTest extends TestCase
         $this->assertDatabaseMissing('idempotency_keys', ['id' => $expired->id]);
         $this->assertDatabaseHas('idempotency_keys', ['id' => $active->id]);
     }
+
+    /**
+     * Test 13: Different users can reuse the same Idempotency-Key independently
+     */
+    public function test_different_users_can_reuse_same_idempotency_key_independently(): void
+    {
+        $sharedKey = (string) Str::uuid();
+        $payload = [
+            'customer_id' => $this->customer->id,
+            'items' => [
+                ['service_id' => $this->service->id, 'weight' => 2.0],
+            ],
+        ];
+
+        $res1 = $this->actingAs($this->staff)->post(
+            route('staff.transactions.store'),
+            $payload,
+            ['Idempotency-Key' => $sharedKey]
+        );
+        $res1->assertStatus(302);
+
+        $res2 = $this->actingAs($this->admin)->post(
+            route('staff.transactions.store'),
+            $payload,
+            ['Idempotency-Key' => $sharedKey]
+        );
+        $res2->assertStatus(302);
+        $res2->assertHeaderMissing('Idempotent-Replayed');
+
+        $this->assertDatabaseCount('transactions', 2);
+        $this->assertDatabaseCount('idempotency_keys', 2);
+    }
+
+    /**
+     * Test 14: Reusing the same Idempotency-Key and payload across different payment URLs returns 422
+     */
+    public function test_same_user_reusing_key_across_different_payment_targets_returns_422_mismatch(): void
+    {
+        $tx1 = Transaction::factory()->create([
+            'customer_id' => $this->customer->id,
+            'created_by' => $this->staff->id,
+            'total_amount' => 50000,
+        ]);
+        $tx2 = Transaction::factory()->create([
+            'customer_id' => $this->customer->id,
+            'created_by' => $this->staff->id,
+            'total_amount' => 50000,
+        ]);
+
+        $key = (string) Str::uuid();
+        $payload = [
+            'amount' => 20000,
+            'method' => 'Tunai',
+            'cash_received' => 20000,
+        ];
+
+        $this->actingAs($this->staff)
+            ->post(route('staff.transactions.payments.store', $tx1), $payload, ['Idempotency-Key' => $key])
+            ->assertStatus(302);
+
+        $this->actingAs($this->staff)
+            ->post(route('staff.transactions.payments.store', $tx2), $payload, ['Idempotency-Key' => $key])
+            ->assertStatus(422);
+
+        $this->assertDatabaseCount('payments', 1);
+    }
 }
