@@ -549,9 +549,9 @@ class IdempotencyChallengeStressTest extends TestCase
     }
 
     /**
-     * Challenge 12: Cross-user same key with different payload returns 422 preventing pollution
+     * Challenge 12: Cross-user same key with different payload is isolated per user without replay or pollution
      */
-    public function test_cross_user_same_key_different_payload_returns_422_preventing_pollution(): void
+    public function test_cross_user_same_key_different_payload_is_isolated_per_user(): void
     {
         $key = (string) Str::uuid();
         $staff2 = User::factory()->staff()->create();
@@ -571,7 +571,7 @@ class IdempotencyChallengeStressTest extends TestCase
         );
         $res1->assertStatus(201);
 
-        // Staff 2 tries to reuse the same key for their own transaction with different payload
+        // Staff 2 sends the same key with a different payload under their own user scope
         $payloadStaff2 = [
             'customer_id' => $this->customer->id,
             'items' => [
@@ -585,8 +585,11 @@ class IdempotencyChallengeStressTest extends TestCase
             ['Idempotency-Key' => $key]
         );
 
-        $res2->assertStatus(422);
-        $res2->assertJson(['message' => 'Idempotency key payload mismatch.']);
-        $this->assertDatabaseCount('transactions', 1);
+        $res2->assertStatus(201);
+        $res2->assertHeaderMissing('Idempotent-Replayed');
+        $this->assertDatabaseCount('transactions', 2);
+        $this->assertDatabaseCount('idempotency_keys', 2);
+        $this->assertSame(1, Transaction::where('created_by', $this->staff->id)->count());
+        $this->assertSame(1, Transaction::where('created_by', $staff2->id)->count());
     }
 }
