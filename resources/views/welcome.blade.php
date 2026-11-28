@@ -360,7 +360,6 @@
                                     x-model="weight"
                                     class="h-2 w-full cursor-pointer appearance-none rounded-lg bg-slate-200 accent-brand-600 focus:outline-none"
                                 >
-
                                 <div class="mt-1 flex justify-between text-2xs font-mono text-slate-600">
                                     <span>1 Kg</span>
                                     <span>5 Kg</span>
