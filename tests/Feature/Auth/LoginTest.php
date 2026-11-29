@@ -4,6 +4,7 @@ namespace Tests\Feature\Auth;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Auth;
 use Tests\TestCase;
 
 class LoginTest extends TestCase
@@ -156,5 +157,58 @@ class LoginTest extends TestCase
         $response = $this->get('/staff/dashboard');
         $response->assertRedirect(route('login'));
         $this->assertGuest();
+    }
+
+    public function test_login_page_renders_remember_checkbox_with_value_one(): void
+    {
+        $this->withoutVite();
+
+        $response = $this->get('/login');
+
+        $response->assertOk();
+        $response->assertSee('name="remember"', false);
+        $response->assertSee('value="1"', false);
+    }
+
+    public function test_user_can_login_with_remember_me_checkbox_on_and_sets_recaller_cookie(): void
+    {
+        $customer = User::factory()->customer()->create([
+            'email' => 'remember-on@cuci.in',
+            'password' => 'password',
+            'is_active' => true,
+            'remember_token' => null,
+        ]);
+
+        $response = $this->post('/login', [
+            'email' => 'remember-on@cuci.in',
+            'password' => 'password',
+            'remember' => 'on',
+        ]);
+
+        $this->assertAuthenticatedAs($customer);
+        $response->assertRedirect(route('customer.dashboard'));
+        $response->assertCookie(Auth::getRecallerName());
+        $this->assertNotNull($customer->fresh()->remember_token);
+    }
+
+    public function test_user_can_login_with_remember_me_value_one_and_sets_recaller_cookie(): void
+    {
+        $staff = User::factory()->staff()->create([
+            'email' => 'remember-one@cuci.in',
+            'password' => 'password',
+            'is_active' => true,
+            'remember_token' => null,
+        ]);
+
+        $response = $this->post('/login', [
+            'email' => 'remember-one@cuci.in',
+            'password' => 'password',
+            'remember' => '1',
+        ]);
+
+        $this->assertAuthenticatedAs($staff);
+        $response->assertRedirect(route('staff.dashboard'));
+        $response->assertCookie(Auth::getRecallerName());
+        $this->assertNotNull($staff->fresh()->remember_token);
     }
 }

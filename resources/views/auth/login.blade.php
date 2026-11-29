@@ -100,7 +100,13 @@
             {{-- Link Lupa Password & Remember Me --}}
             <div class="flex items-center justify-between pt-1 text-xs">
                 <label class="inline-flex cursor-pointer select-none items-center gap-2 text-slate-600">
-                    <input type="checkbox" name="remember" class="size-4 rounded border-slate-300 text-brand-600 focus:ring-brand-600" />
+                    <input
+                        type="checkbox"
+                        name="remember"
+                        value="1"
+                        @checked(old('remember'))
+                        class="size-4 rounded border-slate-300 text-brand-600 focus:ring-brand-600"
+                    />
                     <span>Ingat saya</span>
                 </label>
 
