@@ -607,4 +607,15 @@ class StoreTransactionTest extends TestCase
         $this->assertDatabaseCount('transactions', 0);
         $this->assertDatabaseCount('payments', 0);
     }
+
+    public function test_pos_create_view_renders_quick_customer_errors_without_inner_html_interpolation(): void
+    {
+        $staff = User::factory()->staff()->create();
+
+        $response = $this->actingAs($staff)->get(route('staff.transactions.create'));
+
+        $response->assertOk();
+        $response->assertDontSee('errorList.innerHTML = `<li>', false);
+        $response->assertDontSee("errorList.innerHTML = '<li>", false);
+    }
 }

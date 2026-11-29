@@ -116,6 +116,19 @@ Route::middleware(['auth', 'active'])->group(function () {
 
             Route::resource('users', AdminUserController::class)
                 ->except(['show']);
+
+            // Laporan Operasional & Keuangan (Ekspor PDF, Excel, CSV Streaming - Khusus Admin)
+            Route::get('/reports', [ReportController::class, 'index'])
+                ->name('reports.index');
+
+            Route::get('/reports/export/pdf', [ReportController::class, 'exportPdf'])
+                ->name('reports.export.pdf');
+
+            Route::get('/reports/export/excel', [ReportController::class, 'exportExcel'])
+                ->name('reports.export.excel');
+
+            Route::get('/reports/export/csv', [ReportController::class, 'exportCsv'])
+                ->name('reports.export.csv');
         });
 
     // =========================================================
@@ -286,19 +299,6 @@ Route::middleware(['auth', 'active'])->group(function () {
 
                 Route::patch('/complaints/{complaint}', [StaffComplaintController::class, 'update'])
                     ->name('complaints.update');
-
-                // Laporan Operasional & Keuangan (Ekspor PDF, Excel, CSV Streaming - Ayin M2)
-                Route::get('/reports', [ReportController::class, 'index'])
-                    ->name('reports.index');
-
-                Route::get('/reports/export/pdf', [ReportController::class, 'exportPdf'])
-                    ->name('reports.export.pdf');
-
-                Route::get('/reports/export/excel', [ReportController::class, 'exportExcel'])
-                    ->name('reports.export.excel');
-
-                Route::get('/reports/export/csv', [ReportController::class, 'exportCsv'])
-                    ->name('reports.export.csv');
             });
     });
 

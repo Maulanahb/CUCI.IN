@@ -42,7 +42,10 @@ class EnsureIdempotency
             ]);
             $isNewRecord = true;
         } catch (UniqueConstraintViolationException|QueryException) {
-            $record = IdempotencyKey::where('key', $key)->first();
+            $record = IdempotencyKey::where('key', $key)
+                ->where('user_id', $userId)
+                ->where('route', $route)
+                ->first();
             $isNewRecord = false;
         }
 
@@ -176,6 +179,7 @@ class EnsureIdempotency
     protected function computePayloadHash(Request $request): string
     {
         $payload = $request->except(['_token', '_method', 'idempotency_key']);
+        $payload['__path'] = $request->path();
 
         $normalized = $this->normalizePayload($payload);
 

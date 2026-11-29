@@ -84,6 +84,8 @@ def test_pos_checkout_multi_item_bayar_dp_dan_cetak_struk_thermal(
     # 5. Verifikasi halaman struk thermal (Code128 barcode & QR code SVG)
     print_href = staff_page.locator("#btn-print-receipt").get_attribute("href")
     assert print_href is not None
+    # Cegah dialog print native browser memblokir interaksi klik pada mode --headed
+    staff_page.add_init_script("window.print = () => {};")
     staff_page.goto(print_href)
 
     receipt = staff_page.locator("#receipt")
