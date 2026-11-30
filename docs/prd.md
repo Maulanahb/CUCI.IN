@@ -173,6 +173,17 @@ Sistem harus membatasi akses berdasarkan role:
 
 Guest hanya dapat mengakses fungsi yang tidak membutuhkan autentikasi.
 
+### FR-01.6 Login & Registrasi Customer via Google OAuth 2.0
+
+Sistem menyediakan opsi masuk/daftar cepat menggunakan Akun Google (`Laravel Socialite`) khusus untuk peran **Customer**.
+
+Ketentuan:
+
+* Akun `admin` dan `staff` tetap wajib menggunakan email dan password (ditolak jika login lewat Google).
+* Jika email Google cocok dengan akun customer aktif yang sudah terdaftar, `users.google_id` ditautkan otomatis (*auto-link*) dan pengguna langsung masuk ke dashboard.
+* Jika merupakan pengguna Google baru tanpa profil `Customer`, pengguna diarahkan ke formulir 1 langkah untuk melengkapi nomor WhatsApp/HP Indonesia aktif (sekaligus menautkan data `Customer` kasir dengan `user_id = NULL` bila nomor HP cocok).
+* Akun nonaktif (`is_active = false`) tetap ditolak.
+
 ---
 
 # 6. Administration Requirements
@@ -707,6 +718,7 @@ Relasi dan struktur data mengikuti ERD serta Kamus Data CUCI.IN yang telah ditet
 
 Prinsip utama data:
 
+* Tabel `users` menyimpan kolom `google_id` (nullable, unique) untuk penautan autentikasi Google OAuth 2.0 khusus peran `customer`.
 * Customer Guest dapat memiliki `user_id = NULL`.
 * Satu transaksi memiliki satu atau lebih detail transaksi.
 * Satu transaksi dapat memiliki beberapa pembayaran.
@@ -931,4 +943,5 @@ Mengadopsi materi perkuliahan Pemrograman Web Lanjut (Pertemuan 9) mengenai ETL,
 | **v1.0** | Oktober 2026 | Tim CUCI.IN | Inisialisasi Product Requirements Document (PRD) mencakup Scope, User Stories, Data Models, Functional Requirements, dan Definition of Done. |
 | **v1.1** | 24 Oktober 2026 | Maulana Ahmad Bukhori | **Penambahan Seksi 24 (Technical Architecture: Data Processing, Export & Queue):** Integrasi standar materi Pertemuan 9 PWL (pencegahan cut-off date `endOfDay`, agregasi SQL PostgreSQL, pola streaming CSV, kompresi upload foto & notifikasi asynchronous via Laravel Queue). |
 | **v1.2** | 11 November 2026 | Tim CUCI.IN | **Penyelarasan Milestone 2 (FR/NFR, Aturan Bisnis, & Arsitektur P10):** Penambahan satuan layanan dinamis (`FR-04`), pencegahan *double-submit* via `Idempotency-Key` (`FR-05`, `NFR-04`), cetak struk termal (`FR-08`), aturan *Pickup Protection* dan *rollback* status (`FR-15`, `BR-06`), endpoint API pelacakan publik & OpenAPI (`FR-18`, `AR-08`, `NFR-05`), ekspor laporan multi-format (`FR-28`), kebijakan otorisasi *Laravel Policy* & *rate limiting* (`NFR-02`), serta spesifikasi server produksi AWS EC2 `portal-cuciin.web.id` (`NFR-06`). |
+| **v1.3** | 30 November 2026 | Maulana Ahmad Bukhori | **Penambahan Login & Registrasi Customer via Google OAuth 2.0 (`FR-01.6`) & Sinkronisasi Data (`users.google_id`):** Penambahan alur autentikasi Google khusus role `customer` menggunakan `laravel/socialite`, auto-linking akun customer aktif, serta pelengkapan nomor WhatsApp 1 langkah. |
 

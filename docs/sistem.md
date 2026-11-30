@@ -70,11 +70,12 @@ flowchart TD
 - **Root Directory:** `/var/www/cuci-in/public`
 - **TLS Origin Server:** `listen 443 ssl;` memakai `/etc/ssl/certs/cloudflare_origin.crt` dan `/etc/ssl/private/cloudflare_origin.key`, serta blok `listen 80;` dengan `return 301 https://$host$request_uri;`
 - **FastCGI Socket:** `unix:/run/php/php-fpm.sock`
-- **Parameter `.env` Produksi Terverifikasi:** `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://portal-cuciin.web.id`, `SESSION_SECURE_COOKIE=true`
+- **Parameter `.env` Produksi Terverifikasi:** `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://portal-cuciin.web.id`, `SESSION_SECURE_COOKIE=true`, serta kredensial Google OAuth `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, dan `GOOGLE_REDIRECT_URI=https://portal-cuciin.web.id/auth/google/callback` (privat di `/var/www/cuci-in/.env`)
 
 ### B. Runtime PHP & Dependensi
 - **Versi PHP:** PHP 8.5.x (CLI & FPM)
 - **Ekstensi Wajib:** `php-fpm`, `php-cli`, `php-common`, `php-pgsql`, `php-zip`, `php-gd`, `php-mbstring`, `php-curl`, `php-xml`, `php-bcmath`, `php-sqlite3`
+- **Package Utama Tambahan:** `laravel/socialite` (Google OAuth 2.0 Customer)
 - **Package Manager:** Composer 2.11.x & Node.js 20.x LTS + npm
 
 ### C. Basis Data (PostgreSQL)

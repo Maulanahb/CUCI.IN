@@ -138,6 +138,14 @@ J: Pastikan symlink storage aktif di server dengan perintah `php artisan storage
 **T: Apakah database di server akan ter-reset saat deploy?**  
 J: Tidak. Perintah deploy menggunakan `php artisan migrate --force` (bukan `migrate:fresh`), sehingga seluruh data transaksi yang sudah dicatat kasir tetap aman dan tidak terhapus.
 
+**T: Bagaimana mengaktifkan fitur Login Akun Google di laptop lokal maupun server EC2?**  
+J: Tambahkan 3 variabel berikut pada berkas `.env` (kredensial dibuat di Google Cloud Console dengan Redirect URI `/auth/google/callback`), lalu jalankan `php artisan migrate` dan `php artisan config:clear`:
+```env
+GOOGLE_CLIENT_ID=<client-id>
+GOOGLE_CLIENT_SECRET=<client-secret>
+GOOGLE_REDIRECT_URI="${APP_URL}/auth/google/callback"
+```
+
 ---
 
 *Disusun oleh: Maulana Ahmad Bukhori (Project Leader CUCI.IN Milestone 2)*
