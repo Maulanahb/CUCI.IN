@@ -213,7 +213,7 @@
         {{-- Pemisah & Opsi Daftar Cepat via Google --}}
         <div class="relative my-5 flex items-center">
             <div class="grow border-t border-slate-200"></div>
-            <span class="mx-3 shrink-0 text-xs font-medium text-slate-400">atau daftar cepat</span>
+            <span class="mx-3 shrink-0 text-xs font-medium text-slate-500">atau daftar cepat</span>
             <div class="grow border-t border-slate-200"></div>
         </div>
 

@@ -134,7 +134,7 @@
         {{-- Pemisah & Opsi Login Google Khusus Customer --}}
         <div class="relative my-5 flex items-center">
             <div class="grow border-t border-slate-200"></div>
-            <span class="mx-3 shrink-0 text-xs font-medium text-slate-400">atau masuk cepat</span>
+            <span class="mx-3 shrink-0 text-xs font-medium text-slate-500">atau masuk cepat</span>
             <div class="grow border-t border-slate-200"></div>
         </div>
 
