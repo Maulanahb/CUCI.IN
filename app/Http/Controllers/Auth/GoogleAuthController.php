@@ -10,6 +10,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 use Laravel\Socialite\Facades\Socialite;
@@ -20,12 +21,18 @@ class GoogleAuthController extends Controller
     /**
      * Arahkan pengguna tamu ke layar autentikasi OAuth Google.
      */
-    public function redirect(): RedirectResponse
+    public function redirect(Request $request): RedirectResponse
     {
         if (! $this->hasGoogleConfig()) {
             return redirect()->route('login')->withErrors([
                 'email' => 'Login dengan Google belum dikonfigurasi pada server ini.',
             ]);
+        }
+
+        $canonicalUrl = $this->canonicalRedirectUrl($request);
+
+        if ($canonicalUrl !== null) {
+            return redirect()->away($canonicalUrl);
         }
 
         return Socialite::driver('google')->redirect();
@@ -44,7 +51,13 @@ class GoogleAuthController extends Controller
 
         try {
             $googleUser = Socialite::driver('google')->user();
-        } catch (Throwable) {
+        } catch (Throwable $exception) {
+            Log::warning('Google OAuth callback gagal.', [
+                'exception' => $exception::class,
+                'message' => $exception->getMessage(),
+                'host' => $request->getHost(),
+            ]);
+
             return redirect()->route('login')->withErrors([
                 'email' => 'Autentikasi Google dibatalkan atau gagal. Silakan coba lagi.',
             ]);
@@ -174,6 +187,39 @@ class GoogleAuthController extends Controller
             : 'Profil pelanggan berhasil dilengkapi! Selamat datang di CUCI.IN.';
 
         return redirect()->route('customer.dashboard')->with('status', $message);
+    }
+
+    /**
+     * Samakan host awal OAuth dengan host redirect URI agar cookie sesi dan state tetap terbaca saat callback.
+     */
+    protected function canonicalRedirectUrl(Request $request): ?string
+    {
+        $configuredRedirect = trim((string) config('services.google.redirect'));
+
+        if ($configuredRedirect === '') {
+            return null;
+        }
+
+        $parsed = parse_url($configuredRedirect);
+
+        if (! is_array($parsed)) {
+            return null;
+        }
+
+        $scheme = strtolower((string) ($parsed['scheme'] ?? ''));
+        $host = trim((string) ($parsed['host'] ?? ''));
+
+        if (! in_array($scheme, ['http', 'https'], true) || $host === '') {
+            return null;
+        }
+
+        if (strcasecmp($request->getHost(), $host) === 0) {
+            return null;
+        }
+
+        $port = isset($parsed['port']) ? ':'.$parsed['port'] : '';
+
+        return sprintf('%s://%s%s%s', $scheme, $host, $port, route('auth.google.redirect', [], false));
     }
 
     /**

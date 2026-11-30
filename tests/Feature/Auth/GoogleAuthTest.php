@@ -82,6 +82,13 @@ class GoogleAuthTest extends TestCase
         $response->assertRedirect('https://accounts.google.com/o/oauth2/auth');
     }
 
+    public function test_google_redirect_normalizes_mismatched_host_to_callback_origin(): void
+    {
+        $response = $this->get('http://127.0.0.1:8000/auth/google/redirect');
+
+        $response->assertRedirect('http://localhost:8000/auth/google/redirect');
+    }
+
     public function test_new_google_customer_is_created_and_redirected_to_complete_profile(): void
     {
         $socialiteUser = SocialiteUser::fake([
