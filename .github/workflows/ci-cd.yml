@@ -70,11 +70,17 @@ jobs:
           port: 22
           fingerprint: ${{ secrets.SERVER_SSH_FINGERPRINT }}
           script: |
+            set -e
             echo "🚀 Memulai proses deployment otomatis di server AWS..."
             cd /var/www/cuci-in
             
             # Ambil commit terbaru dari branch develop
             git pull origin develop
+            
+            # Pastikan folder cache dan storage dapat ditulis user deploy sebelum Composer/Artisan
+            sudo mkdir -p storage/framework/cache storage/framework/sessions storage/framework/views storage/logs bootstrap/cache
+            sudo chown -R ubuntu:www-data storage bootstrap/cache
+            sudo chmod -R 775 storage bootstrap/cache
             
             # Update dependencies PHP & build aset frontend
             composer install --no-dev --optimize-autoloader
@@ -82,13 +88,14 @@ jobs:
             
             # Eksekusi migrasi database & link storage
             php artisan migrate --force
-            php artisan storage:link || true
+            [ -L public/storage ] || php artisan storage:link
             
-            # Optimasi cache konfigurasi, routing, dan view
+            # Bersihkan dan bangun ulang cache konfigurasi, routing, dan view
+            php artisan optimize:clear
             php artisan optimize
             php artisan queue:restart || true
             
-            # Pastikan izin folder upload bukti bayar & komplain aman
+            # Kembalikan kepemilikan folder storage dan cache ke web server
             sudo chown -R www-data:www-data storage bootstrap/cache
             sudo chmod -R 775 storage bootstrap/cache
             
