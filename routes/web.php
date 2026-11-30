@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Auth\ForgotPasswordController;
+use App\Http\Controllers\Auth\GoogleAuthController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\ResetPasswordController;
@@ -77,6 +78,14 @@ Route::middleware('guest')->group(function () {
     Route::post('/reset-password', [ResetPasswordController::class, 'store'])
         ->middleware('throttle:6,1')
         ->name('password.update');
+
+    Route::get('/auth/google/redirect', [GoogleAuthController::class, 'redirect'])
+        ->middleware('throttle:10,1')
+        ->name('auth.google.redirect');
+
+    Route::get('/auth/google/callback', [GoogleAuthController::class, 'callback'])
+        ->middleware('throttle:10,1')
+        ->name('auth.google.callback');
 });
 
 // Rute Khusus Pengguna Terautentikasi & Aktif
@@ -305,6 +314,15 @@ Route::middleware(['auth', 'active'])->group(function () {
     // =========================================================
     // AREA CUSTOMER
     // =========================================================
+    Route::middleware('role:customer')->group(function () {
+        Route::get('/auth/google/complete-profile', [GoogleAuthController::class, 'showCompleteProfile'])
+            ->name('auth.google.complete-profile');
+
+        Route::post('/auth/google/complete-profile', [GoogleAuthController::class, 'storeCompleteProfile'])
+            ->middleware('throttle:10,1')
+            ->name('auth.google.complete-profile.store');
+    });
+
     Route::middleware('role:customer')
         ->prefix('customer')
         ->name('customer.')

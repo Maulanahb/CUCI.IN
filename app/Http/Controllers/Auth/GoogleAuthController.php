@@ -1,0 +1,187 @@
+<?php
+
+namespace App\Http\Controllers\Auth;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Auth\CompleteGoogleProfileRequest;
+use App\Models\Customer;
+use App\Models\User;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Illuminate\View\View;
+use Laravel\Socialite\Facades\Socialite;
+use Throwable;
+
+class GoogleAuthController extends Controller
+{
+    /**
+     * Arahkan pengguna tamu ke layar autentikasi OAuth Google.
+     */
+    public function redirect(): RedirectResponse
+    {
+        if (! $this->hasGoogleConfig()) {
+            return redirect()->route('login')->withErrors([
+                'email' => 'Login dengan Google belum dikonfigurasi pada server ini.',
+            ]);
+        }
+
+        return Socialite::driver('google')->redirect();
+    }
+
+    /**
+     * Tangani callback OAuth Google khusus untuk peran customer.
+     */
+    public function callback(Request $request): RedirectResponse
+    {
+        if (! $this->hasGoogleConfig()) {
+            return redirect()->route('login')->withErrors([
+                'email' => 'Login dengan Google belum dikonfigurasi pada server ini.',
+            ]);
+        }
+
+        try {
+            $googleUser = Socialite::driver('google')->user();
+        } catch (Throwable) {
+            return redirect()->route('login')->withErrors([
+                'email' => 'Autentikasi Google dibatalkan atau gagal. Silakan coba lagi.',
+            ]);
+        }
+
+        $googleId = trim((string) $googleUser->getId());
+        $rawEmail = $googleUser->getEmail();
+        $email = is_string($rawEmail) ? mb_strtolower(trim($rawEmail)) : '';
+        $name = trim((string) ($googleUser->getName() ?: 'Pelanggan CUCI.IN'));
+
+        $rawAttributes = method_exists($googleUser, 'getRaw') && is_array($googleUser->getRaw())
+            ? $googleUser->getRaw()
+            : (is_array($googleUser->user ?? null) ? $googleUser->user : []);
+        $emailVerified = $rawAttributes['email_verified'] ?? true;
+
+        if ($googleId === '' || $email === '' || $emailVerified === false) {
+            return redirect()->route('login')->withErrors([
+                'email' => 'Akun Google tidak memiliki alamat email terverifikasi yang valid.',
+            ]);
+        }
+
+        $user = User::query()
+            ->where('google_id', $googleId)
+            ->first();
+
+        if ($user === null) {
+            $user = User::query()
+                ->whereRaw('LOWER(email) = ?', [$email])
+                ->first();
+        }
+
+        if ($user !== null) {
+            if ($user->role !== 'customer') {
+                return redirect()->route('login')->withErrors([
+                    'email' => 'Akun admin dan staf wajib masuk menggunakan email dan password.',
+                ]);
+            }
+
+            if (! $user->is_active) {
+                return redirect()->route('login')->withErrors([
+                    'email' => 'Akun Anda sedang dinonaktifkan. Silakan hubungi administrator.',
+                ]);
+            }
+
+            if (blank($user->google_id)) {
+                $user->update([
+                    'google_id' => $googleId,
+                ]);
+            }
+        } else {
+            $user = User::create([
+                'name' => mb_substr($name, 0, 100),
+                'email' => $email,
+                'google_id' => $googleId,
+                'password' => Str::password(32),
+                'role' => 'customer',
+                'is_active' => true,
+            ]);
+        }
+
+        Auth::login($user, true);
+        $request->session()->regenerate();
+
+        if ($user->customer()->exists()) {
+            return redirect()->intended(route('customer.dashboard'));
+        }
+
+        return redirect()->route('auth.google.complete-profile');
+    }
+
+    /**
+     * Tampilkan formulir pelengkapan nomor WhatsApp untuk customer Google baru.
+     */
+    public function showCompleteProfile(Request $request): View|RedirectResponse
+    {
+        $user = $request->user();
+
+        if ($user?->customer()->exists()) {
+            return redirect()->route('customer.dashboard');
+        }
+
+        return view('auth.complete-google-profile', [
+            'user' => $user,
+        ]);
+    }
+
+    /**
+     * Simpan atau tautkan profil pelanggan berdasarkan nomor WhatsApp yang diisi.
+     */
+    public function storeCompleteProfile(CompleteGoogleProfileRequest $request): RedirectResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+
+        if ($user->customer()->exists()) {
+            return redirect()->route('customer.dashboard');
+        }
+
+        $phone = trim((string) $request->validated('phone'));
+        $linkedExisting = false;
+
+        DB::transaction(function () use ($user, $phone, &$linkedExisting): void {
+            $unclaimedCustomer = Customer::query()
+                ->where('phone', $phone)
+                ->whereNull('user_id')
+                ->lockForUpdate()
+                ->first();
+
+            if ($unclaimedCustomer !== null) {
+                $unclaimedCustomer->update([
+                    'user_id' => $user->id,
+                ]);
+                $linkedExisting = true;
+
+                return;
+            }
+
+            Customer::create([
+                'user_id' => $user->id,
+                'name' => $user->name,
+                'phone' => $phone,
+            ]);
+        });
+
+        $message = $linkedExisting
+            ? 'Nomor WhatsApp berhasil diverifikasi dan riwayat cucian Anda sebelumnya telah terhubung.'
+            : 'Profil pelanggan berhasil dilengkapi! Selamat datang di CUCI.IN.';
+
+        return redirect()->route('customer.dashboard')->with('status', $message);
+    }
+
+    /**
+     * Pastikan kredensial OAuth Google telah dikonfigurasi sebelum memanggil Socialite.
+     */
+    protected function hasGoogleConfig(): bool
+    {
+        return filled(config('services.google.client_id'))
+            && filled(config('services.google.client_secret'));
+    }
+}

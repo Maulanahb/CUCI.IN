@@ -25,6 +25,23 @@
             </div>
         </div>
 
+        @if ($customer === null && auth()->user()?->google_id)
+            <div class="flex flex-col gap-3 rounded-2xl border border-amber-200 bg-amber-50/70 p-4 sm:flex-row sm:items-center sm:justify-between">
+                <div class="flex items-start gap-3">
+                    <x-lucide-phone class="mt-0.5 size-5 shrink-0 text-amber-700" />
+                    <div>
+                        <p class="text-sm font-semibold text-amber-900">Nomor WhatsApp belum dilengkapi</p>
+                        <p class="mt-0.5 text-xs text-amber-800">
+                            Lengkapi nomor WhatsApp Anda agar riwayat cucian dari kasir outlet dapat terhubung otomatis ke akun Google ini.
+                        </p>
+                    </div>
+                </div>
+                <x-ui.button :href="route('auth.google.complete-profile')" size="sm" class="shrink-0">
+                    Lengkapi Nomor WhatsApp
+                </x-ui.button>
+            </div>
+        @endif
+
         {{-- Kartu Ringkasan Statistik Monolitik (FR-27) --}}
         <section aria-label="Ringkasan akun Anda" class="grid grid-cols-2 overflow-hidden rounded-2xl border border-slate-200 bg-white lg:grid-cols-4">
             {{-- Kartu 1: Cucian Berjalan --}}
