@@ -11,6 +11,7 @@
 | **v1.0** | 10 Okt 2026 | Tim Pengembang CUCI.IN | Rilis awal dokumen Project Charter untuk validasi ruang lingkup dan arsitektur *Milestone 1*. |
 | **v1.1** | 23 Okt 2026 | Maulana Ahmad Bukhori | Penambahan **Bab 18 (Rencana Pengadaan & Anggaran Proyek)**: penetapan kebijakan pengadaan mandiri hemat biaya, sewa Cloud VPS lokal, dan integrasi dengan [`docs/procurement_plan.md`](./procurement_plan.md). |
 | **v1.2** | 23 Okt 2026 | Maulana Ahmad Bukhori | Pembaruan **Bab 18**: Penetapan **AWS Cloud Free Tier (USD 0.00)** sebagai server web & DB utama aktif dengan biaya operasional Rp 0/bulan, serta reposisi Cloud VPS lokal sebagai opsi kontingensi cadangan. |
+| **v1.3** | 30 Nov 2026 | Maulana Ahmad Bukhori | Penambahan autentikasi & registrasi cepat pelanggan (**Customer-only**) via **Google OAuth 2.0 (`Laravel Socialite`)** pada **Seksi 4.A** dan **Seksi 6** dengan auto-link email aktif serta pelengkapan nomor WhatsApp 1 langkah. |
 
 ---
 
@@ -74,6 +75,7 @@ Membangun sistem manajemen operasional laundry berbasis web yang dapat:
 * Login pengguna.
 * Logout.
 * Registrasi customer.
+* Login dan registrasi cepat pelanggan (Customer) menggunakan Akun Google (OAuth 2.0) dengan pelengkapan nomor WhatsApp 1 langkah.
 * Lupa password.
 * Validasi autentikasi.
 * Pengaturan hak akses berdasarkan role.
@@ -229,6 +231,7 @@ Sistem menggunakan Laravel sebagai aplikasi utama dengan pola Multi-Page Applica
 #### Backend
 
 * **Laravel**
+* Laravel Socialite (Google OAuth 2.0 untuk Customer)
 * Routing
 * Controller
 * Business logic
