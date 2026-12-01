@@ -123,4 +123,16 @@ return [
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Outlet Contact Configuration
+    |--------------------------------------------------------------------------
+    |
+    | Nomor WhatsApp resmi kasir/outlet untuk tautan bantuan pelanggan
+    | pada halaman pelacakan publik (wa.me format internasional tanpa '+').
+    |
+    */
+
+    'outlet_whatsapp' => env('OUTLET_WHATSAPP_NUMBER', '6282140800577'),
+
 ];

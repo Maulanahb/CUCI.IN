@@ -457,4 +457,43 @@ class TransactionLookupTest extends TestCase
         $response->assertSee('wa.me/6287812345678', false);
         $response->assertSee('Kirim WhatsApp');
     }
+
+    /**
+     * Test BUG-27 (TC-LKP-002): Tombol "Tanya Kasir" di /lookup mengarah ke nomor WhatsApp outlet terkonfigurasi.
+     */
+    public function test_lookup_tanya_kasir_button_uses_configured_outlet_whatsapp_number(): void
+    {
+        $this->withoutVite();
+
+        $customer = Customer::create([
+            'name' => 'Rina Kartika',
+            'phone' => '081234567890',
+        ]);
+
+        $transaction = Transaction::create([
+            'customer_id' => $customer->id,
+            'transaction_code' => 'TRX-20261130-WA01',
+            'total_amount' => 25000,
+            'status' => TransactionStatus::Diproses,
+        ]);
+
+        // Default config(app.outlet_whatsapp) = 6282140800577
+        $response = $this->get(route('transactions.lookup', ['code' => 'TRX-20261130-WA01']));
+
+        $response->assertOk();
+        $response->assertSee('Tanya Kasir');
+        $response->assertSee('https://wa.me/6282140800577?text=', false);
+        $response->assertSee(rawurlencode('TRX-20261130-WA01'), false);
+
+        // Normalisasi format +62 821-4080-0577 atau 0821... menjadi 6282140800577
+        config(['app.outlet_whatsapp' => '+62 821-4080-0577']);
+        $formattedResponse = $this->get(route('transactions.lookup', ['code' => 'TRX-20261130-WA01']));
+        $formattedResponse->assertOk();
+        $formattedResponse->assertSee('https://wa.me/6282140800577?text=', false);
+
+        config(['app.outlet_whatsapp' => '082140800577']);
+        $localPrefixResponse = $this->get(route('transactions.lookup', ['code' => 'TRX-20261130-WA01']));
+        $localPrefixResponse->assertOk();
+        $localPrefixResponse->assertSee('https://wa.me/6282140800577?text=', false);
+    }
 }
