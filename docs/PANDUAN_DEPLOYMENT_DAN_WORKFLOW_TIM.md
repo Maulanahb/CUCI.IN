@@ -23,8 +23,8 @@ Seluruh kata sandi akun server **production** bersifat privat (tidak memakai def
 
 | Role / Peran | Alamat Email | Nama Pengguna | Akses Halaman Utama |
 | :--- | :--- | :--- | :--- |
-| **Admin / Owner** | `admin@cuci.in` | Super Administrator | Dashboard Admin, Kelola Pengguna (`/admin/users`), Rekapitulasi Laporan (`/admin/reports`) |
-| **Kasir / Staff** | `staff@cuci.in` | Kasir Utama | Dashboard Staf, Kasir POS (`/staff/pos`), Verifikasi Pembayaran (`/staff/payments`), Tiket Komplain (`/staff/complaints`) |
+| **Admin / Owner** | `admin@cuci.in` | Super Administrator | Dashboard Admin, Kelola Pengguna (`/admin/users`), Rekapitulasi Laporan (`/admin/reports`), serta modul operasional di bawah prefix `/admin/*` (terisolasi khusus `role:admin`) |
+| **Kasir / Staff** | `staff@cuci.in` | Kasir Utama | Dashboard Staf (`/staff/dashboard`), Kasir POS (`/staff/transactions/create`), Transaksi (`/staff/transactions`), Pelanggan (`/staff/customers`), Layanan (`/staff/services`), Verifikasi Pembayaran (`/staff/payments`), Tiket Komplain (`/staff/complaints`) — akses `/admin/*` diblokir `403` |
 | **Pelanggan** | `customer@cuci.in` | Rina Wulandari | Dashboard Pelanggan (`/customer/dashboard`), Upload Bukti Transfer, Pengajuan Komplain |
 | **Tamu Outlet** | *(Tanpa Login)* | Pelanggan Umum | Cek status cucian mandiri via nomor nota di `/lookup` |
 
@@ -138,12 +138,13 @@ J: Pastikan symlink storage aktif di server dengan perintah `php artisan storage
 **T: Apakah database di server akan ter-reset saat deploy?**  
 J: Tidak. Perintah deploy menggunakan `php artisan migrate --force` (bukan `migrate:fresh`), sehingga seluruh data transaksi yang sudah dicatat kasir tetap aman dan tidak terhapus.
 
-**T: Bagaimana mengaktifkan fitur Login Akun Google di laptop lokal maupun server EC2?**  
-J: Tambahkan 3 variabel berikut pada berkas `.env` (kredensial dibuat di Google Cloud Console dengan Redirect URI `/auth/google/callback`), lalu jalankan `php artisan migrate` dan `php artisan config:clear`:
+**T: Bagaimana mengaktifkan fitur Login Akun Google dan nomor WhatsApp bantuan kasir di laptop lokal maupun server EC2?**  
+J: Tambahkan variabel berikut pada berkas `.env` (kredensial Google dibuat di Google Cloud Console dengan Redirect URI `/auth/google/callback`, sedangkan `OUTLET_WHATSAPP_NUMBER` diisi nomor WhatsApp aktif berawalan `62`), lalu jalankan `php artisan migrate` dan `php artisan config:clear`:
 ```env
 GOOGLE_CLIENT_ID=<client-id>
 GOOGLE_CLIENT_SECRET=<client-secret>
 GOOGLE_REDIRECT_URI="${APP_URL}/auth/google/callback"
+OUTLET_WHATSAPP_NUMBER=6282140800577
 ```
 
 ---

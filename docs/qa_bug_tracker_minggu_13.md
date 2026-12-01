@@ -48,7 +48,7 @@ Setiap temuan baru wajib dicatat mengikuti matriks tingkat keparahan standar, di
 | **BUG-16** | 2026-11-30 | Pembayaran / Verifikasi | Bukti bayar non-tunai masih berstatus `Menunggu Verifikasi` padahal nota transaksi sudah berstatus `Lunas` | Major (P1) | Nayla Annora Nobel W. | Maulana Ahmad Bukhori | **Fixed** | `fix/ui-auth-polish` |
 | **BUG-17** | 2026-11-30 | POS / Transaksi | Format dan pembulatan desimal berat (`Kg`) tidak konsisten (`2,55` tampil `2.6`, `2.5`, atau `2,5` antar tampilan) | Major (P1) | Nayla Annora Nobel W. | Maulana Ahmad Bukhori | **Fixed** | `fix/ui-auth-polish` |
 | **BUG-18** | 2026-11-30 | Pelacakan / Pengaduan | Tombol `Ajukan Pengaduan` di `/lookup` muncul bagi non-customer/guest dan menghasilkan HTTP `403 Forbidden` | Medium (P2) | Nayla Annora Nobel W. | - | **Open** | - |
-| **BUG-19** | 2026-11-30 | Pelacakan / WhatsApp | Tombol `Tanya Kasir` di `/lookup` belum menyertakan nomor WhatsApp kasir/outlet (`https://wa.me/?text=...`) | Medium (P2) | Nayla Annora Nobel W. | - | **Open** | - |
+| **BUG-19** | 2026-11-30 | Pelacakan / WhatsApp | Tombol `Tanya Kasir` di `/lookup` belum menyertakan nomor WhatsApp kasir/outlet (`https://wa.me/?text=...`) | Medium (P2) | Nayla Annora Nobel W. | Muh. Zaky Dawamul B. | **Fixed** | `fix/bug-27-lookup-whatsapp` |
 | **BUG-20** | 2026-11-30 | Nota / Zona Waktu | Jam pada nota thermal, detail transaksi, dan pelacakan masih memakai `UTC` (selisih -7 jam dari `UTC+7` / `Asia/Jakarta` WIB) | Medium (P2) | Nayla Annora Nobel W. | - | **Open** | - |
 | **BUG-21** | 2026-11-30 | POS / Ringkasan | Label `Total Berat / Kuantitas` pada kasir POS di-hardcode `'unit'` (`3.00 unit`) alih-alih satuan layanan (`kg`/`pcs`/`m²`) | Minor (P3) | Nayla Annora Nobel W. | Nayla Annora Nobel W. | **Open** | `fix/landing-fitur-and-pos-unit` |
 
@@ -79,7 +79,7 @@ Setiap temuan baru wajib dicatat mengikuti matriks tingkat keparahan standar, di
   1. Tambahkan guard backend di [TransactionController.php](file:///c:/laragon/www/cuci-in/app/Http/Controllers/Staff/TransactionController.php#L184-L190): tolak status `Diambil` jika `$currentStatus !== TransactionStatus::Selesai` dengan `ValidationException`.
   2. Perbarui kondisi tombol header & dropdown [show.blade.php](file:///c:/laragon/www/cuci-in/resources/views/staff/transactions/show.blade.php) agar tombol `"Tandai Diambil"` dan opsi `Diambil` hanya aktif saat status saat ini sudah `Selesai` dan lunas.
   3. Sinkronkan guard Alpine.js `canSelectStatus()`, `canSubmitStatus()`, dan `advanceStatus()` di [index.blade.php](file:///c:/laragon/www/cuci-in/resources/views/staff/transactions/index.blade.php).
-  4. Tambahkan feature test di `tests/Feature/TransactionWorkflowTest.php` yang memastikan lompatan `Diterima`/`Diproses` -> `Diambil` ditolak (422 / validation error) meski sudah lunas.
+  4. Tambahkan feature test di [TransactionStatusPickupPaymentProtectionTest.php](file:///c:/laragon/www/cuci-in/tests/Feature/TransactionStatusPickupPaymentProtectionTest.php) yang memastikan lompatan `Diterima`/`Diproses` -> `Diambil` ditolak (422 / validation error) meski sudah lunas.
 
 ---
 
@@ -332,7 +332,7 @@ Setiap temuan baru wajib dicatat mengikuti matriks tingkat keparahan standar, di
 - **Rencana Tindakan:**
   1. Pada [RecordPayment.php](file:///c:/laragon/www/cuci-in/app/Services/RecordPayment.php) dan [VerifyPayment.php](file:///c:/laragon/www/cuci-in/app/Services/VerifyPayment.php), setelah pembayaran sah membuat `remaining_amount <= 0`, tandai otomatis seluruh bukti `Menunggu Verifikasi` tersisa pada transaksi tersebut sebagai `'Ditolak'` dengan catatan audit otomatis (misal `"Ditutup otomatis karena nota telah dilunasi melalui pembayaran lain."`) beserta `verified_by` & `verified_at` (atau blokir pencatatan pelunasan ganda tanpa konfirmasi).
   2. Bersihkan duplikasi blok `is_confirmed`, pratinjau gambar, dan tag `</div>` berlebih pada [show.blade.php](file:///c:/laragon/www/cuci-in/resources/views/staff/transactions/show.blade.php#L826-L882).
-  3. Tulis feature test di `tests/Feature/PaymentVerificationTest.php` yang memastikan tidak ada bukti `Menunggu Verifikasi` tersisa setelah nota lunas.
+  3. Tulis feature test di [CashierPaymentVerificationTest.php](file:///c:/laragon/www/cuci-in/tests/Feature/CashierPaymentVerificationTest.php) dan [RecordPaymentTest.php](file:///c:/laragon/www/cuci-in/tests/Feature/RecordPaymentTest.php) yang memastikan tidak ada bukti `Menunggu Verifikasi` tersisa setelah nota lunas, serta jalankan migrasi rekonsiliasi [2026_12_01_074500_close_stale_pending_payments_on_paid_transactions.php](file:///c:/laragon/www/cuci-in/database/migrations/2026_12_01_074500_close_stale_pending_payments_on_paid_transactions.php).
 
 ---
 
@@ -357,7 +357,7 @@ Setiap temuan baru wajib dicatat mengikuti matriks tingkat keparahan standar, di
 - **Rencana Tindakan:**
   1. Standarkan presisi tampilan berat/kuantitas hingga **2 desimal** (selaras dengan kolom DB `decimal(8,2)` dan [TransactionCalculator.php](file:///c:/laragon/www/cuci-in/app/Services/TransactionCalculator.php#L84)) serta pemisah desimal lokal Indonesia (`Intl.NumberFormat('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 })` di Alpine.js dan `number_format(..., 2, ',', '.')` di Blade — tanpa pembulatan paksa ke 1 desimal).
   2. Perbarui badge kartu layanan dan ringkasan pada [create.blade.php](file:///c:/laragon/www/cuci-in/resources/views/staff/transactions/create.blade.php), daftar & drawer pada [index.blade.php](file:///c:/laragon/www/cuci-in/resources/views/staff/transactions/index.blade.php), serta rincian layanan pada [lookup/_content.blade.php](file:///c:/laragon/www/cuci-in/resources/views/lookup/_content.blade.php) agar konsisten dengan [show.blade.php](file:///c:/laragon/www/cuci-in/resources/views/staff/transactions/show.blade.php) dan [print.blade.php](file:///c:/laragon/www/cuci-in/resources/views/staff/transactions/print.blade.php).
-  3. Pastikan kalkulasi subtotal JS di `create.blade.php` menggunakan pembulatan presisi yang identik dengan [TransactionCalculator.php](file:///c:/laragon/www/cuci-in/app/Services/TransactionCalculator.php) (`2.55` tidak pernah dibulatkan ke `2.6` atau `2.5`) dan tambahkan regression test untuk input `2.55` kg.
+  3. Pastikan kalkulasi subtotal JS di `create.blade.php` menggunakan pembulatan presisi yang identik dengan [TransactionCalculator.php](file:///c:/laragon/www/cuci-in/app/Services/TransactionCalculator.php) (`2.55` tidak pernah dibulatkan ke `2.6` atau `2.5`) dan tambahkan regression test di [StoreTransactionTest.php](file:///c:/laragon/www/cuci-in/tests/Feature/StoreTransactionTest.php), [StaffTransactionPageTest.php](file:///c:/laragon/www/cuci-in/tests/Feature/StaffTransactionPageTest.php), dan [ReportExportTest.php](file:///c:/laragon/www/cuci-in/tests/Feature/ReportExportTest.php).
 
 ---
 
@@ -386,11 +386,11 @@ Setiap temuan baru wajib dicatat mengikuti matriks tingkat keparahan standar, di
 ---
 
 ### BUG-19: Tombol "Tanya Kasir" di `/lookup` Belum Memiliki Nomor WhatsApp Tujuan
-- **Status:** **Open**
+- **Status:** **Fixed** *(Tergabung di `develop` via PR #39 `00f99b5` / `fix/bug-27-lookup-whatsapp`)*
 - **Tingkat Keparahan:** **Medium (P2)**
 - **Pelapor (Penemu):** Nayla Annora Nobel Widyonarko (Nora)
-- **Penanggung Jawab (PIC):** - *(Terbuka untuk diambil anggota tim)*
-- **Cabang Git:** -
+- **Penanggung Jawab (PIC):** Muh. Zaky Dawamul Busro (Dawamul)
+- **Cabang Git:** `fix/bug-27-lookup-whatsapp`
 - **Gejala Masalah:**
   Saat pelanggan mengklik tombol `"Tanya Kasir"` pada halaman pelacakan nota (`/lookup`), WhatsApp terbuka tanpa nomor tujuan (meminta pengguna memilih kontak sendiri) karena URL hanya berisi `https://wa.me/?text=...`.
 - **Langkah Reproduksi:**
@@ -398,11 +398,11 @@ Setiap temuan baru wajib dicatat mengikuti matriks tingkat keparahan standar, di
   2. Gulir ke kartu bantuan bagian bawah dan klik tombol `"Tanya Kasir"`.
   3. Browser membuka `https://wa.me/?text=Halo%20Kasir%20CUCI.IN...` tanpa nomor WhatsApp outlet.
 - **Akar Masalah Teknis:**
-  Pada [lookup/_content.blade.php](file:///c:/laragon/www/cuci-in/resources/views/lookup/_content.blade.php#L667-L676), atribut `:href` ditulis langsung `'https://wa.me/?text=' . rawurlencode(...)` tanpa menyisipkan nomor WhatsApp outlet. Nomor telepon outlet juga belum terpusat di file konfigurasi (`config/app.php` / `config/outlet.php` + `.env`), sementara [print.blade.php](file:///c:/laragon/www/cuci-in/resources/views/staff/transactions/print.blade.php#L459) masih menggunakan string statis `0812-3456-7890`.
-- **Rencana Tindakan:**
-  1. Tambahkan konfigurasi nomor WhatsApp outlet terpusat (misal `OUTLET_WHATSAPP_NUMBER` di `.env` / `.env.example` dan dibaca via `config('app.outlet_whatsapp')` atau `config/outlet.php`).
-  2. Gunakan nomor konfigurasi yang telah dinormalisasi (`628...`) pada tombol `"Tanya Kasir"` di [lookup/_content.blade.php](file:///c:/laragon/www/cuci-in/resources/views/lookup/_content.blade.php#L667-L676) serta selaraskan header kontak pada [print.blade.php](file:///c:/laragon/www/cuci-in/resources/views/staff/transactions/print.blade.php#L459).
-  3. Tambahkan pengujian di [TransactionLookupTest.php](file:///c:/laragon/www/cuci-in/tests/Feature/TransactionLookupTest.php) untuk memastikan tautan `wa.me/{nomor}` menyertakan nomor WhatsApp outlet yang valid.
+  Pada [lookup/_content.blade.php](file:///c:/laragon/www/cuci-in/resources/views/lookup/_content.blade.php), atribut `:href` sebelumnya ditulis langsung `'https://wa.me/?text=' . rawurlencode(...)` tanpa menyisipkan nomor WhatsApp outlet dari konfigurasi aplikasi.
+- **Implementasi & Verifikasi:**
+  1. Konfigurasi `OUTLET_WHATSAPP_NUMBER` ditambahkan di [.env.example](file:///c:/laragon/www/cuci-in/.env.example) dan `outlet_whatsapp` di [config/app.php](file:///c:/laragon/www/cuci-in/config/app.php) (default `6282140800577`).
+  2. Tombol `"Tanya Kasir"` di [lookup/_content.blade.php](file:///c:/laragon/www/cuci-in/resources/views/lookup/_content.blade.php) menormalisasi awalan `620`/`0`/`8` menjadi `62...` dan membentuk tautan `https://wa.me/{nomor}?text=...`.
+  3. Terverifikasi oleh `test_lookup_tanya_kasir_button_uses_configured_outlet_whatsapp_number()` pada [TransactionLookupTest.php](file:///c:/laragon/www/cuci-in/tests/Feature/TransactionLookupTest.php). *(Catatan: nomor kontak statis pada header cetak thermal [print.blade.php](file:///c:/laragon/www/cuci-in/resources/views/staff/transactions/print.blade.php) terpisah dari perbaikan `/lookup` ini).*
 
 ---
 

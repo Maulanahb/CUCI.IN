@@ -171,6 +171,11 @@ Sistem harus membatasi akses berdasarkan role:
 * Staff.
 * Customer.
 
+Ketentuan isolasi rute:
+
+* Seluruh rute ber-prefix `/admin/*` (`/admin/dashboard`, `/admin/users`, `/admin/reports`, `/admin/customers`, `/admin/transactions`, `/admin/payments`, `/admin/services`, `/admin/complaints`) terisolasi eksklusif pada middleware `role:admin` (akun `staff` mendapat HTTP `403 Forbidden`).
+* Akun `staff` beroperasi pada rute ber-prefix `/staff/*`, sedangkan `admin` dapat mengakses `/admin/*` maupun rute operasional `/staff/*`.
+
 Guest hanya dapat mengakses fungsi yang tidak membutuhkan autentikasi.
 
 ### FR-01.6 Login & Registrasi Customer via Google OAuth 2.0
@@ -357,6 +362,8 @@ Tunai tidak memerlukan verifikasi (otomatis berstatus *Terverifikasi*).
 
 Pembayaran yang ditolak tidak diperhitungkan sebagai pembayaran valid.
 
+Ketika sebuah nota transaksi telah mencapai status **Lunas** (sisa tagihan `<= 0` melalui pencatatan pelunasan baru maupun persetujuan bukti pembayaran lain), seluruh bukti pembayaran berstatus *Menunggu Verifikasi* yang masih tersisa pada transaksi yang sama ditutup otomatis sebagai *Ditolak* dengan catatan audit sistem.
+
 ---
 
 # 9. Laundry Operation Requirements
@@ -378,7 +385,7 @@ Staff dapat memperbarui status cucian sesuai alur operasional.
 Ketentuan perubahan status:
 
 * Setiap perubahan status harus dicatat ke dalam riwayat status.
-* Status transaksi tidak dapat diubah menjadi **Diambil** apabila status pembayaran belum **Lunas** (*Pickup Protection*).
+* Status transaksi tidak dapat diubah menjadi **Diambil** apabila status cucian belum mencapai **Selesai** dan status pembayaran belum **Lunas** (*Pickup Protection*).
 * Perubahan mundur (*rollback*) status operasional atau pembatalan wajib menyertakan catatan alasan perubahan untuk keperluan audit.
 
 ## FR-16 — Status History
@@ -589,8 +596,8 @@ Sistem harus:
 * Melindungi password dengan hashing (`bcrypt`).
 * Menerapkan authentication berbasis session untuk web dan dukungan token (`Laravel Sanctum`).
 * Menerapkan pembatasan laju permintaan (*rate limiting*) pada login (`throttle:5,1`) dan endpoint API (`throttle:api`) beserta respons status `429 Too Many Requests` dan header `Retry-After`.
-* Menerapkan authorization berdasarkan role (`Admin`, `Staff`, `Customer`) serta sentralisasi kebijakan akses data berbasis kepemilikan (*Anti-IDOR*) menggunakan `TransactionPolicy` dan `ComplaintPolicy`.
-* Melakukan validation terhadap input dan berkas unggahan (format MIME dan ukuran berkas) serta menyimpan bukti pembayaran pada penyimpanan privat (*private storage*).
+* Menerapkan authorization berdasarkan role (`Admin`, `Staff`, `Customer`) termasuk isolasi eksklusif rute `/admin/*` untuk `role:admin` (`AdminRouteIsolationTest`) serta sentralisasi kebijakan akses data berbasis kepemilikan (*Anti-IDOR*) menggunakan `TransactionPolicy` dan `ComplaintPolicy`.
+* Melakukan validation terhadap input dan berkas unggahan (format MIME dan ukuran berkas), menyimpan bukti pembayaran dan foto komplain pada penyimpanan privat (*private storage*), menyamarkan PII pada API pelacakan publik (`TransactionResource`), serta menetralkan prefix formula pada ekspor laporan CSV/Excel (`ReportController::sanitizeSpreadsheetCell`).
 
 ## NFR-03 — Performance
 
@@ -757,7 +764,7 @@ Status utama transaksi terdiri dari:
 
 **Diterima → Diproses → Selesai → Diambil**
 
-Status **Diambil** hanya dapat ditetapkan apabila status pembayaran transaksi telah **Lunas**. Status **Dibatalkan** hanya dapat digunakan sesuai aturan pembatalan pada tahap awal.
+Status **Diambil** hanya dapat ditetapkan apabila status cucian sudah **Selesai** dan status pembayaran transaksi telah **Lunas**. Status **Dibatalkan** hanya dapat digunakan sesuai aturan pembatalan pada tahap awal.
 
 ## BR-07 — Riwayat Status
 
@@ -944,4 +951,5 @@ Mengadopsi materi perkuliahan Pemrograman Web Lanjut (Pertemuan 9) mengenai ETL,
 | **v1.1** | 24 Oktober 2026 | Maulana Ahmad Bukhori | **Penambahan Seksi 24 (Technical Architecture: Data Processing, Export & Queue):** Integrasi standar materi Pertemuan 9 PWL (pencegahan cut-off date `endOfDay`, agregasi SQL PostgreSQL, pola streaming CSV, kompresi upload foto & notifikasi asynchronous via Laravel Queue). |
 | **v1.2** | 11 November 2026 | Tim CUCI.IN | **Penyelarasan Milestone 2 (FR/NFR, Aturan Bisnis, & Arsitektur P10):** Penambahan satuan layanan dinamis (`FR-04`), pencegahan *double-submit* via `Idempotency-Key` (`FR-05`, `NFR-04`), cetak struk termal (`FR-08`), aturan *Pickup Protection* dan *rollback* status (`FR-15`, `BR-06`), endpoint API pelacakan publik & OpenAPI (`FR-18`, `AR-08`, `NFR-05`), ekspor laporan multi-format (`FR-28`), kebijakan otorisasi *Laravel Policy* & *rate limiting* (`NFR-02`), serta spesifikasi server produksi AWS EC2 `portal-cuciin.web.id` (`NFR-06`). |
 | **v1.3** | 30 November 2026 | Maulana Ahmad Bukhori | **Penambahan Login & Registrasi Customer via Google OAuth 2.0 (`FR-01.6`) & Sinkronisasi Data (`users.google_id`):** Penambahan alur autentikasi Google khusus role `customer` menggunakan `laravel/socialite`, auto-linking akun customer aktif, serta pelengkapan nomor WhatsApp 1 langkah. |
+| **v1.4** | 1 Desember 2026 | Maulana Ahmad Bukhori & Tim | **Stabilisasi QA Minggu 13, Isolasi Rute Admin, & Penyempurnaan Security/UI:** Penegasan isolasi seluruh rute `/admin/*` pada `role:admin` (`FR-01.5`, `NFR-02`), aturan transisi `Selesai` sebelum `Diambil` (`FR-15`, `BR-06`), penutupan otomatis bukti *Menunggu Verifikasi* usang saat nota lunas (`FR-13`), normalisasi format berat 2 desimal, masking PII API publik & sanitasi formula ekspor (`NFR-02`), serta penyelarasan UI auth/portal/POS. |
 
