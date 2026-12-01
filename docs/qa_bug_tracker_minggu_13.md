@@ -30,18 +30,27 @@ Setiap temuan baru wajib dicatat mengikuti matriks tingkat keparahan standar, di
 
 | ID | Tanggal | Modul / Area | Deskripsi Singkat Masalah | Tingkat | Penemu | PIC Perbaikan | Status | Cabang Git |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **BUG-01** | 2026-11-10 | Staf / Navigasi | Tautan rute panduan kasir mengarah ke URL lama (HTTP 404) | Minor (P3) | Internal QA | Muh. Zaky Dawamul B. | **Fixed** | `fix/backend-bug-log-resolution` |
+| **BUG-01** | 2026-11-10 | Staf / Navigasi | Tautan rute panduan kasir mengarah ke URL lama (HTTP 404) | Minor (P3) | Internal QA | Muh. Zaky Dawamul B. | **Fixed** | `fix/backend-bug-log-resolution`(dumyy) |
 | **BUG-02** | 2026-11-14 | Keamanan / Tracking | Endpoint pencarian nota publik `/lookup` belum diproteksi rate limiter | Major (P1) | Internal QA | Maulana Ahmad Bukhori | **Fixed** | `fix/tracking-lookup-security` |
 | **BUG-03** | 2026-11-15 | Privasi / Pengaduan | Berkas foto komplain tersimpan di disk publik tanpa otorisasi (IDOR) | Critical (P0) | Internal QA | Daysyani Sophi M. | **Fixed** | `fix/complaint-photo-privacy` |
 | **BUG-04** | 2026-11-19 | Landing Page / Mobile | Ikon hamburger menu navigasi mobile tidak bisa diklik | Medium (P2) | Esha | Esha | **Fixed** | `fix/mobile-hamburger-navigation` |
-| **BUG-05** | 2026-11-19 | Workflow / Kasir | Transaksi lunas melompati status 'Mulai Cuci' langsung ke 'Tandai Diambil' | Major (P1) | Esha | Muh. Zaky Dawamul B. | **Open** | `fix/workflow-status-and-minimum-order` |
-| **BUG-06** | 2026-11-19 | Autentikasi / Akun | Registrasi customer menerima nomor telepon 4 digit (`0681`) | Major (P1) | Esha | Esha | **Open** | `fix/customer-phone-validation` |
-| **BUG-07** | 2026-11-19 | Master Layanan | Tombol simpan modal ubah layanan macet akibat step mismatch (`10001` vs `10000`) | Major (P1) | Ayin | Gargarina Nanda Iswati | **Open** | `fix/service-modal-step-validation` |
-| **BUG-08** | 2026-11-19 | POS / Kalkulasi | Batas minimum order diabaikan pada kasir POS & engine kalkulator | Major (P1) | Ayin | Muh. Zaky Dawamul B. | **Open** | `fix/workflow-status-and-minimum-order` |
-| **BUG-09** | 2026-11-19 | Pelacakan / Landing | Input kode nota di landing page tidak diteruskan ke halaman /lookup (wajib ketik ulang) | Medium (P2) | Nayla Annora Nobel W. | Nayla Annora Nobel W. | **Open** | `fix/tracking-lookup-security` |
-| **BUG-10** | 2026-11-19 | Autentikasi / UI | Duplikasi ikon mata (show/hide password) pada input kata sandi di browser Chromium/Edge | Minor (P3) | Nayla Annora Nobel W. | Nayla Annora Nobel W. | **Open** | `fix/password-reveal-edge` |
-| **BUG-11** | 2026-11-19 | Verifikasi Pembayaran | Pembayaran non-tunai di kasir POS otomatis terverifikasi sepihak sehingga tombol Setujui tidak muncul di panel kasir | Medium (P2) | Nayla Annora Nobel W. | Nayla Annora Nobel W. | **Open** | `fix/cashier-payment-verification-flow` |
+| **BUG-05** | 2026-11-19 | Workflow / Kasir | Status cucian bisa langsung melompat ke `Diambil` tanpa lewat `Selesai` (tombol header, dropdown, drawer, & backend) | Major (P1) | Esha & Nayla Annora Nobel W. | Maulana Ahmad Bukhori | **Fixed** | `fix/ui-auth-polish` |
+| **BUG-06** | 2026-11-19 | Autentikasi / Akun | Registrasi customer menerima nomor telepon 4 digit (`0681`) | Major (P1) | Esha | Muh. Zaky Dawamul B. | **Fixed** | `fix/proxy-trust-and-auth-hardening` |
+| **BUG-07** | 2026-11-19 | Master Layanan | Tombol simpan modal ubah layanan macet akibat step mismatch (`10001` vs `10000`) | Major (P1) | Ayin | Gargarina Nanda Iswati | **Fixed** | `fix/service-modal-step-validation` |
+| **BUG-08** | 2026-11-19 | POS / Kalkulasi | Batas `minimum_order` (mis. `Cuci + Setrika` min 2 kg) diabaikan pada POS, validasi request, & kalkulator | Major (P1) | Gargarina Nanda I. (Ayin) | Muh. Zaky Dawamul B. | **Open** | `fix/workflow-status-and-minimum-order` |
+| **BUG-09** | 2026-11-19 | Pelacakan / Landing | Input kode nota di landing page tidak diteruskan ke halaman `/lookup` (wajib ketik ulang) | Medium (P2) | Nayla Annora Nobel W. | Nayla Annora Nobel W. | **Fixed** | `fix/tracking-lookup-security` |
+| **BUG-10** | 2026-11-19 | Autentikasi / UI | Duplikasi ikon mata (show/hide password) pada input kata sandi di browser Chromium/Edge | Minor (P3) | Nayla Annora Nobel W. | Nayla Annora Nobel W. | **Fixed** | `fix/password-reveal-edge` |
+| **BUG-11** | 2026-11-19 | Verifikasi Pembayaran | Pembayaran non-tunai di kasir POS otomatis terverifikasi sepihak sehingga tombol Setujui tidak muncul di panel kasir | Medium (P2) | Nayla Annora Nobel W. | Nayla Annora Nobel W. | **Fixed** | `fix/cashier-payment-verification-flow` |
 | **BUG-12** | 2026-11-19 | Landing Page / Kalkulator | Tarif paket pada kalkulator estimasi di landing page di-hardcode statis sehingga tidak sinkron dengan database | Medium (P2) | Nayla Annora Nobel W. | Esha | **Open** | `fix/landing-calculator-pricing-sync` |
+| **BUG-13** | 2026-11-29 | Autentikasi / Login | Validasi checkbox Remember Me pada form login gagal jika input tidak ternormalisasi | Medium (P2) | Internal QA | Maulana Ahmad Bukhori | **Fixed** | `develop` (`65efd5e`) |
+| **BUG-14** | 2026-11-30 | Landing Page / Navigasi | Menu "Fitur Layanan" (`#fitur`) pada header desktop, menu mobile, dan footer tidak menuju ke section mana pun | Medium (P2) | Nayla Annora Nobel W. | Nayla Annora Nobel W. | **Open** | `fix/landing-fitur-and-pos-unit` |
+| **BUG-15** | 2026-11-30 | Dashboard Admin / Grafik | Grafik pemasukan 7 hari di dashboard admin error akibat `<template x-if>` dalam `<svg>` dan SVG `objectBoundingBox` | Major (P1) | Nayla Annora Nobel W. | Maulana Ahmad Bukhori | **Fixed** | `fix/ui-auth-polish` |
+| **BUG-16** | 2026-11-30 | Pembayaran / Verifikasi | Bukti bayar non-tunai masih berstatus `Menunggu Verifikasi` padahal nota transaksi sudah berstatus `Lunas` | Major (P1) | Nayla Annora Nobel W. | Maulana Ahmad Bukhori | **Fixed** | `fix/ui-auth-polish` |
+| **BUG-17** | 2026-11-30 | POS / Transaksi | Format dan pembulatan desimal berat (`Kg`) tidak konsisten (`2,55` tampil `2.6`, `2.5`, atau `2,5` antar tampilan) | Major (P1) | Nayla Annora Nobel W. | Maulana Ahmad Bukhori | **Fixed** | `fix/ui-auth-polish` |
+| **BUG-18** | 2026-11-30 | Pelacakan / Pengaduan | Tombol `Ajukan Pengaduan` di `/lookup` muncul bagi non-customer/guest dan menghasilkan HTTP `403 Forbidden` | Medium (P2) | Nayla Annora Nobel W. | - | **Open** | - |
+| **BUG-19** | 2026-11-30 | Pelacakan / WhatsApp | Tombol `Tanya Kasir` di `/lookup` belum menyertakan nomor WhatsApp kasir/outlet (`https://wa.me/?text=...`) | Medium (P2) | Nayla Annora Nobel W. | - | **Open** | - |
+| **BUG-20** | 2026-11-30 | Nota / Zona Waktu | Jam pada nota thermal, detail transaksi, dan pelacakan masih memakai `UTC` (selisih -7 jam dari `UTC+7` / `Asia/Jakarta` WIB) | Medium (P2) | Nayla Annora Nobel W. | - | **Open** | - |
+| **BUG-21** | 2026-11-30 | POS / Ringkasan | Label `Total Berat / Kuantitas` pada kasir POS di-hardcode `'unit'` (`3.00 unit`) alih-alih satuan layanan (`kg`/`pcs`/`m²`) | Minor (P3) | Nayla Annora Nobel W. | Nayla Annora Nobel W. | **Open** | `fix/landing-fitur-and-pos-unit` |
 
 ---
 
@@ -49,34 +58,37 @@ Setiap temuan baru wajib dicatat mengikuti matriks tingkat keparahan standar, di
 
 ---
 
-### BUG-05: Alur Status Pengerjaan Cucian Melompati Tahap Operasional
-- **Status:** **Open**
+### BUG-05: Alur Status Pengerjaan Cucian Melompati Tahap Operasional (Langsung `Diambil` Tanpa `Selesai`)
+- **Status:** **Fixed** *(Diperluas oleh temuan QA 2026-11-30 & diselesaikan pada cabang `fix/ui-auth-polish`)*
 - **Tingkat Keparahan:** **Major (P1)**
-- **Pelapor (Penemu):** Esha
-- **Penanggung Jawab (PIC):** Muh. Zaky Dawamul Busro (Dawamul)
-- **Cabang Git:** `fix/workflow-status-and-minimum-order`
+- **Pelapor (Penemu):** Esha & Nayla Annora Nobel Widyonarko (Nora)
+- **Penanggung Jawab (PIC):** Maulana Ahmad Bukhori *(diambil alih sesuai koordinasi 2026-11-30; sebelumnya Muh. Zaky Dawamul Busro)*
+- **Cabang Git:** `fix/ui-auth-polish`
 - **Gejala Masalah:**
-  Pada transaksi baru di kasir yang langsung dibayar lunas (`payment_status = 'paid'`), tombol aksi primer di header halaman detail nota ([show.blade.php](file:///c:/laragon/www/cuci-in/resources/views/staff/transactions/show.blade.php)) langsung memunculkan opsi `"Tandai Diambil"`. Tombol `"Mulai Cuci"` (status `processing`) dan `"Selesai Cuci"` (status `completed`) tidak dapat diakses secara runut.
+  Transaksi yang berstatus `Diterima` atau `Diproses` (khususnya yang sudah lunas) dapat langsung diubah ke status `Diambil` tanpa melewati tahap `Selesai` terlebih dahulu — baik melalui tombol aksi header `"Tandai Diambil"`, dropdown `"Ubah Status"`, drawer daftar transaksi, maupun request PATCH langsung ke backend.
 - **Langkah Reproduksi:**
-  1. Login kasir, buka menu Transaksi Baru.
-  2. Input cucian dan pilih opsi bayar lunas langsung (Tunai/QRIS).
-  3. Buka detail transaksi di `/staff/transactions/{id}`.
-  4. Perhatikan tombol aksi header: langsung muncul status penyerahan pakaian sebelum dicuci.
+  1. Login sebagai kasir/admin, buat transaksi baru dan lunasi langsung (atau buka nota lunas berstatus `Diterima` / `Diproses`).
+  2. Pada [show.blade.php](file:///c:/laragon/www/cuci-in/resources/views/staff/transactions/show.blade.php), header langsung memunculkan tombol `"Tandai Diambil"` dan dropdown `Ubah Status` mengizinkan memilih `4. Diambil`.
+  3. Pada drawer daftar transaksi [index.blade.php](file:///c:/laragon/www/cuci-in/resources/views/staff/transactions/index.blade.php), opsi `Diambil` juga dapat dipilih selama `remaining_amount == 0` meskipun status belum `Selesai`.
 - **Akar Masalah Teknis:**
-  Percabangan logika tombol header pada [show.blade.php](file:///c:/laragon/www/cuci-in/resources/views/staff/transactions/show.blade.php#L228-L242) mengecek kondisi `payment_status === 'paid'` mendahului pengecekan status pengerjaan cucian (`received` -> `processing` -> `completed` -> `picked_up`).
+  1. Tombol aksi header [show.blade.php](file:///c:/laragon/www/cuci-in/resources/views/staff/transactions/show.blade.php#L228-L242) hanya mengecek `! $isCancelled && ! $isPickedUp && $isPaidOff` tanpa syarat `$statusValue === 'Selesai'`.
+  2. Dropdown `<select name="status">` di [show.blade.php](file:///c:/laragon/www/cuci-in/resources/views/staff/transactions/show.blade.php#L1108-L1132) tidak menonaktifkan opsi `Diambil` ketika status saat ini bukan `Selesai`.
+  3. Drawer daftar transaksi [index.blade.php](file:///c:/laragon/www/cuci-in/resources/views/staff/transactions/index.blade.php#L153-L175) pada `canSelectStatus()` dan `canSubmitStatus()` hanya mengecek `remaining_amount > 0` tanpa syarat `selectedTrx.status === 'Selesai'`.
+  4. Backend [TransactionController.php](file:///c:/laragon/www/cuci-in/app/Http/Controllers/Staff/TransactionController.php#L184-L189) langkah 5 hanya memeriksa `$current->isPaidOff()`, belum menolak transisi ke `TransactionStatus::Diambil` bila `$currentStatus !== TransactionStatus::Selesai`.
 - **Rencana Tindakan:**
-  1. Refactor kondisi Blade di [show.blade.php](file:///c:/laragon/www/cuci-in/resources/views/staff/transactions/show.blade.php) agar prioritas pengerjaan operasional selalu diutamakan.
-  2. Tambahkan validasi pada controller [TransactionController.php](file:///c:/laragon/www/cuci-in/app/Http/Controllers/Staff/TransactionController.php) untuk mencegah transisi ilegal dari `received` langsung ke `picked_up`.
-  3. Tulis skenario pengujian di `tests/Feature/TransactionWorkflowTest.php`.
+  1. Tambahkan guard backend di [TransactionController.php](file:///c:/laragon/www/cuci-in/app/Http/Controllers/Staff/TransactionController.php#L184-L190): tolak status `Diambil` jika `$currentStatus !== TransactionStatus::Selesai` dengan `ValidationException`.
+  2. Perbarui kondisi tombol header & dropdown [show.blade.php](file:///c:/laragon/www/cuci-in/resources/views/staff/transactions/show.blade.php) agar tombol `"Tandai Diambil"` dan opsi `Diambil` hanya aktif saat status saat ini sudah `Selesai` dan lunas.
+  3. Sinkronkan guard Alpine.js `canSelectStatus()`, `canSubmitStatus()`, dan `advanceStatus()` di [index.blade.php](file:///c:/laragon/www/cuci-in/resources/views/staff/transactions/index.blade.php).
+  4. Tambahkan feature test di `tests/Feature/TransactionWorkflowTest.php` yang memastikan lompatan `Diterima`/`Diproses` -> `Diambil` ditolak (422 / validation error) meski sudah lunas.
 
 ---
 
 ### BUG-06: Pendaftaran Akun Pelanggan Meloloskan Nomor Telepon 4 Digit
-- **Status:** **Open**
+- **Status:** **Fixed** *(Tergabung di `develop` via PR #37 `d636377`)*
 - **Tingkat Keparahan:** **Major (P1)**
 - **Pelapor (Penemu):** Esha
-- **Penanggung Jawab (PIC):** Esha
-- **Cabang Git:** `fix/customer-phone-validation`
+- **Penanggung Jawab (PIC):** Muh. Zaky Dawamul Busro (Dawamul)
+- **Cabang Git:** `fix/proxy-trust-and-auth-hardening`
 - **Gejala Masalah:**
   Formulir registrasi customer publik (`/register`) menerima nomor telepon pendek seperti `0681` dan langsung membuat akun serta sesi masuk.
 - **Langkah Reproduksi:**
@@ -97,7 +109,7 @@ Setiap temuan baru wajib dicatat mengikuti matriks tingkat keparahan standar, di
 ---
 
 ### BUG-07: Form Ubah Data Layanan Macet Akibat Step Mismatch HTML5
-- **Status:** **Open**
+- **Status:** **Fixed** *(Tergabung di `develop` via PR #36 `7b9a5dc`)*
 - **Tingkat Keparahan:** **Major (P1)**
 - **Pelapor (Penemu):** Gargarina Nanda Iswati (Ayin)
 - **Penanggung Jawab (PIC):** Gargarina Nanda Iswati (Ayin)
@@ -120,35 +132,36 @@ Setiap temuan baru wajib dicatat mengikuti matriks tingkat keparahan standar, di
 
 ---
 
-### BUG-08: Batas Minimum Order Diabaikan pada POS Kasir & Service Kalkulator
-- **Status:** **Open**
+### BUG-08: Batas Minimum Order Diabaikan pada POS Kasir, Validasi Request, & Service Kalkulator
+- **Status:** **Open** (Menunggu konfirmasi aturan bisnis: tolak input vs *minimum charge*)
 - **Tingkat Keparahan:** **Major (P1)**
 - **Pelapor (Penemu):** Gargarina Nanda Iswati (Ayin)
 - **Penanggung Jawab (PIC):** Muh. Zaky Dawamul Busro (Dawamul)
 - **Cabang Git:** `fix/workflow-status-and-minimum-order`
 - **Gejala Masalah:**
-  Jika layanan kiloan memiliki ketentuan `minimum_order = 26 kg`, pesanan dengan berat 1 kg tetap dihitung $1 \times \text{tarif}$ (Rp 10.000), bukan dikenakan ambang batas minimum $26 \times \text{tarif}$ (Rp 260.000).
+  - Layanan kiloan default pada [ServiceSeeder.php](file:///c:/laragon/www/cuci-in/database/seeders/ServiceSeeder.php) (`Cuci Kering`, `Cuci + Setrika`, `Cuci Express`) memiliki `minimum_order = 2.00` kg, namun pesanan dengan berat **1 kg** masih bisa dibuat di kasir POS tanpa ditolak ataupun dikenai tagihan minimum.
+  - Contoh terverifikasi (update **2026-12-01**, laporan ulang penemu Gargarina): memilih `Cuci + Setrika` (`price = 10000`, `minimum_order = 2.00` kg) lalu menginput `1 kg` tetap meloloskan transaksi dengan subtotal **Rp 10.000** (bukan minimal 2 kg / Rp 20.000 maupun tertolak validasi). Demikian pula bila layanan diatur `minimum_order = 26 kg`, input `1 kg` tetap dihitung $1 \times \text{tarif}$.
 - **Langkah Reproduksi:**
-  1. Buka menu Transaksi Baru di kasir.
-  2. Pilih layanan kiloan yang memiliki batas minimum order (misal 26 kg).
-  3. Masukkan berat 1 kg.
-  4. Periksa ringkasan subtotal: dihitung Rp 10.000 (tidak menerapkan aturan batas minimum).
+  1. Buka menu Transaksi Baru di kasir (`/staff/transactions/create`).
+  2. Pilih layanan kiloan berbatas minimum order (contoh default seeder: `Cuci + Setrika` dengan `minimum_order = 2.00` kg, atau layanan lain dengan `minimum_order = 26` kg).
+  3. Masukkan berat `1` kg pada input berat item, lalu periksa ringkasan subtotal dan simpan transaksi (`POST /staff/transactions`).
+  4. Hasil aktual: transaksi lolos tersimpan dan subtotal tetap dihitung Rp 10.000 ($1 \times \text{Rp } 10.000$).
 - **Akar Masalah Teknis:**
-  Pada [TransactionCalculator.php](file:///c:/laragon/www/cuci-in/app/Services/TransactionCalculator.php#L87-L95) dan script Alpine.js [create.blade.php](file:///c:/laragon/www/cuci-in/resources/views/staff/transactions/create.blade.php#L1060-L1085), perkalian subtotal langsung mengalikan `weight * unit_price` tanpa fungsi batas minimum `max($weight, $minimumOrder)`.
+  1. **Backend Validation ([StoreTransactionRequest.php](file:///c:/laragon/www/cuci-in/app/Http/Requests/StoreTransactionRequest.php)):** Aturan `rules()` pada `items.*.weight` hanya memeriksa `['required', 'numeric', 'gt:0']` tanpa memvalidasi terhadap `$service->minimum_order`.
+  2. **Backend Calculator ([TransactionCalculator.php](file:///c:/laragon/www/cuci-in/app/Services/TransactionCalculator.php)):** Metode `calculate()` langsung menghitung subtotal dari `$unitPrice * $weight` tanpa membaca kolom `$service->minimum_order`.
+  3. **Frontend POS ([create.blade.php](file:///c:/laragon/www/cuci-in/resources/views/staff/transactions/create.blade.php)):** Objek `servicesList` dan `servicesMap` sebenarnya sudah mengirim field `minimum_order` dari `$services` JSON ke Alpine.js, tetapi `selectServiceCard()`, `stepWeight()`, input berat, dan `getSubtotal()` belum pernah menggunakan `minimum_order`.
+- **Keputusan Desain (Perlu Konfirmasi Sebelum Implementasi):**
+  - **Opsi A (Validasi / Tolak Input):** Blokir input POS & tolak request di [StoreTransactionRequest.php](file:///c:/laragon/www/cuci-in/app/Http/Requests/StoreTransactionRequest.php) jika `weight < minimum_order` (tampilkan pesan validasi bahwa berat minimal layanan adalah `minimum_order` kg, atau set nilai awal input = `minimum_order`).
+  - **Opsi B (Minimum Charge):** Tetap terima pesanan dengan berat fisik $< \text{minimum\_order}$, tetapi hitung kuantitas tagihan efektif `max($weight, $minimumOrder)` di [TransactionCalculator.php](file:///c:/laragon/www/cuci-in/app/Services/TransactionCalculator.php) dan POS (contoh: `1 kg` pada `Cuci + Setrika` min 2 kg ditagih `2 x Rp 10.000 = Rp 20.000` + label indikator minimum order).
 - **Rencana Tindakan:**
-  1. Terapkan perhitungan kuantitas tagihan efektif pada [TransactionCalculator.php](file:///c:/laragon/www/cuci-in/app/Services/TransactionCalculator.php):
-     ```php
-     $billableWeight = max((float) $item['weight'], (float) ($service->minimum_order ?? 0));
-     $subtotal = bcmul((string) $unitPrice, (string) $billableWeight, 2);
-     ```
-  2. Terapkan logika yang sama pada kasir POS [create.blade.php](file:///c:/laragon/www/cuci-in/resources/views/staff/transactions/create.blade.php).
-  3. Tampilkan label indikator `(Dikenakan minimum order X kg)` jika kuantitas riil di bawah batas.
-  4. Tulis test case di `tests/Feature/TransactionCalculatorTest.php`.
+  1. Konfirmasi dengan tim/PO pilihan **Opsi A (Tolak Input)** atau **Opsi B (Minimum Charge)**.
+  2. Terapkan aturan yang dipilih secara konsisten pada frontend POS [create.blade.php](file:///c:/laragon/www/cuci-in/resources/views/staff/transactions/create.blade.php), [StoreTransactionRequest.php](file:///c:/laragon/www/cuci-in/app/Http/Requests/StoreTransactionRequest.php) (bila Opsi A), dan [TransactionCalculator.php](file:///c:/laragon/www/cuci-in/app/Services/TransactionCalculator.php) (bila Opsi B, serta tampilkan keterangan minimum order pada item).
+  3. Tambahkan test case regresi PHPUnit untuk `Cuci + Setrika` (`minimum_order = 2.00` kg) dengan input `weight = 1.0`.
 
 ---
 
 ### BUG-09: Input Kode Transaksi di Landing Page Hilang / Wajib Ketik Ulang di /lookup
-- **Status:** **Open**
+- **Status:** **Fixed** *(Tergabung di `develop`; input `welcome.blade.php` sudah menggunakan `name="code"`)*
 - **Tingkat Keparahan:** **Medium (P2)**
 - **Pelapor (Penemu):** Nayla Annora Nobel Widyonarko (Nora)
 - **Penanggung Jawab (PIC):** Nayla Annora Nobel Widyonarko (Nora)
@@ -176,7 +189,7 @@ Setiap temuan baru wajib dicatat mengikuti matriks tingkat keparahan standar, di
 ---
 
 ### BUG-10: Duplikasi Ikon Mata (Show/Hide Password) pada Input Sandi di Browser Edge/Chromium
-- **Status:** **Open**
+- **Status:** **Fixed** *(Tergabung di `develop`; reset `::-ms-reveal` dan `::-ms-clear` sudah aktif di `resources/css/app.css`)*
 - **Tingkat Keparahan:** **Minor (P3)**
 - **Pelapor (Penemu):** Nayla Annora Nobel Widyonarko (Nora)
 - **Penanggung Jawab (PIC):** Nayla Annora Nobel Widyonarko (Nora)
@@ -203,7 +216,7 @@ Setiap temuan baru wajib dicatat mengikuti matriks tingkat keparahan standar, di
 ---
 
 ### BUG-11: Pembayaran Non-Tunai Kasir POS Otomatis Terverifikasi Sepihak Tanpa Opsi Approval
-- **Status:** **Open**
+- **Status:** **Fixed** *(Tergabung di `develop`; parameter `$isConfirmed` di `RecordPayment` & checkbox `is_confirmed` di POS sudah tersedia)*
 - **Tingkat Keparahan:** **Medium (P2)**
 - **Pelapor (Penemu):** Nayla Annora Nobel Widyonarko (Nora)
 - **Penanggung Jawab (PIC):** Nayla Annora Nobel Widyonarko (Nora)
@@ -254,6 +267,193 @@ Setiap temuan baru wajib dicatat mengikuti matriks tingkat keparahan standar, di
      this.total = Math.round(billable * this.current.unit_price);
      ```
   4. Buat feature test di `tests/Feature/LandingPageTest.php` untuk memastikan layanan dinamis dari database ter-render pada kalkulator.
+
+---
+
+### BUG-14: Menu "Fitur Layanan" di Landing Page Tidak Menuju ke Mana-mana (`#fitur` Hilang)
+- **Status:** **Open**
+- **Tingkat Keparahan:** **Medium (P2)**
+- **Pelapor (Penemu):** Nayla Annora Nobel Widyonarko (Nora)
+- **Penanggung Jawab (PIC):** Nayla Annora Nobel Widyonarko (Nora)
+- **Cabang Git:** `fix/landing-fitur-and-pos-unit`
+- **Gejala Masalah:**
+  Ketika pengguna mengklik tautan menu `"Fitur Layanan"` di navigasi desktop, menu mobile, maupun footer pada halaman landing page (`/`), halaman tidak menggulir atau berpindah ke bagian mana pun.
+- **Langkah Reproduksi:**
+  1. Buka landing page (`/`).
+  2. Klik tautan `"Fitur Layanan"` pada navbar atas, menu hamburger mobile, atau footer kolom Jelajahi.
+  3. URL berubah menjadi `/#fitur`, tetapi posisi halaman diam karena target anchor tidak ditemukan.
+- **Akar Masalah Teknis:**
+  Pada [welcome.blade.php](file:///c:/laragon/www/cuci-in/resources/views/welcome.blade.php#L32) (navbar desktop), [L104](file:///c:/laragon/www/cuci-in/resources/views/welcome.blade.php#L104) (menu mobile), dan [L581](file:///c:/laragon/www/cuci-in/resources/views/welcome.blade.php#L581) (footer), seluruh link menggunakan `href="#fitur"`. Namun tidak ada satupun elemen `<section id="fitur">` di dalam `welcome.blade.php` (section yang memiliki `id` hanya `#estimasi`, `#keunggulan`, dan `#alur`).
+- **Rencana Tindakan:**
+  1. Tambahkan section katalog/fitur layanan dengan `id="fitur"` (atau pasangkan `id="fitur"` pada section target yang sesuai beserta `scroll-mt-20` agar tidak tertutup sticky header) di [welcome.blade.php](file:///c:/laragon/www/cuci-in/resources/views/welcome.blade.php).
+  2. Pastikan ketiga tautan (`desktop`, `mobile`, `footer`) mengarah ke anchor yang benar-benar ada di DOM.
+  3. Verifikasi via browser test / feature test bahwa atribut `id="fitur"` ter-render di `/`.
+
+---
+
+### BUG-15: Grafik Pemasukan 7 Hari di Dashboard Admin Error
+- **Status:** **Fixed** *(Diselesaikan pada cabang `fix/ui-auth-polish`)*
+- **Tingkat Keparahan:** **Major (P1)**
+- **Pelapor (Penemu):** Nayla Annora Nobel Widyonarko (Nora)
+- **Penanggung Jawab (PIC):** Maulana Ahmad Bukhori
+- **Cabang Git:** `fix/ui-auth-polish`
+- **Gejala Masalah:**
+  Grafik area `"Pemasukan 7 Hari Terakhir"` pada halaman Dashboard Admin (`/admin/dashboard`) mengalami error runtime JavaScript/Alpine dan gangguan render SVG (crosshair/titik aktif gagal muncul saat hover, error di console browser, serta garis kurva dapat menghilang pada kondisi pemasukan datar/nol).
+- **Langkah Reproduksi:**
+  1. Login sebagai Administrator dan buka `/admin/dashboard`.
+  2. Amati kartu `"Pemasukan 7 Hari Terakhir"`, buka DevTools Console, lalu arahkan kursor (*hover*) atau klik titik hari pada grafik.
+  3. Terjadi error Alpine.js pada elemen SVG dan interaksi garis crosshair/titik aktif gagal bekerja.
+- **Akar Masalah Teknis:**
+  1. Pada [admin/dashboard.blade.php](file:///c:/laragon/www/cuci-in/resources/views/admin/dashboard.blade.php#L377-L408), terdapat dua tag `<template x-if="activeIdx !== null">` di dalam elemen `<svg>`. Sesuai spesifikasi HTML5, `<template>` di dalam namespace SVG diperlakukan sebagai `SVGElement` biasa (bukan `HTMLTemplateElement`), sehingga `el.content` bernilai `undefined` dan anak-anaknya (`<line :x1="points[activeIdx].x">` serta `<circle :cx="points[activeIdx].x" :cy="points[activeIdx].y">`) menjadi node DOM aktif. Saat load (`activeIdx === null`), Alpine langsung mengevaluasi `points[null].x` (melempar `TypeError: Cannot read properties of undefined (reading 'x')`), dan saat hover `x-if` melempar `Cannot read properties of undefined (reading 'cloneNode')`.
+  2. Pada cabang `develop`, `<path>` kurva memakai `stroke="url(#revenueLineGrad)"` dan `filter="url(#areaGlow)"` dengan default `objectBoundingBox`; ketika seluruh 7 hari memiliki nominal datar/Rp 0 (tinggi bounding box = 0), browser menyembunyikan garis tersebut sepenuhnya. Selain itu `preserveAspectRatio="none"` mendistorsi bentuk `<circle>` dan `<text>`.
+- **Rencana Tindakan:**
+  1. Hapus seluruh `<template x-if>` dari dalam `<svg>` pada [admin/dashboard.blade.php](file:///c:/laragon/www/cuci-in/resources/views/admin/dashboard.blade.php), ganti dengan elemen `<line>` dan `<circle>` langsung memakai `x-show="activeIdx !== null"` serta binding aman optional chaining (`:x1="points[activeIdx]?.x ?? 0"`, `:cx="points[activeIdx]?.x ?? 0"`, `:cy="points[activeIdx]?.y ?? 0"`).
+  2. Gunakan `stroke` solid (atau `gradientUnits="userSpaceOnUse"`) tanpa filter `objectBoundingBox` yang rentan pada garis datar, serta pastikan tidak ada teks terdistorsi di dalam `<svg preserveAspectRatio="none">`.
+  3. Verifikasi di browser nyata tanpa console error (baik saat semua hari Rp 0 maupun berisi data) dan pertahankan kelulusan [AdminDashboardTest.php](file:///c:/laragon/www/cuci-in/tests/Feature/AdminDashboardTest.php).
+
+---
+
+### BUG-16: Bukti Pembayaran Masih Berstatus "Menunggu Verifikasi" Padahal Nota Sudah Lunas
+- **Status:** **Fixed** *(Diselesaikan pada cabang `fix/ui-auth-polish` + migrasi rekonsiliasi data)*
+- **Tingkat Keparahan:** **Major (P1)**
+- **Pelapor (Penemu):** Nayla Annora Nobel Widyonarko (Nora)
+- **Penanggung Jawab (PIC):** Maulana Ahmad Bukhori
+- **Cabang Git:** `fix/ui-auth-polish`
+- **Gejala Masalah:**
+  Terdapat catatan bukti pembayaran non-tunai (Transfer/QRIS) yang masih berstatus `"Menunggu Verifikasi"` di panel `/admin/payments` (tab Menunggu) dan pada riwayat pembayaran detail transaksi, meskipun nota transaksi terkait sudah berstatus `Lunas` (`remaining_amount = 0`).
+- **Langkah Reproduksi:**
+  1. Buat transaksi belum lunas, lalu unggah bukti Transfer/QRIS (melalui `/lookup`, portal customer, atau POS dengan checkbox konfirmasi tidak dicentang) sehingga tercatat pembayaran berstatus `Menunggu Verifikasi`.
+  2. Sebelum bukti tersebut diputuskan, kasir melunasi nota menggunakan metode lain (misal Tunai via modal `Catat Pembayaran`) atau menyetujui bukti lain hingga sisa tagihan menjadi Rp 0 (`Lunas`).
+  3. Buka `/admin/payments` tab `Menunggu` atau riwayat pembayaran pada detail nota: bukti sebelumnya tetap menggantung berstatus `Menunggu Verifikasi`.
+- **Akar Masalah Teknis:**
+  1. Pada [RecordPayment.php](file:///c:/laragon/www/cuci-in/app/Services/RecordPayment.php#L64-L99), pelunasan transaksi hanya mengecek `$lockedTransaction->remaining_amount` dan tidak menangani bukti `Menunggu Verifikasi` yang masih terbuka ketika sisa tagihan transaksi sudah menjadi `0` (lunas).
+  2. Pada [VerifyPayment.php](file:///c:/laragon/www/cuci-in/app/Services/VerifyPayment.php#L50-L78), penyetujuan satu bukti yang melunasi nota juga tidak otomatis membatalkan/menolak bukti `Menunggu Verifikasi` lain yang sudah usang pada transaksi yang sama.
+  3. *(Temuan terkait saat inspeksi)*: Pada modal `Catat Pembayaran` di [show.blade.php](file:///c:/laragon/www/cuci-in/resources/views/staff/transactions/show.blade.php#L826-L882), terdapat duplikasi blok checkbox `name="is_confirmed"`, duplikasi pratinjau foto bukti, dan tag penutup `</div>` berlebih di luar wadah `x-show="method === 'Transfer' || method === 'QRIS'"`.
+- **Rencana Tindakan:**
+  1. Pada [RecordPayment.php](file:///c:/laragon/www/cuci-in/app/Services/RecordPayment.php) dan [VerifyPayment.php](file:///c:/laragon/www/cuci-in/app/Services/VerifyPayment.php), setelah pembayaran sah membuat `remaining_amount <= 0`, tandai otomatis seluruh bukti `Menunggu Verifikasi` tersisa pada transaksi tersebut sebagai `'Ditolak'` dengan catatan audit otomatis (misal `"Ditutup otomatis karena nota telah dilunasi melalui pembayaran lain."`) beserta `verified_by` & `verified_at` (atau blokir pencatatan pelunasan ganda tanpa konfirmasi).
+  2. Bersihkan duplikasi blok `is_confirmed`, pratinjau gambar, dan tag `</div>` berlebih pada [show.blade.php](file:///c:/laragon/www/cuci-in/resources/views/staff/transactions/show.blade.php#L826-L882).
+  3. Tulis feature test di `tests/Feature/PaymentVerificationTest.php` yang memastikan tidak ada bukti `Menunggu Verifikasi` tersisa setelah nota lunas.
+
+---
+
+### BUG-17: Perhitungan & Format Desimal Berat (`Kg`) di POS dan Transaksi Tidak Konsisten
+- **Status:** **Fixed** *(Diselesaikan pada cabang `fix/ui-auth-polish`)*
+- **Tingkat Keparahan:** **Major (P1)**
+- **Pelapor (Penemu):** Nayla Annora Nobel Widyonarko (Nora)
+- **Penanggung Jawab (PIC):** Maulana Ahmad Bukhori
+- **Cabang Git:** `fix/ui-auth-polish`
+- **Gejala Masalah:**
+  Input berat desimal pada kasir POS (misalnya `2,55` kg atau `2,5` kg) ditampilkan secara berbeda-beda di berbagai tempat: input menggunakan koma (`2,55`), badge kartu layanan membulatkan 1 desimal dengan titik (`2.6 kg`), ringkasan POS menampilkan 2 desimal bertitik (`2.55`), daftar transaksi membulatkan 1 desimal berkoma (`2,6 kg`), item drawer & lookup menampilkan float bertitik tanpa nol belakang (`2.5 kg` / `2.55 kg`), sementara detail nota dan struk thermal menampilkan 2 desimal berkoma (`2,55 kg`).
+- **Langkah Reproduksi:**
+  1. Buka Kasir POS (`/staff/transactions/create` atau `/admin/transactions/create`), pilih layanan kiloan, dan ketik berat `2.55` (atau `2,55`).
+  2. Bandingkan angka pada kartu layanan kiri (tampil `2.6 kg`), input stepper tengah (`2,55`), dan ringkasan bawah (`2.55`).
+  3. Simpan transaksi, lalu bandingkan tampilan berat pada daftar transaksi (`/staff/transactions` tampil `2,6 kg`), drawer detail item (`2.55 kg`), halaman detail (`/staff/transactions/{id}` tampil `2,55 kg`), dan halaman `/lookup` (`2.55 kg`).
+- **Akar Masalah Teknis:**
+  Tidak ada standar helper pemformatan berat (presisi 2 desimal dan pemisah desimal lokal Indonesia `,`) lintas front-end dan Blade:
+  1. Badge kartu layanan [create.blade.php](file:///c:/laragon/www/cuci-in/resources/views/staff/transactions/create.blade.php#L232) memakai `.toFixed(1)` (membulatkan `2.55` -> `2.6` dengan titik).
+  2. Ringkasan POS [create.blade.php](file:///c:/laragon/www/cuci-in/resources/views/staff/transactions/create.blade.php#L502) & `stepWeight()` ([L1124](file:///c:/laragon/www/cuci-in/resources/views/staff/transactions/create.blade.php#L1124)) memakai `.toFixed(2)` bertitik.
+  3. Daftar transaksi [index.blade.php](file:///c:/laragon/www/cuci-in/resources/views/staff/transactions/index.blade.php#L50), [L717](file:///c:/laragon/www/cuci-in/resources/views/staff/transactions/index.blade.php#L717), dan [L898](file:///c:/laragon/www/cuci-in/resources/views/staff/transactions/index.blade.php#L898) memakai `number_format($totalWeight, 1, ',', '.')` (membulatkan `2.55` -> `2,6`), sementara payload item drawer ([L62](file:///c:/laragon/www/cuci-in/resources/views/staff/transactions/index.blade.php#L62), [L1485](file:///c:/laragon/www/cuci-in/resources/views/staff/transactions/index.blade.php#L1485)) memakai `(float) $d->weight`.
+  4. Pelacakan publik [lookup/_content.blade.php](file:///c:/laragon/www/cuci-in/resources/views/lookup/_content.blade.php#L319) dan [L356](file:///c:/laragon/www/cuci-in/resources/views/lookup/_content.blade.php#L356) memakai `(float) $detail->weight` bertitik dan selalu menempelkan label `kg`.
+- **Rencana Tindakan:**
+  1. Standarkan presisi tampilan berat/kuantitas hingga **2 desimal** (selaras dengan kolom DB `decimal(8,2)` dan [TransactionCalculator.php](file:///c:/laragon/www/cuci-in/app/Services/TransactionCalculator.php#L84)) serta pemisah desimal lokal Indonesia (`Intl.NumberFormat('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 })` di Alpine.js dan `number_format(..., 2, ',', '.')` di Blade — tanpa pembulatan paksa ke 1 desimal).
+  2. Perbarui badge kartu layanan dan ringkasan pada [create.blade.php](file:///c:/laragon/www/cuci-in/resources/views/staff/transactions/create.blade.php), daftar & drawer pada [index.blade.php](file:///c:/laragon/www/cuci-in/resources/views/staff/transactions/index.blade.php), serta rincian layanan pada [lookup/_content.blade.php](file:///c:/laragon/www/cuci-in/resources/views/lookup/_content.blade.php) agar konsisten dengan [show.blade.php](file:///c:/laragon/www/cuci-in/resources/views/staff/transactions/show.blade.php) dan [print.blade.php](file:///c:/laragon/www/cuci-in/resources/views/staff/transactions/print.blade.php).
+  3. Pastikan kalkulasi subtotal JS di `create.blade.php` menggunakan pembulatan presisi yang identik dengan [TransactionCalculator.php](file:///c:/laragon/www/cuci-in/app/Services/TransactionCalculator.php) (`2.55` tidak pernah dibulatkan ke `2.6` atau `2.5`) dan tambahkan regression test untuk input `2.55` kg.
+
+---
+
+### BUG-18: Pengaduan untuk Guest / Non-Customer Menampilkan Tombol di `/lookup` dan Mengembalikan HTTP 403
+- **Status:** **Open**
+- **Tingkat Keparahan:** **Medium (P2)**
+- **Pelapor (Penemu):** Nayla Annora Nobel Widyonarko (Nora)
+- **Penanggung Jawab (PIC):** - *(Terbuka untuk diambil anggota tim)*
+- **Cabang Git:** -
+- **Gejala Masalah:**
+  Fitur pengaduan ditetapkan khusus untuk pelanggan yang sudah login (`role:customer` dengan profil `Customer` tertaut). Namun pada halaman pelacakan publik `/lookup`, tombol `"Ajukan Pengaduan"` tetap tampil bagi guest maupun akun non-customer (admin/staff), dan akses dari akun non-customer atau customer yang belum melengkapi profil menghasilkan halaman error mentah `HTTP 403 Forbidden`.
+- **Langkah Reproduksi:**
+  1. Buka `/lookup` dan cari kode nota valid (dalam keadaan guest, login sebagai staff/admin, atau login sebagai customer Google OAuth yang belum melengkapi nomor HP).
+  2. Klik tombol `"Ajukan Pengaduan"` di bagian bawah hasil pelacakan.
+  3. Pengguna non-customer atau customer tanpa profil `Customer` langsung mendapati respon `403 Forbidden` (sementara guest diarahkan ke endpoint internal `/customer/complaints/create` tanpa penjelasan bahwa fitur ini khusus pelanggan login).
+- **Akar Masalah Teknis:**
+  1. Di cabang `develop`, [lookup/_content.blade.php](file:///c:/laragon/www/cuci-in/resources/views/lookup/_content.blade.php#L656-L665) merender tombol `Ajukan Pengaduan` secara terbuka hanya dengan `@if (Route::has('customer.complaints.create'))` tanpa mengecek status login dan peran pengguna.
+  2. Di cabang lokal (`fix/ui-auth-polish`), kondisi `$canCustomerSubmitComplaint` ([lookup/_content.blade.php](file:///c:/laragon/www/cuci-in/resources/views/lookup/_content.blade.php#L178-L180)) masih bernilai `true` untuk guest, admin, dan staff.
+  3. Rute `/customer/complaints/create` ([routes/web.php](file:///c:/laragon/www/cuci-in/routes/web.php#L326-L348)) dilindungi middleware `role:customer` dan [ComplaintPolicy::create](file:///c:/laragon/www/cuci-in/app/Policies/ComplaintPolicy.php#L40-L43) (`$user->role === 'customer' && $user->customer !== null`), sehingga memicu 403 bila diakses selain customer yang valid.
+- **Rencana Tindakan:**
+  1. Pada [lookup/_content.blade.php](file:///c:/laragon/www/cuci-in/resources/views/lookup/_content.blade.php), tampilkan tombol langsung `"Ajukan Pengaduan"` **hanya** untuk pengguna terautentikasi dengan `role === 'customer'` dan profil `$user->customer !== null` (serta nota tidak dibatalkan).
+  2. Untuk guest yang belum login, sembunyikan tombol langsung ke `/customer/complaints/create` atau tampilkan tautan eksplisit `"Masuk untuk Ajukan Pengaduan"` ke `route('login')`; untuk admin/staff, sembunyikan tombol tersebut.
+  3. Untuk customer login yang belum melengkapi profil (`$user->customer === null`), arahkan ke `route('auth.google.complete-profile')` dengan pesan informatif alih-alih 403.
+  4. Tambahkan feature test di [TransactionLookupTest.php](file:///c:/laragon/www/cuci-in/tests/Feature/TransactionLookupTest.php) untuk memverifikasi visibilitas tombol pada role guest, customer, admin, dan staff.
+
+---
+
+### BUG-19: Tombol "Tanya Kasir" di `/lookup` Belum Memiliki Nomor WhatsApp Tujuan
+- **Status:** **Open**
+- **Tingkat Keparahan:** **Medium (P2)**
+- **Pelapor (Penemu):** Nayla Annora Nobel Widyonarko (Nora)
+- **Penanggung Jawab (PIC):** - *(Terbuka untuk diambil anggota tim)*
+- **Cabang Git:** -
+- **Gejala Masalah:**
+  Saat pelanggan mengklik tombol `"Tanya Kasir"` pada halaman pelacakan nota (`/lookup`), WhatsApp terbuka tanpa nomor tujuan (meminta pengguna memilih kontak sendiri) karena URL hanya berisi `https://wa.me/?text=...`.
+- **Langkah Reproduksi:**
+  1. Buka `/lookup` dan cari kode transaksi valid.
+  2. Gulir ke kartu bantuan bagian bawah dan klik tombol `"Tanya Kasir"`.
+  3. Browser membuka `https://wa.me/?text=Halo%20Kasir%20CUCI.IN...` tanpa nomor WhatsApp outlet.
+- **Akar Masalah Teknis:**
+  Pada [lookup/_content.blade.php](file:///c:/laragon/www/cuci-in/resources/views/lookup/_content.blade.php#L667-L676), atribut `:href` ditulis langsung `'https://wa.me/?text=' . rawurlencode(...)` tanpa menyisipkan nomor WhatsApp outlet. Nomor telepon outlet juga belum terpusat di file konfigurasi (`config/app.php` / `config/outlet.php` + `.env`), sementara [print.blade.php](file:///c:/laragon/www/cuci-in/resources/views/staff/transactions/print.blade.php#L459) masih menggunakan string statis `0812-3456-7890`.
+- **Rencana Tindakan:**
+  1. Tambahkan konfigurasi nomor WhatsApp outlet terpusat (misal `OUTLET_WHATSAPP_NUMBER` di `.env` / `.env.example` dan dibaca via `config('app.outlet_whatsapp')` atau `config/outlet.php`).
+  2. Gunakan nomor konfigurasi yang telah dinormalisasi (`628...`) pada tombol `"Tanya Kasir"` di [lookup/_content.blade.php](file:///c:/laragon/www/cuci-in/resources/views/lookup/_content.blade.php#L667-L676) serta selaraskan header kontak pada [print.blade.php](file:///c:/laragon/www/cuci-in/resources/views/staff/transactions/print.blade.php#L459).
+  3. Tambahkan pengujian di [TransactionLookupTest.php](file:///c:/laragon/www/cuci-in/tests/Feature/TransactionLookupTest.php) untuk memastikan tautan `wa.me/{nomor}` menyertakan nomor WhatsApp outlet yang valid.
+
+---
+
+### BUG-20: Zona Waktu Jam di Nota & Transaksi Masih Menggunakan UTC (Belum UTC+7 / WIB)
+- **Status:** **Open**
+- **Tingkat Keparahan:** **Medium (P2)**
+- **Pelapor (Penemu):** Nayla Annora Nobel Widyonarko (Nora)
+- **Penanggung Jawab (PIC):** - *(Terbuka untuk diambil anggota tim)*
+- **Cabang Git:** -
+- **Gejala Masalah:**
+  Jam transaksi dan estimasi selesai yang tercetak pada struk nota thermal, detail transaksi, daftar transaksi, riwayat pembayaran, serta halaman pelacakan `/lookup` lebih lambat 7 jam dari waktu Indonesia Barat (WIB / UTC+7). Pada `/lookup`, tampilan bahkan menuliskan akhiran `"WIB"` padahal jam yang ditampilkan masih `UTC`.
+- **Langkah Reproduksi:**
+  1. Buat transaksi baru pada pukul 22:40 WIB.
+  2. Buka halaman Cetak Nota Thermal (`/staff/transactions/{id}/print`) atau `/lookup`.
+  3. Kolom `Tanggal` dan `Estimasi Selesai` menampilkan jam `15:40` (UTC), selisih -7 jam dari waktu lokal WIB.
+- **Akar Masalah Teknis:**
+  Pada [config/app.php](file:///c:/laragon/www/cuci-in/config/app.php#L68), nilai `'timezone'` masih hardcoded `'UTC'` (tidak membaca `env('APP_TIMEZONE', 'Asia/Jakarta')`), dan [.env.example](file:///c:/laragon/www/cuci-in/.env.example) belum menetapkan `APP_TIMEZONE=Asia/Jakarta`. Dampaknya juga menjalar ke `today()` pada [DashboardController.php](file:///c:/laragon/www/cuci-in/app/Http/Controllers/DashboardController.php#L27) dan [L346](file:///c:/laragon/www/cuci-in/app/Http/Controllers/DashboardController.php#L346) sehingga pergantian hari rekap kas/grafik terjadi pukul 07:00 WIB alih-alih 00:00 WIB.
+- **Rencana Tindakan:**
+  1. Ubah `'timezone' => env('APP_TIMEZONE', 'Asia/Jakarta')` di [config/app.php](file:///c:/laragon/www/cuci-in/config/app.php#L68) dan tambahkan `APP_TIMEZONE=Asia/Jakarta` di [.env.example](file:///c:/laragon/www/cuci-in/.env.example) (serta pastikan `.env` produksi EC2 menyetel `APP_TIMEZONE=Asia/Jakarta` dan menjalankan `php artisan config:clear`).
+  2. Pastikan format tampilan jam pada [print.blade.php](file:///c:/laragon/www/cuci-in/resources/views/staff/transactions/print.blade.php#L479), [show.blade.php](file:///c:/laragon/www/cuci-in/resources/views/staff/transactions/show.blade.php#L195), dan [lookup/_content.blade.php](file:///c:/laragon/www/cuci-in/resources/views/lookup/_content.blade.php#L230) merender zona waktu `Asia/Jakarta` dengan label `WIB` yang akurat.
+  3. Tambahkan test verifikasi `config('app.timezone') === 'Asia/Jakarta'` dan format jam WIB pada nota cetak.
+
+---
+
+### BUG-21: Label Satuan Ringkasan POS Hardcoded `'unit'` Alih-alih `'kg'` / Satuan Layanan
+- **Status:** **Open**
+- **Tingkat Keparahan:** **Minor (P3)**
+- **Pelapor (Penemu):** Nayla Annora Nobel Widyonarko (Nora)
+- **Penanggung Jawab (PIC):** Nayla Annora Nobel Widyonarko (Nora)
+- **Cabang Git:** `fix/landing-fitur-and-pos-unit`
+- **Gejala Masalah:**
+  Pada panel ringkasan kalkulasi di halaman Kasir POS (`/staff/transactions/create` & `/admin/transactions/create`), baris `Total Berat / Kuantitas` selalu menampilkan akhiran `'unit'` (contoh: `3.00 unit`) meskipun seluruh layanan yang dipilih di keranjang bersatuan kilogram (`kg`).
+- **Langkah Reproduksi:**
+  1. Buka halaman Transaksi Baru (Kasir POS).
+  2. Pilih layanan kiloan (misal berat `3.00` kg).
+  3. Lihat kartu ringkasan tagihan di kanan: tertulis `Total Berat / Kuantitas: 3.00 unit`, padahal seharusnya `3,00 kg`.
+- **Akar Masalah Teknis:**
+  Pada [create.blade.php](file:///c:/laragon/www/cuci-in/resources/views/staff/transactions/create.blade.php#L502), teks ringkasan di-hardcode:
+  ```html
+  <span class="font-mono font-bold tabular-nums text-slate-900" x-text="getTotalWeight().toFixed(2) + ' unit'">0.00 unit</span>
+  ```
+  Teks tersebut tidak mengecek satuan (`service.unit`) item yang ada di keranjang (`kg`, `pcs`, `m²`).
+- **Rencana Tindakan:**
+  1. Tambahkan helper Alpine.js di [create.blade.php](file:///c:/laragon/www/cuci-in/resources/views/staff/transactions/create.blade.php) untuk menampilkan satuan aktual layanan: jika semua item bersatuan sama tampilkan satuannya (misal `3,00 kg` atau `2 pcs`), dan jika keranjang mencampur beberapa satuan tampilkan rincian per satuan (misal `3,00 kg + 2 pcs`).
+  2. Perbarui fallback teks awal dari `0.00 unit` menjadi `0,00 kg`.
+  3. Verifikasi di tampilan POS untuk skenario 1 layanan kiloan, 1 layanan satuan (`pcs`), dan kombinasi multi-satuan.
+
+---
+
+### Catatan Klarifikasi QA (Bukan Bug)
+- **Rekap Kas Hari Ini di Dashboard Staff (`Kas Hari Ini`):** Pada diskusi QA 2026-11-30 dikonfirmasi bahwa kartu `"Kas Hari Ini"` pada [staff/dashboard.blade.php](file:///c:/laragon/www/cuci-in/resources/views/staff/dashboard.blade.php#L284-L326) memang **disengaja** menghitung seluruh pembayaran sah outlet pada hari berjalan — termasuk pembayaran yang diterima/dicatat oleh Admin (`DashboardController::staff()` pada [DashboardController.php](file:///c:/laragon/www/cuci-in/app/Http/Controllers/DashboardController.php#L392-L399) tanpa filter `created_by`). *(Catatan: akurasi batas hari `whereDate('paid_at', $today)` akan ikut terkoreksi otomatis setelah **BUG-20** mengubah timezone ke `Asia/Jakarta`).*
 
 ---
 
