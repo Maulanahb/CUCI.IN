@@ -664,8 +664,21 @@
                     </x-ui.button>
                 @endif
 
+                @php
+                    $outletWhatsapp = preg_replace('/[^0-9]/', '', (string) config('app.outlet_whatsapp', ''));
+                    if (str_starts_with($outletWhatsapp, '620')) {
+                        $outletWhatsapp = '62'.substr($outletWhatsapp, 3);
+                    } elseif (str_starts_with($outletWhatsapp, '0')) {
+                        $outletWhatsapp = '62'.substr($outletWhatsapp, 1);
+                    } elseif ($outletWhatsapp !== '' && str_starts_with($outletWhatsapp, '8')) {
+                        $outletWhatsapp = '62'.$outletWhatsapp;
+                    }
+                    $waBaseUrl = $outletWhatsapp !== '' ? 'https://wa.me/'.$outletWhatsapp : 'https://wa.me/';
+                    $waMessage = rawurlencode('Halo Kasir CUCI.IN, saya ingin menanyakan status cucian untuk nomor nota: '.$transaction->transaction_code);
+                @endphp
+
                 <x-ui.button
-                    :href="'https://wa.me/?text=' . rawurlencode('Halo Kasir CUCI.IN, saya ingin menanyakan status cucian untuk nomor nota: ' . $transaction->transaction_code)"
+                    :href="$waBaseUrl.'?text='.$waMessage"
                     target="_blank"
                     rel="noopener noreferrer"
                     variant="secondary"

@@ -82,7 +82,7 @@ class TransactionResourceTest extends TestCase
                 'data' => [
                     'transaction_code',
                     'status',
-                    'customer' => ['name', 'phone'],
+                    'customer' => ['name'],
                     'total_amount',
                     'total_paid',
                     'remaining_amount',
@@ -106,6 +106,13 @@ class TransactionResourceTest extends TestCase
             ]);
 
         $data = $response->json('data');
+
+        // Pastikan PII pelanggan disamarkan dan nomor telepon tidak terekspos ke publik
+        $this->assertSame('B*** S******', $data['customer']['name']);
+        $this->assertArrayNotHasKey('phone', $data['customer']);
+        $response->assertDontSee('Budi Santoso');
+        $response->assertDontSee('081234567890');
+        $response->assertDontSee('7890');
 
         // Pastikan format uang adalah integer, bukan string/float dengan desimal
         $this->assertSame(36000, $data['total_amount']);

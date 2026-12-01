@@ -59,6 +59,13 @@ class TrackingApiTest extends TestCase
             'data.status',
             'Diproses'
         );
+
+        // Pastikan endpoint publik tidak membocorkan nomor telepon atau 4 digit terakhirnya
+        $response->assertJsonMissingPath('data.customer.phone');
+        $digits = preg_replace('/\D/', '', (string) $customer->phone);
+        if (strlen($digits) >= 4) {
+            $response->assertDontSee(substr($digits, -4));
+        }
     }
 
     /**
