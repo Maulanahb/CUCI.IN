@@ -74,6 +74,10 @@ class VerifyPayment
                 'verified_at' => now(),
             ])->save();
 
+            if ($decision === self::APPROVE) {
+                RecordPayment::closeStalePendingProofs($lockedTransaction, $verifierId, $lockedPayment->id);
+            }
+
             return $lockedPayment;
         });
     }

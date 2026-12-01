@@ -59,7 +59,7 @@
 @endphp
 
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="scroll-pt-20 scroll-pb-[calc(4.5rem+env(safe-area-inset-bottom))] lg:scroll-pb-0">
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -71,7 +71,7 @@
         @vite(['resources/css/app.css', 'resources/js/app.js'])
         @livewireStyles
     </head>
-    <body class="min-h-screen bg-slate-50 font-sans text-slate-800 antialiased" x-data="{ sidebarOpen: false, isDesktop: window.matchMedia('(min-width: 64rem)').matches }" x-init="window.matchMedia('(min-width: 64rem)').addEventListener('change', (event) => { isDesktop = event.matches; if (event.matches) { sidebarOpen = false; } }); $watch('sidebarOpen', (open) => { if (! isDesktop) { $nextTick(() => document.getElementById(open ? 'sidebar-close' : 'sidebar-toggle').focus()); } })" x-effect="document.body.classList.toggle('overflow-hidden', sidebarOpen)" @keydown.escape.window="sidebarOpen = false">
+    <body class="min-h-dvh bg-slate-50 font-sans text-slate-800 antialiased" x-data="{ sidebarOpen: false, isDesktop: window.matchMedia('(min-width: 64rem)').matches }" x-init="window.matchMedia('(min-width: 64rem)').addEventListener('change', (event) => { isDesktop = event.matches; if (event.matches) { sidebarOpen = false; } }); $watch('sidebarOpen', (open) => { if (! isDesktop) { $nextTick(() => document.getElementById(open ? 'sidebar-close' : 'sidebar-toggle').focus()); } })" x-effect="document.body.classList.toggle('overflow-hidden', sidebarOpen)" @keydown.escape.window="sidebarOpen = false">
         {{-- Skip to main content link (Aksesibilitas Keyboard WCAG 2.2 AA) --}}
         <a
             href="#main-content"
@@ -143,7 +143,7 @@
         </aside>
 
         {{-- Konten utama --}}
-        <div class="flex min-h-screen flex-col lg:pl-64">
+        <div class="flex min-h-dvh flex-col lg:pl-64">
             <header class="sticky top-0 z-20 border-b border-slate-200 bg-white/80 backdrop-blur">
                 <div class="mx-auto flex h-16 w-full max-w-7xl items-center gap-3 px-4 sm:px-6">
                     <x-app-logo class="size-8 shrink-0 lg:hidden" />
@@ -176,7 +176,7 @@
                         @if ($item['is_active']) aria-current="page" @endif
                         wire:navigate
                         @class([
-                            'my-1.5 mx-0.5 flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-xl px-1 text-center transition-colors',
+                            'my-1.5 flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-xl px-0.5 text-center transition-colors sm:mx-0.5 sm:px-1',
                             'bg-brand-50 text-brand-700 font-semibold' => $item['is_active'],
                             'text-slate-600 hover:bg-slate-50 hover:text-slate-900' => ! $item['is_active'],
                         ])
@@ -184,7 +184,7 @@
                         <svg class="size-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <path d="{{ $item['icon'] }}" />
                         </svg>
-                        <span class="max-w-full truncate text-xs leading-tight">{{ $item['short_label'] }}</span>
+                        <span class="max-w-full truncate text-xs leading-tight tracking-tight">{{ $item['short_label'] }}</span>
                     </a>
                 @endforeach
 
@@ -197,7 +197,7 @@
                     :aria-expanded="sidebarOpen"
                     data-bottom-overflow-active="{{ $isOverflowActive ? 'true' : 'false' }}"
                     @class([
-                        'my-1.5 mx-0.5 flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-xl px-1 text-center transition-colors',
+                        'my-1.5 flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-xl px-0.5 text-center transition-colors sm:mx-0.5 sm:px-1',
                         'bg-brand-50 text-brand-700 font-semibold' => $isOverflowActive,
                         'text-slate-600 hover:bg-slate-50 hover:text-slate-900' => ! $isOverflowActive,
                     ])
@@ -208,7 +208,7 @@
                             <span class="absolute -top-0.5 -right-1.5 size-1.5 rounded-full bg-brand-600" aria-hidden="true"></span>
                         @endif
                     </span>
-                    <span class="max-w-full truncate text-xs leading-tight">Lainnya</span>
+                    <span class="max-w-full truncate text-xs leading-tight tracking-tight">Lainnya</span>
                 </button>
             </div>
         </nav>

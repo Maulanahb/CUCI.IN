@@ -18,9 +18,12 @@ class MobileTransactionIndexLayoutTest extends TestCase
         $response = $this->actingAs($staff)->get(route('staff.transactions.index'));
 
         $response->assertOk();
-        $response->assertSee('bottom-[calc(5rem+env(safe-area-inset-bottom))] right-4 sm:right-6 lg:bottom-6', false);
-        $response->assertSee('bottom-[calc(4.75rem+env(safe-area-inset-bottom))] inset-x-4', false);
-        $response->assertSee('pb-16 lg:pb-0', false);
+        $response->assertSee('inset-x-4 bottom-[calc(5rem+env(safe-area-inset-bottom))]', false);
+        $response->assertSee('sm:right-6', false);
+        $response->assertSee('lg:bottom-6', false);
+        $response->assertSee('inset-x-4 bottom-[calc(4.75rem+env(safe-area-inset-bottom))]', false);
+        $response->assertSee('pb-[calc(5.5rem+env(safe-area-inset-bottom))]', false);
+        $response->assertSee('pb-4 lg:pb-0', false);
         $response->assertDontSee('class="fixed bottom-6 inset-x-0 mx-auto z-40 w-fit max-w-lg', false);
     }
 
@@ -32,6 +35,7 @@ class MobileTransactionIndexLayoutTest extends TestCase
         $response = $this->actingAs($admin)->get(route('admin.transactions.index'));
 
         $response->assertOk();
-        $response->assertSee('bottom-[calc(4.75rem+env(safe-area-inset-bottom))] inset-x-4', false);
+        $response->assertSee('inset-x-4 bottom-[calc(4.75rem+env(safe-area-inset-bottom))]', false);
+        $response->assertSee('lg:bottom-6', false);
     }
 }

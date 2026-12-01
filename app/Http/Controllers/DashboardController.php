@@ -12,6 +12,7 @@ use App\Models\Transaction;
 use App\Models\TransactionDetail;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\View\View;
@@ -146,9 +147,9 @@ class DashboardController extends Controller
     /**
      * Pembaruan status terbaru beserta status sebelumnya untuk kebutuhan feed dashboard.
      *
-     * @return Collection<int, LaundryStatusHistory>
+     * @return LengthAwarePaginator<int, LaundryStatusHistory>
      */
-    private function recentActivities(int $limit = 5): Collection
+    private function recentActivities(int $perPage = 5): LengthAwarePaginator
     {
         $activities = LaundryStatusHistory::with([
             'changedBy:id,name',
@@ -158,10 +159,10 @@ class DashboardController extends Controller
         ])
             ->latest('changed_at')
             ->latest('id')
-            ->take($limit)
-            ->get();
+            ->paginate($perPage, ['*'], 'activities_page')
+            ->withQueryString();
 
-        $activities->each(function (LaundryStatusHistory $activity): void {
+        $activities->getCollection()->each(function (LaundryStatusHistory $activity): void {
             $activity->previous_status = $activity->transaction?->statusHistories
                 ->where('id', '<', $activity->id)
                 ->sortByDesc('id')
@@ -174,15 +175,15 @@ class DashboardController extends Controller
     /**
      * Pelanggan terbaru beserta jumlah transaksinya.
      *
-     * @return Collection<int, Customer>
+     * @return LengthAwarePaginator<int, Customer>
      */
-    private function recentCustomers(int $limit = 5): Collection
+    private function recentCustomers(int $perPage = 5): LengthAwarePaginator
     {
         return Customer::withCount('transactions')
             ->latest('created_at')
             ->latest('id')
-            ->take($limit)
-            ->get();
+            ->paginate($perPage, ['*'], 'customers_page')
+            ->withQueryString();
     }
 
     /**

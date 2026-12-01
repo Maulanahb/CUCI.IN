@@ -18,6 +18,40 @@ class StoreTransactionRequest extends FormRequest
     }
 
     /**
+     * Normalisasi input berat berkoma (misal "2,55") menjadi format titik desimal sebelum validasi numerik.
+     */
+    protected function prepareForValidation(): void
+    {
+        $items = $this->input('items');
+
+        if (! is_array($items)) {
+            return;
+        }
+
+        foreach ($items as $index => $item) {
+            if (! is_array($item) || ! array_key_exists('weight', $item) || ! is_string($item['weight'])) {
+                continue;
+            }
+
+            $raw = trim($item['weight']);
+
+            if ($raw === '') {
+                continue;
+            }
+
+            if (str_contains($raw, ',') && ! str_contains($raw, '.')) {
+                $raw = str_replace(',', '.', $raw);
+            } elseif (str_contains($raw, ',') && str_contains($raw, '.') && strrpos($raw, ',') > strrpos($raw, '.')) {
+                $raw = str_replace(['.', ','], ['', '.'], $raw);
+            }
+
+            $items[$index]['weight'] = $raw;
+        }
+
+        $this->merge(['items' => $items]);
+    }
+
+    /**
      * Get the validation rules that apply to the request.
      *
      * @return array<string, ValidationRule|array<mixed>|string>

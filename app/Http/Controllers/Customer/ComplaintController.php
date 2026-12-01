@@ -12,11 +12,11 @@ use App\Models\User;
 use App\Services\ComplaintCodeGenerator;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
-use Illuminate\Http\Response;
 
 class ComplaintController extends Controller
 {
@@ -41,6 +41,7 @@ class ComplaintController extends Controller
             return view('customer.complaints.index', [
                 'complaints' => new LengthAwarePaginator([], 0, 8),
                 'stats' => $stats,
+                'customer' => null,
             ]);
         }
 
@@ -86,6 +87,7 @@ class ComplaintController extends Controller
         return view('customer.complaints.index', [
             'complaints' => $complaints,
             'stats' => $stats,
+            'customer' => $customer,
         ]);
     }
 

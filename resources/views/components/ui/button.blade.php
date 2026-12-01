@@ -26,7 +26,7 @@
         'md' => 'h-11 gap-2 rounded-xl px-4 text-sm',
     ];
 
-    $classes = 'inline-flex items-center justify-center font-semibold transition-colors disabled:pointer-events-none disabled:bg-slate-200 disabled:text-slate-500 disabled:opacity-60 '
+    $classes = 'inline-flex items-center justify-center font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 disabled:pointer-events-none disabled:bg-slate-200 disabled:text-slate-500 disabled:opacity-60 '
         .($variants[$variant] ?? $variants['primary']).' '
         .($sizes[$size] ?? $sizes['md']);
 

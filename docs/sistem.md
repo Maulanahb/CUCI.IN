@@ -70,7 +70,7 @@ flowchart TD
 - **Root Directory:** `/var/www/cuci-in/public`
 - **TLS Origin Server:** `listen 443 ssl;` memakai `/etc/ssl/certs/cloudflare_origin.crt` dan `/etc/ssl/private/cloudflare_origin.key`, serta blok `listen 80;` dengan `return 301 https://$host$request_uri;`
 - **FastCGI Socket:** `unix:/run/php/php-fpm.sock`
-- **Parameter `.env` Produksi Terverifikasi:** `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://portal-cuciin.web.id`, `SESSION_SECURE_COOKIE=true`, serta kredensial Google OAuth `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, dan `GOOGLE_REDIRECT_URI=https://portal-cuciin.web.id/auth/google/callback` (privat di `/var/www/cuci-in/.env`)
+- **Parameter `.env` Produksi Terverifikasi:** `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://portal-cuciin.web.id`, `SESSION_SECURE_COOKIE=true`, `OUTLET_WHATSAPP_NUMBER` (nomor WhatsApp bantuan kasir di `/lookup`), serta kredensial Google OAuth `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, dan `GOOGLE_REDIRECT_URI=https://portal-cuciin.web.id/auth/google/callback` (privat di `/var/www/cuci-in/.env`)
 
 ### B. Runtime PHP & Dependensi
 - **Versi PHP:** PHP 8.5.x (CLI & FPM)
@@ -93,8 +93,8 @@ Kata sandi akun **production** bersifat rahasia, terrotasi di server, dan tidak 
 
 | Role | Email | Nama Pengguna | Akses Antarmuka |
 | :--- | :--- | :--- | :--- |
-| **Admin / Owner** | `admin@cuci.in` | Super Administrator | `/admin/dashboard`, `/admin/users`, `/admin/reports` |
-| **Kasir / Staff** | `staff@cuci.in` | Kasir Utama | `/staff/dashboard`, `/staff/pos`, `/staff/payments`, `/staff/complaints` |
+| **Admin / Owner** | `admin@cuci.in` | Super Administrator | Seluruh rute `/admin/*` (`/admin/dashboard`, `/admin/users`, `/admin/reports`, `/admin/customers`, `/admin/transactions`, `/admin/payments`, `/admin/services`, `/admin/complaints`) terisolasi khusus `role:admin`, serta akses operasional `/staff/*` |
+| **Kasir / Staff** | `staff@cuci.in` | Kasir Utama | `/staff/dashboard`, `/staff/customers`, `/staff/transactions` (termasuk `/staff/transactions/create`), `/staff/payments`, `/staff/services`, `/staff/complaints` (dilarang `403` mengakses `/admin/*`) |
 | **Pelanggan** | `customer@cuci.in` | Rina Wulandari | `/customer/dashboard`, `/customer/complaints`, `/customer/payment-proof` |
 | **Publik (Tanpa Login)** | - | Tamu Outlet | `/lookup` (Lacak status nota & upload bukti bayar) |
 

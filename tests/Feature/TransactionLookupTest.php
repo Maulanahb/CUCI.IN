@@ -30,6 +30,8 @@ class TransactionLookupTest extends TestCase
         $response->assertSee('Cek Status Cucian Anda');
         $response->assertSee('Masukkan Kode Transaksi');
         $response->assertSee('Cek Transaksi');
+        $response->assertSee(route('home'));
+        $response->assertSee('Beranda');
     }
 
     /**

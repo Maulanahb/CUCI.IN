@@ -422,4 +422,50 @@ class StaffTransactionPageTest extends TestCase
             ->expectsOutputToContain('TRK-UNCLAIMED-CLI')
             ->assertExitCode(0);
     }
+
+    public function test_transaction_index_show_and_lookup_preserve_two_decimal_comma_weight(): void
+    {
+        $this->withoutVite();
+
+        $staff = User::factory()->staff()->create();
+        $customer = Customer::factory()->create(['name' => 'Siti Aminah']);
+        $service = Service::factory()->create([
+            'name' => 'Cuci Kiloan',
+            'price' => 10000.00,
+            'is_active' => true,
+        ]);
+
+        $transaction = Transaction::create([
+            'customer_id' => $customer->id,
+            'created_by' => $staff->id,
+            'transaction_code' => 'TRK-20261201-255',
+            'total_amount' => 25500.00,
+            'status' => TransactionStatus::Diproses,
+        ]);
+
+        TransactionDetail::create([
+            'transaction_id' => $transaction->id,
+            'service_id' => $service->id,
+            'weight' => 2.55,
+            'unit_price' => 10000.00,
+            'subtotal' => 25500.00,
+        ]);
+
+        $indexResponse = $this->actingAs($staff)->get(route('staff.transactions.index'));
+        $indexResponse->assertOk()
+            ->assertSee('2,55 kg')
+            ->assertSee('\u0022weight\u0022:\u00222,55\u0022', false)
+            ->assertDontSee('2,6 kg')
+            ->assertDontSee('2.6 kg');
+
+        $this->actingAs($staff)
+            ->get(route('staff.transactions.show', $transaction))
+            ->assertOk()
+            ->assertSee('2,55 kg');
+
+        $this->get(route('transactions.lookup', ['code' => 'TRK-20261201-255']))
+            ->assertOk()
+            ->assertSee('2,55 kg')
+            ->assertDontSee('2.55 kg');
+    }
 }

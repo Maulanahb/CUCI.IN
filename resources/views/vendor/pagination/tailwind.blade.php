@@ -1,6 +1,6 @@
 @if ($paginator->hasPages())
-    <nav role="navigation" aria-label="Navigasi halaman" class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <p class="text-xs text-slate-500">
+    <nav role="navigation" aria-label="Navigasi halaman" class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+        <p class="shrink-0 whitespace-nowrap text-center text-xs text-slate-500 md:text-left">
             Menampilkan
             <span class="font-semibold text-slate-800">{{ $paginator->firstItem() }}</span>
             &ndash;
@@ -10,10 +10,10 @@
             data
         </p>
 
-        <div class="flex flex-wrap items-center gap-1.5">
+        <div class="flex flex-wrap items-center justify-center gap-1 md:justify-end">
             {{-- Sebelumnya --}}
             @if ($paginator->onFirstPage())
-                <span aria-disabled="true" class="pointer-events-none inline-flex h-8 items-center justify-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 text-xs font-semibold text-slate-400">
+                <span aria-disabled="true" class="pointer-events-none inline-flex h-8 items-center justify-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 text-xs font-semibold text-slate-500 opacity-60">
                     <svg class="size-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
                     </svg>
@@ -31,8 +31,8 @@
             @php
                 $currentPage = $paginator->currentPage();
                 $lastPage = $paginator->lastPage();
-                $windowStart = max(1, $currentPage - 2);
-                $windowEnd = min($lastPage, $currentPage + 2);
+                $windowStart = max(1, $currentPage - 1);
+                $windowEnd = min($lastPage, $currentPage + 1);
             @endphp
 
             @if ($windowStart > 1)
@@ -50,7 +50,7 @@
 
             @foreach ($paginator->getUrlRange($windowStart, $windowEnd) as $page => $url)
                 @if ($page === $currentPage)
-                    <span aria-current="page" class="inline-flex size-8 items-center justify-center rounded-lg bg-brand-700 text-xs font-bold text-white shadow-xs">
+                    <span aria-current="page" class="inline-flex size-8 items-center justify-center rounded-lg bg-brand-700 text-xs font-bold text-white">
                         {{ $page }}
                     </span>
                 @else
@@ -86,7 +86,7 @@
                     </svg>
                 </a>
             @else
-                <span aria-disabled="true" class="pointer-events-none inline-flex h-8 items-center justify-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 text-xs font-semibold text-slate-400">
+                <span aria-disabled="true" class="pointer-events-none inline-flex h-8 items-center justify-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 text-xs font-semibold text-slate-500 opacity-60">
                     <span>Berikutnya</span>
                     <svg class="size-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />

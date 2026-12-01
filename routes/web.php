@@ -138,6 +138,82 @@ Route::middleware(['auth', 'active'])->group(function () {
 
             Route::get('/reports/export/csv', [ReportController::class, 'exportCsv'])
                 ->name('reports.export.csv');
+
+            // Customer (khusus prefix /admin/* untuk Administrator)
+            Route::get('/customers', [CustomerController::class, 'index'])
+                ->name('customers.index');
+
+            Route::post('/customers', [CustomerController::class, 'store'])
+                ->name('customers.store');
+
+            Route::put('/customers/{customer}', [CustomerController::class, 'update'])
+                ->name('customers.update');
+
+            Route::delete('/customers/{customer}', [CustomerController::class, 'destroy'])
+                ->name('customers.destroy');
+
+            // Transaksi (khusus prefix /admin/* untuk Administrator)
+            Route::get('/transactions', [StaffTransactionController::class, 'index'])
+                ->name('transactions.index');
+
+            Route::get('/transactions/create', [StaffTransactionController::class, 'create'])
+                ->name('transactions.create');
+
+            Route::post('/transactions', [StaffTransactionController::class, 'store'])
+                ->middleware('idempotent')
+                ->name('transactions.store');
+
+            Route::get('/transactions/{transaction}', [StaffTransactionController::class, 'show'])
+                ->name('transactions.show');
+
+            Route::get('/transactions/{transaction}/print', [StaffTransactionController::class, 'print'])
+                ->name('transactions.print');
+
+            Route::patch('/transactions/{transaction}/status', [StaffTransactionController::class, 'updateStatus'])
+                ->name('transactions.status');
+
+            Route::post('/transactions/{transaction}/payments', [PaymentController::class, 'store'])
+                ->middleware('idempotent')
+                ->name('transactions.payments.store');
+
+            // Verifikasi Bukti Pembayaran Transfer/QRIS
+            Route::get('/payments', [PaymentController::class, 'index'])
+                ->name('payments.index');
+
+            Route::get('/payments/{payment}', [PaymentController::class, 'show'])
+                ->name('payments.show');
+
+            Route::get('/payments/{payment}/proof', [PaymentController::class, 'proof'])
+                ->name('payments.proof');
+
+            Route::patch('/payments/{payment}/verify', [PaymentController::class, 'verify'])
+                ->name('payments.verify');
+
+            // Layanan (CRUD Master Layanan untuk Admin)
+            Route::get('/services', [ServiceController::class, 'index'])
+                ->name('services.index');
+
+            Route::post('/services', [ServiceController::class, 'store'])
+                ->name('services.store');
+
+            Route::put('/services/{service}', [ServiceController::class, 'update'])
+                ->name('services.update');
+
+            Route::patch('/services/{service}/toggle', [ServiceController::class, 'toggle'])
+                ->name('services.toggle');
+
+            Route::delete('/services/{service}', [ServiceController::class, 'destroy'])
+                ->name('services.destroy');
+
+            // Pengelolaan Pengaduan Pelanggan untuk Admin
+            Route::get('/complaints', [StaffComplaintController::class, 'index'])
+                ->name('complaints.index');
+
+            Route::get('/complaints/{complaint}', [StaffComplaintController::class, 'show'])
+                ->name('complaints.show');
+
+            Route::patch('/complaints/{complaint}', [StaffComplaintController::class, 'update'])
+                ->name('complaints.update');
         });
 
     // =========================================================
@@ -217,89 +293,6 @@ Route::middleware(['auth', 'active'])->group(function () {
                     ->name('services.index');
 
                 // Pengelolaan Pengaduan Pelanggan
-                Route::get('/complaints', [StaffComplaintController::class, 'index'])
-                    ->name('complaints.index');
-
-                Route::get('/complaints/{complaint}', [StaffComplaintController::class, 'show'])
-                    ->name('complaints.show');
-
-                Route::patch('/complaints/{complaint}', [StaffComplaintController::class, 'update'])
-                    ->name('complaints.update');
-            });
-
-        // -------------------------------------------------
-        // Customer, Transaksi & Layanan untuk Admin
-        // -------------------------------------------------
-        Route::prefix('admin')
-            ->name('admin.')
-            ->group(function () {
-                // Customer
-                Route::get('/customers', [CustomerController::class, 'index'])
-                    ->name('customers.index');
-
-                Route::post('/customers', [CustomerController::class, 'store'])
-                    ->name('customers.store');
-
-                Route::put('/customers/{customer}', [CustomerController::class, 'update'])
-                    ->name('customers.update');
-
-                Route::delete('/customers/{customer}', [CustomerController::class, 'destroy'])
-                    ->name('customers.destroy');
-
-                // Transaksi
-                Route::get('/transactions', [StaffTransactionController::class, 'index'])
-                    ->name('transactions.index');
-
-                Route::get('/transactions/create', [StaffTransactionController::class, 'create'])
-                    ->name('transactions.create');
-
-                Route::post('/transactions', [StaffTransactionController::class, 'store'])
-                    ->middleware('idempotent')
-                    ->name('transactions.store');
-
-                Route::get('/transactions/{transaction}', [StaffTransactionController::class, 'show'])
-                    ->name('transactions.show');
-
-                Route::get('/transactions/{transaction}/print', [StaffTransactionController::class, 'print'])
-                    ->name('transactions.print');
-
-                Route::patch('/transactions/{transaction}/status', [StaffTransactionController::class, 'updateStatus'])
-                    ->name('transactions.status');
-
-                Route::post('/transactions/{transaction}/payments', [PaymentController::class, 'store'])
-                    ->middleware('idempotent')
-                    ->name('transactions.payments.store');
-
-                // Verifikasi Bukti Pembayaran Transfer/QRIS
-                Route::get('/payments', [PaymentController::class, 'index'])
-                    ->name('payments.index');
-
-                Route::get('/payments/{payment}', [PaymentController::class, 'show'])
-                    ->name('payments.show');
-
-                Route::get('/payments/{payment}/proof', [PaymentController::class, 'proof'])
-                    ->name('payments.proof');
-
-                Route::patch('/payments/{payment}/verify', [PaymentController::class, 'verify'])
-                    ->name('payments.verify');
-
-                // Layanan (CRUD Master Layanan untuk Admin)
-                Route::get('/services', [ServiceController::class, 'index'])
-                    ->name('services.index');
-
-                Route::post('/services', [ServiceController::class, 'store'])
-                    ->name('services.store');
-
-                Route::put('/services/{service}', [ServiceController::class, 'update'])
-                    ->name('services.update');
-
-                Route::patch('/services/{service}/toggle', [ServiceController::class, 'toggle'])
-                    ->name('services.toggle');
-
-                Route::delete('/services/{service}', [ServiceController::class, 'destroy'])
-                    ->name('services.destroy');
-
-                // Pengelolaan Pengaduan Pelanggan untuk Admin
                 Route::get('/complaints', [StaffComplaintController::class, 'index'])
                     ->name('complaints.index');
 

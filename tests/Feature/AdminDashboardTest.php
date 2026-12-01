@@ -63,6 +63,32 @@ class AdminDashboardTest extends TestCase
             ->assertSee('id="revenue-chart-title"', false);
     }
 
+    public function test_revenue_chart_svg_avoids_nested_alpine_template_tags_and_renders_solid_non_scaling_line(): void
+    {
+        $response = $this->actingAs($this->admin)->get(route('admin.dashboard'));
+
+        $response->assertOk();
+
+        $html = $response->getContent();
+        $this->assertNotFalse(
+            preg_match('/<svg[^>]*aria-labelledby="revenue-chart-title".*?<\/svg>/s', $html, $matches),
+            'SVG grafik pemasukan 7 hari tidak ditemukan di halaman dashboard admin.'
+        );
+
+        $svgMarkup = $matches[0];
+
+        $this->assertStringNotContainsString('<template', $svgMarkup);
+        $this->assertStringContainsString('x-show="activeIdx !== null"', $svgMarkup);
+        $this->assertStringContainsString('tooltipPoint?.x ?? 0', $svgMarkup);
+        $this->assertStringContainsString('stroke="var(--color-brand-700)"', $svgMarkup);
+        $this->assertStringContainsString('vector-effect="non-scaling-stroke"', $svgMarkup);
+        $this->assertStringNotContainsString('stroke="url(#', $svgMarkup);
+
+        // Pastikan tooltip grafik tidak memakai x-transition (yang memicu reject promise isFromCancelledTransition saat hover cepat)
+        $response->assertDontSee('x-transition:leave-end="opacity-0 scale-95"', false);
+        $response->assertSee('@focusin="if ($el.matches(\':focus-visible\')) setActive(0)"', false);
+    }
+
     public function test_weekly_revenue_always_has_seven_days_and_fills_empty_days(): void
     {
         $this->travelTo(Carbon::parse('2026-10-20 10:00:00'));
@@ -274,6 +300,42 @@ class AdminDashboardTest extends TestCase
         $response->assertOk();
         $this->assertCount(5, $response->viewData('recentActivities'));
         $this->assertCount(5, $response->viewData('recentCustomers'));
+    }
+
+    public function test_recent_activities_and_customers_support_independent_pagination(): void
+    {
+        $transaction = $this->transaction(75000);
+
+        foreach (range(1, 7) as $index) {
+            LaundryStatusHistory::create([
+                'transaction_id' => $transaction->id,
+                'status' => TransactionStatus::Diproses,
+                'notes' => "Pembaruan ke-{$index}",
+                'changed_by' => $this->admin->id,
+                'changed_at' => now()->subMinutes(10 - $index),
+            ]);
+        }
+
+        Customer::factory()->count(6)->create();
+
+        $firstPage = $this->actingAs($this->admin)->get(route('admin.dashboard'));
+
+        $firstPage->assertOk();
+        $this->assertSame(5, $firstPage->viewData('recentActivities')->count());
+        $this->assertSame(7, $firstPage->viewData('recentActivities')->total());
+        $this->assertSame(5, $firstPage->viewData('recentCustomers')->count());
+        $this->assertSame(7, $firstPage->viewData('recentCustomers')->total());
+
+        $secondPage = $this->actingAs($this->admin)->get(route('admin.dashboard', [
+            'activities_page' => 2,
+            'customers_page' => 2,
+        ]));
+
+        $secondPage->assertOk();
+        $this->assertSame(2, $secondPage->viewData('recentActivities')->count());
+        $this->assertSame(2, $secondPage->viewData('recentCustomers')->count());
+        $secondPage->assertSee('activities_page=1', false);
+        $secondPage->assertSee('customers_page=1', false);
     }
 
     public function test_admin_dashboard_renders_without_transactions(): void

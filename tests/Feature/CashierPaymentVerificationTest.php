@@ -246,4 +246,26 @@ class CashierPaymentVerificationTest extends TestCase
             ->assertSee('Tinjau bukti')
             ->assertSee(route('staff.payments.show', $this->pendingPayment));
     }
+
+    public function test_approving_proof_that_settles_transaction_closes_other_pending_proofs(): void
+    {
+        $secondPending = Payment::factory()->pendingProof()->create([
+            'transaction_id' => $this->transaction->id,
+            'amount' => 50000,
+            'payment_type' => 'Pembayaran Penuh',
+            'created_by' => $this->customerUser->id,
+        ]);
+
+        $this->verifyAsStaff(['verification_status' => 'Terverifikasi'])
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame('Terverifikasi', $this->pendingPayment->fresh()->verification_status);
+        $this->assertSame('Lunas', $this->transaction->fresh()->payment_status);
+
+        $secondPending->refresh();
+        $this->assertSame('Ditolak', $secondPending->verification_status);
+        $this->assertSame($this->staff->id, $secondPending->verified_by);
+        $this->assertNotNull($secondPending->verified_at);
+        $this->assertStringContainsString('dilunasi', (string) $secondPending->verification_notes);
+    }
 }

@@ -1,13 +1,19 @@
+@php
+    $inApp = $isAppLayout ?? auth()->check();
+    $searchContainerClass = $inApp ? 'w-full' : 'mx-auto max-w-2xl';
+    $resultContainerClass = $inApp ? 'w-full' : 'mx-auto max-w-3xl';
+@endphp
+
 {{-- Form Pencarian Nota --}}
-<div class="max-w-2xl mx-auto rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6 shadow-xs print:hidden">
+<search class="block {{ $searchContainerClass }} rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 print:hidden">
     <form method="GET" action="{{ route('transactions.lookup') }}" class="space-y-3.5">
         <label for="code" class="block text-xs font-bold text-slate-700">
             Masukkan Kode Transaksi / Nomor Nota
         </label>
-        <div class="flex flex-col sm:flex-row gap-2.5">
+        <div class="flex flex-col gap-2.5 sm:flex-row">
             <div class="relative flex-1">
-                <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
-                    <x-lucide-receipt class="size-4" />
+                <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-500">
+                    <x-lucide-receipt class="size-4" aria-hidden="true" />
                 </div>
                 <input
                     type="text"
@@ -15,98 +21,101 @@
                     name="code"
                     value="{{ $code }}"
                     required
-                    autofocus
+                    @if (! $searched) autofocus @endif
+                    spellcheck="false"
+                    autocomplete="off"
+                    autocapitalize="characters"
+                    enterkeyhint="search"
+                    aria-describedby="lookup-code-help"
                     placeholder="Contoh: TRX-0001 atau TRK-20261025-046"
-                    class="w-full rounded-xl border border-slate-200 bg-slate-50/70 py-3 sm:py-2.5 pl-10 pr-4 text-xs sm:text-sm font-semibold font-mono text-slate-900 transition placeholder:text-slate-400 placeholder:font-sans placeholder:font-normal focus:border-brand-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 uppercase tracking-wider min-h-[44px]"
+                    class="min-h-11 w-full rounded-xl border border-slate-200 bg-slate-50/70 py-2.5 pl-10 pr-4 font-mono text-base font-semibold uppercase tracking-wider text-slate-900 placeholder:font-sans placeholder:font-normal placeholder:normal-case placeholder:tracking-normal placeholder:text-slate-500 transition focus:border-brand-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 sm:text-sm"
                 >
             </div>
-            <div class="flex items-center gap-2 w-full sm:w-auto">
+            <div class="flex w-full items-center gap-2 sm:w-auto">
                 <button
                     type="button"
                     id="btn-scan-qr"
                     onclick="openQrScannerModal()"
-                    class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 h-11 px-4 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-50 hover:border-brand-300 hover:text-brand-700 transition cursor-pointer shadow-2xs shrink-0"
-                    title="Pindai QR Code pada struk fisik menggunakan kamera"
+                    class="inline-flex min-h-11 flex-1 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-700 transition hover:border-brand-300 hover:bg-slate-50 hover:text-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 sm:flex-initial sm:px-4 cursor-pointer"
                 >
-                    <x-lucide-qr-code class="size-4 text-brand-600" />
+                    <x-lucide-qr-code class="size-4 shrink-0 text-brand-600" aria-hidden="true" />
                     <span>Pindai QR</span>
                 </button>
                 <x-ui.button
                     type="submit"
                     variant="primary"
-                    class="flex-1 sm:flex-initial h-11 px-6 shadow-xs"
+                    class="min-h-11 flex-1 whitespace-nowrap px-3.5 sm:flex-initial sm:px-6"
                 >
-                    <x-lucide-search class="size-4" />
+                    <x-lucide-search class="size-4 shrink-0" aria-hidden="true" />
                     <span>Cek Transaksi</span>
                 </x-ui.button>
             </div>
         </div>
-        <p class="text-xs text-slate-500">
+        <p id="lookup-code-help" class="text-xs text-slate-500">
             *Nomor nota tercantum di bagian atas struk fisik atau pesan WhatsApp konfirmasi saat penyerahan pakaian.
         </p>
 
         {{-- Riwayat Pencarian Terakhir (LocalStorage) --}}
-        <div id="recent-searches-box" class="hidden pt-3 border-t border-slate-100 text-xs">
+        <div id="recent-searches-box" class="hidden border-t border-slate-100 pt-3 text-xs">
             <div class="flex items-center justify-between gap-2">
-                <span class="text-slate-500 font-medium">Pencarian Terakhir:</span>
+                <span class="font-medium text-slate-500">Pencarian Terakhir:</span>
                 <button
                     type="button"
                     onclick="clearRecentSearches()"
-                    class="text-xs text-slate-500 hover:text-rose-600 transition cursor-pointer"
+                    class="inline-flex min-h-8 pointer-coarse:min-h-11 items-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50/70 px-2.5 py-1 text-xs font-semibold text-rose-700 transition hover:border-rose-300 hover:bg-rose-100 hover:text-rose-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600 cursor-pointer"
                 >
-                    Hapus Riwayat
+                    <x-lucide-trash-2 class="size-3.5 shrink-0" aria-hidden="true" />
+                    <span>Hapus Riwayat</span>
                 </button>
             </div>
             <div id="recent-searches-chips" class="mt-2 flex flex-wrap gap-1.5"></div>
         </div>
     </form>
-</div>
+</search>
 
-{{-- Modal Pemindai Kamera QR Code --}}
-<div
+{{-- Modal Pemindai Kamera QR Code (Native <dialog>) --}}
+<dialog
     id="qr-scanner-modal"
-    onclick="if (event.target === this) closeQrScannerModal()"
-    class="fixed inset-0 z-50 hidden overflow-y-auto bg-slate-900/60 p-4 flex items-center justify-center transition-opacity"
+    closedby="any"
     aria-labelledby="qr-scanner-title"
-    role="dialog"
-    aria-modal="true"
+    class="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border border-slate-200 bg-white p-0 text-slate-800 overscroll-contain backdrop:overflow-hidden backdrop:overscroll-contain backdrop:bg-slate-900/60"
 >
-    <div class="relative w-full max-w-md rounded-2xl bg-white p-5 sm:p-6 shadow-md border border-slate-100 space-y-4">
+    <div class="space-y-4 p-5 sm:p-6">
         {{-- Header Modal --}}
-        <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <div class="flex items-center justify-between gap-3 border-b border-slate-100 pb-3">
             <div class="flex items-center gap-2.5">
-                <div class="flex size-9 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
-                    <x-lucide-qr-code class="size-5" />
+                <div class="flex size-9 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
+                    <x-lucide-qr-code class="size-5" aria-hidden="true" />
                 </div>
                 <div>
-                    <h3 id="qr-scanner-title" class="text-sm font-bold text-slate-900">Pindai QR Nota</h3>
+                    <h2 id="qr-scanner-title" class="text-sm font-bold text-slate-900">Pindai QR Nota</h2>
                     <p class="text-xs text-slate-500">Arahkan kamera ke QR Code di struk fisik</p>
                 </div>
             </div>
             <button
                 type="button"
                 onclick="closeQrScannerModal()"
-                class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition cursor-pointer"
+                class="inline-flex size-11 shrink-0 items-center justify-center rounded-xl text-slate-500 transition hover:bg-slate-100 hover:text-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 cursor-pointer"
                 aria-label="Tutup pemindai"
             >
-                <x-lucide-x class="size-5" />
+                <x-lucide-x class="size-5" aria-hidden="true" />
             </button>
         </div>
 
         {{-- Area Viewport Kamera --}}
-        <div class="relative overflow-hidden rounded-xl bg-slate-950 aspect-square flex items-center justify-center">
-            <div id="qr-scanner-view" class="w-full h-full"></div>
+        <div class="relative flex aspect-square items-center justify-center overflow-hidden rounded-xl bg-slate-950">
+            <div id="qr-scanner-view" class="h-full w-full"></div>
 
             {{-- Loading & Placeholder State --}}
-            <div id="qr-scanner-loading" class="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-slate-900 text-white text-xs p-4 text-center">
-                <x-lucide-loader-2 class="size-6 animate-spin text-brand-400" />
+            <div id="qr-scanner-loading" class="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-slate-900 p-4 text-center text-xs text-white">
+                <x-lucide-loader-2 class="size-6 animate-spin text-brand-400" aria-hidden="true" />
                 <span>Menyiapkan modul kamera...</span>
             </div>
         </div>
 
         {{-- Pesan Error Jika Akses Ditolak --}}
-        <div id="qr-scanner-error" class="hidden rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700 flex items-start gap-2">
-            <x-lucide-camera-off class="size-4 text-rose-600 shrink-0 mt-0.5" />
+        <div id="qr-scanner-error" role="alert" class="hidden flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700">
+            <x-lucide-camera-off class="mt-0.5 size-4 shrink-0 text-rose-600" aria-hidden="true" />
             <span id="qr-scanner-error-text">Tidak dapat mengakses kamera. Pastikan izin kamera telah diberikan di browser.</span>
         </div>
 
@@ -116,44 +125,44 @@
                 type="button"
                 id="btn-switch-camera"
                 onclick="switchCamera()"
-                class="hidden inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-slate-900 px-3 py-2 rounded-lg hover:bg-slate-100 transition cursor-pointer"
+                class="hidden inline-flex min-h-11 items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 cursor-pointer"
             >
-                <x-lucide-refresh-cw class="size-3.5" />
+                <x-lucide-refresh-cw class="size-3.5" aria-hidden="true" />
                 <span>Ganti Kamera</span>
             </button>
             <div class="ml-auto">
                 <button
                     type="button"
                     onclick="closeQrScannerModal()"
-                    class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition cursor-pointer"
+                    class="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 cursor-pointer"
                 >
-                    <x-lucide-camera-off class="size-3.5 text-slate-500" />
+                    <x-lucide-camera-off class="size-3.5 text-slate-500" aria-hidden="true" />
                     <span>Tutup</span>
                 </button>
             </div>
         </div>
     </div>
-</div>
+</dialog>
 
 {{-- Hasil Pencarian: Data Tidak Ditemukan --}}
 @if ($searched && ! $transaction)
-    <div class="max-w-2xl mx-auto rounded-2xl border border-rose-200 bg-rose-50/80 p-5 text-center space-y-3 print:hidden">
+    <div class="{{ $searchContainerClass }} space-y-3 rounded-2xl border border-rose-200 bg-rose-50/80 p-5 text-center print:hidden">
         <div class="mx-auto flex size-12 items-center justify-center rounded-2xl bg-rose-100 text-rose-600">
-            <x-lucide-alert-triangle class="size-6" />
+            <x-lucide-alert-triangle class="size-6" aria-hidden="true" />
         </div>
         <div class="space-y-1">
-            <h3 class="text-sm font-bold text-rose-900">Transaksi Tidak Ditemukan</h3>
-            <p class="text-xs text-rose-700 max-w-md mx-auto leading-relaxed">
-                Nomor nota <strong class="font-bold font-mono">{{ $code }}</strong> belum tercatat di sistem kami. Pastikan nomor nota sudah sesuai dengan struk fisikmu, atau tanyakan langsung ke kasir jika pakaian baru saja diserahkan.
+            <h2 class="text-sm font-bold text-rose-900">Transaksi Tidak Ditemukan</h2>
+            <p class="mx-auto max-w-md text-xs leading-relaxed text-rose-700">
+                Nomor nota <strong class="font-mono font-bold">{{ $code }}</strong> belum tercatat di sistem kami. Pastikan nomor nota sudah sesuai dengan struk fisikmu, atau tanyakan langsung ke kasir jika pakaian baru saja diserahkan.
             </p>
         </div>
-        <div class="pt-1 flex items-center justify-center gap-3 text-xs">
+        <div class="flex items-center justify-center gap-3 pt-1 text-xs">
             <x-ui.button
                 :href="route('transactions.lookup')"
                 variant="secondary"
-                size="sm"
+                size="md"
             >
-                <x-lucide-search class="size-3.5" />
+                <x-lucide-search class="size-4" aria-hidden="true" />
                 <span>Coba Nomor Lain</span>
             </x-ui.button>
         </div>
@@ -166,39 +175,43 @@
         $statusOrder = ['Diterima' => 1, 'Diproses' => 2, 'Selesai' => 3, 'Diambil' => 4];
         $currentStep = $statusOrder[$transaction->status->value] ?? 1;
         $isCanceled = $transaction->status->value === 'Dibatalkan';
+        $canCustomerSubmitComplaint = Route::has('customer.complaints.create')
+            && ! $isCanceled
+            && ! (auth()->check() && auth()->user()?->role === 'customer' && auth()->user()?->customer === null);
     @endphp
 
-    <div class="max-w-3xl mx-auto space-y-6">
+    <div class="{{ $resultContainerClass }} space-y-6">
         @if (session('payment_proof_success'))
-            <div class="rounded-2xl border border-emerald-200 bg-emerald-50/90 p-4 text-xs font-semibold text-emerald-900 flex items-start gap-3 shadow-xs print:hidden">
-                <x-lucide-check-circle class="size-5 shrink-0 text-emerald-600 mt-0.5" />
+            <div role="status" class="flex items-start gap-3 rounded-2xl border border-emerald-200 bg-emerald-50/90 p-4 text-xs font-semibold text-emerald-900 print:hidden">
+                <x-lucide-check-circle class="mt-0.5 size-5 shrink-0 text-emerald-600" aria-hidden="true" />
                 <div class="space-y-0.5">
                     <p class="font-bold text-emerald-950">Bukti Pembayaran Terkirim!</p>
                     <p class="text-emerald-800">{{ session('payment_proof_success') }}</p>
                 </div>
             </div>
         @endif
+
         {{-- 1. Stepper Timeline Status Laundry --}}
-        <div class="rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6 shadow-xs">
-            <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 border-b border-slate-100 pb-4">
+        <div class="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
+            <div class="flex flex-col gap-3 border-b border-slate-100 pb-4 sm:flex-row sm:items-start sm:justify-between">
                 <div>
                     <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Status Cucian</span>
                     <div class="mt-0.5 flex items-center gap-2">
                         <h2 class="text-lg font-extrabold text-slate-900">{{ $transaction->status->value }}</h2>
                         @if ($isCanceled)
-                            <span class="rounded bg-rose-100 px-2 py-0.5 text-xs font-bold text-rose-700 uppercase">Dibatalkan</span>
+                            <span class="rounded bg-rose-100 px-2 py-0.5 text-xs font-bold uppercase text-rose-700">Dibatalkan</span>
                         @endif
                     </div>
                     <p class="mt-1 text-xs text-slate-500">
                         @switch($transaction->status->value)
                             @case('Diterima')
-                                Pakaian sudah ditimbang & antre masuk mesin cuci.
+                                Pakaian sudah ditimbang &amp; antre masuk mesin cuci.
                                 @break
                             @case('Diproses')
                                 Pakaianmu sedang dicuci, dikeringkan, atau disetrika rapi.
                                 @break
                             @case('Selesai')
-                                Cucian sudah beres & wangi! Siap diambil di outlet.
+                                Cucian sudah selesai dan wangi, siap diambil di outlet.
                                 @break
                             @case('Diambil')
                                 Pakaian sudah diserahkan. Terima kasih telah mempercayakan pakaianmu di CUCI.IN!
@@ -211,9 +224,9 @@
                         @endswitch
                     </p>
                 </div>
-                <div class="text-left sm:text-right shrink-0">
+                <div class="shrink-0 text-left sm:text-right">
                     <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Perkiraan Selesai</span>
-                    <p class="text-xs sm:text-sm font-bold text-slate-800 tabular-nums">
+                    <p class="text-xs font-bold tabular-nums text-slate-800 sm:text-sm">
                         {{ $transaction->estimated_completed_at ? $transaction->estimated_completed_at->translatedFormat('d F Y, H:i') . ' WIB' : 'Sedang dijadwalkan kasir' }}
                     </p>
                     @if ($transaction->estimated_completed_at)
@@ -226,7 +239,7 @@
                                 </x-ui.badge>
                             </div>
                         @else
-                            <p class="mt-0.5 text-xs text-brand-700 font-medium">
+                            <p class="mt-0.5 text-xs font-medium text-brand-700">
                                 {{ $transaction->estimated_completed_at->diffForHumans() }}
                             </p>
                         @endif
@@ -245,62 +258,66 @@
         </div>
 
         {{-- 2. Detail Rincian Nota & Pelanggan --}}
-        <div class="rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6 shadow-xs space-y-6">
+        <div class="space-y-6 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
             {{-- Header Info Transaksi --}}
-            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 pb-4">
+            <div class="flex flex-col gap-3 border-b border-slate-100 pb-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                     <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Nomor Nota Transaksi</span>
                     <div class="mt-0.5 flex flex-wrap items-center gap-2">
-                        <h3 class="text-base sm:text-lg font-extrabold text-slate-900 font-mono tracking-tight tabular-nums">{{ $transaction->transaction_code }}</h3>
+                        <h2 class="font-mono text-base font-extrabold tracking-tight tabular-nums text-slate-900 sm:text-lg">
+                            {{ $transaction->transaction_code }}
+                        </h2>
                         <button
                             type="button"
                             id="btn-copy-link"
                             onclick="copyTrackingLink()"
                             data-url="{{ route('transactions.lookup', ['code' => $transaction->transaction_code]) }}"
-                            class="inline-flex min-h-8 pointer-coarse:min-h-11 items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:border-slate-300 hover:bg-slate-100 transition cursor-pointer print:hidden"
-                            title="Salin tautan pelacakan untuk dibagikan"
+                            class="inline-flex min-h-8 pointer-coarse:min-h-11 items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-semibold text-slate-700 transition hover:border-slate-300 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 cursor-pointer print:hidden"
                         >
-                            <x-lucide-copy id="icon-copy" class="size-3.5 text-slate-500" />
-                            <x-lucide-check id="icon-copied" class="size-3.5 text-emerald-600 hidden" />
+                            <x-lucide-copy id="icon-copy" class="size-3.5 text-slate-500" aria-hidden="true" />
+                            <x-lucide-check id="icon-copied" class="hidden size-3.5 text-emerald-600" aria-hidden="true" />
                             <span id="text-copy">Salin Tautan</span>
                         </button>
+                        <span id="copy-link-status" class="sr-only" role="status" aria-live="polite"></span>
                     </div>
                 </div>
                 <div>
                     <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Nama Pelanggan</span>
-                    <p class="mt-0.5 text-xs sm:text-sm font-bold text-slate-800">
+                    <p class="mt-0.5 text-xs font-bold text-slate-800 sm:text-sm">
                         {{ $maskedCustomerName }}
                     </p>
                     <p class="mt-0.5 text-xs text-slate-500">Nama disamarkan untuk perlindungan privasi.</p>
                 </div>
             </div>
 
-            {{-- Detail Layanan & Berat (Responsif: Daftar Struk di HP, Tabel di Desktop) --}}
+            {{-- Detail Layanan & Berat --}}
             <div>
-                <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">Rincian Layanan & Cucian</h4>
+                <h3 id="lookup-services-heading" class="mb-3 text-xs font-bold uppercase tracking-wider text-slate-600">
+                    Rincian Layanan &amp; Cucian
+                </h3>
 
                 {{-- Tampilan Mobile: Kartu Item Struk Bertumpuk (<640px) --}}
-                <div class="sm:hidden divide-y divide-slate-100 rounded-xl border border-slate-100 bg-slate-50/50">
+                <div class="divide-y divide-slate-100 rounded-xl border border-slate-100 bg-slate-50/50 sm:hidden">
                     @forelse ($transaction->details as $detail)
-                        <div class="p-3.5 space-y-1">
+                        <div class="space-y-1 p-3.5">
                             <div class="flex items-start justify-between gap-2">
                                 <div class="min-w-0 flex-1">
-                                    <p class="text-xs font-semibold text-slate-900 leading-snug">
+                                    <p class="text-xs font-semibold leading-snug text-slate-900">
                                         {{ $detail->service?->name ?? 'Layanan Laundry' }}
                                     </p>
                                     @if ($detail->service?->description)
-                                        <p class="text-xs text-slate-500 font-normal mt-0.5 leading-tight">
+                                        <p class="mt-0.5 text-xs font-normal leading-tight text-slate-500">
                                             {{ $detail->service->description }}
                                         </p>
                                     @endif
                                 </div>
-                                <span class="text-xs font-bold text-slate-900 shrink-0 tabular-nums">
+                                <span class="shrink-0 font-mono text-xs font-bold tabular-nums text-slate-900">
                                     Rp {{ number_format($detail->subtotal, 0, ',', '.') }}
                                 </span>
                             </div>
-                            <div class="flex items-center justify-between text-xs text-slate-500 pt-0.5">
-                                <span class="tabular-nums">{{ (float) $detail->weight }} kg</span>
-                                <span class="tabular-nums">@ Rp {{ number_format($detail->unit_price, 0, ',', '.') }}/kg</span>
+                            <div class="flex items-center justify-between pt-0.5 text-xs text-slate-500">
+                                <span class="tabular-nums">{{ rtrim(rtrim(number_format((float) $detail->weight, 2, ',', '.'), '0'), ',') }} {{ $detail->service?->unit === 'meter' ? 'm²' : ($detail->service?->unit ?? 'kg') }}</span>
+                                <span class="tabular-nums">@ Rp {{ number_format($detail->unit_price, 0, ',', '.') }}/{{ $detail->service?->unit === 'meter' ? 'm²' : ($detail->service?->unit ?? 'kg') }}</span>
                             </div>
                         </div>
                     @empty
@@ -310,10 +327,16 @@
                     @endforelse
                 </div>
 
-                {{-- Tampilan Desktop: Tabel Lengkap (≥640px) --}}
-                <div class="hidden sm:block overflow-x-auto rounded-xl border border-slate-100">
+                {{-- Tampilan Desktop: Tabel Lengkap (>=640px) --}}
+                <div
+                    tabindex="0"
+                    role="region"
+                    aria-labelledby="lookup-services-heading"
+                    class="hidden overflow-x-auto rounded-xl border border-slate-200/80 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-600 sm:block"
+                >
                     <table class="w-full text-left text-xs">
-                        <thead class="bg-slate-50/70 border-b border-slate-100 text-xs font-bold uppercase text-slate-500">
+                        <caption class="sr-only">Rincian layanan transaksi {{ $transaction->transaction_code }}</caption>
+                        <thead class="border-b border-slate-200 bg-slate-50/70 text-xs font-bold uppercase text-slate-600">
                             <tr>
                                 <th scope="col" class="p-3">Layanan</th>
                                 <th scope="col" class="p-3">Berat</th>
@@ -327,12 +350,12 @@
                                     <td class="p-3 font-semibold text-slate-900">
                                         {{ $detail->service?->name ?? 'Layanan Laundry' }}
                                         @if ($detail->service?->description)
-                                            <p class="text-xs text-slate-500 font-normal">{{ $detail->service->description }}</p>
+                                            <p class="text-xs font-normal text-slate-500">{{ $detail->service->description }}</p>
                                         @endif
                                     </td>
-                                    <td class="p-3 tabular-nums">{{ (float) $detail->weight }} kg</td>
-                                    <td class="p-3 text-slate-500 tabular-nums">Rp {{ number_format($detail->unit_price, 0, ',', '.') }}</td>
-                                    <td class="p-3 text-right font-bold text-slate-900 tabular-nums">Rp {{ number_format($detail->subtotal, 0, ',', '.') }}</td>
+                                    <td class="p-3 font-mono tabular-nums">{{ rtrim(rtrim(number_format((float) $detail->weight, 2, ',', '.'), '0'), ',') }} {{ $detail->service?->unit === 'meter' ? 'm²' : ($detail->service?->unit ?? 'kg') }}</td>
+                                    <td class="p-3 font-mono tabular-nums text-slate-500">Rp {{ number_format($detail->unit_price, 0, ',', '.') }}</td>
+                                    <td class="p-3 text-right font-mono font-bold tabular-nums text-slate-900">Rp {{ number_format($detail->subtotal, 0, ',', '.') }}</td>
                                 </tr>
                             @empty
                                 <tr>
@@ -347,10 +370,10 @@
             </div>
 
             {{-- Ringkasan Pembayaran & Total --}}
-            <div class="rounded-xl border border-slate-100 bg-slate-50/70 p-4 space-y-3">
+            <div class="space-y-3 rounded-xl border border-slate-100 bg-slate-50/70 p-4">
                 <div class="flex items-center justify-between">
                     <span class="text-xs font-semibold text-slate-600">Total Tagihan</span>
-                    <span class="text-base sm:text-lg font-extrabold text-slate-900 tabular-nums">
+                    <span class="font-mono text-base font-extrabold tabular-nums text-slate-900 sm:text-lg">
                         Rp {{ number_format($transaction->total_amount, 0, ',', '.') }}
                     </span>
                 </div>
@@ -365,93 +388,101 @@
                 @if ($paymentSummary['status'] === 'DP')
                     <div class="flex items-center justify-between text-xs text-slate-500">
                         <span>Uang Muka (DP):</span>
-                        <span class="font-semibold text-slate-700 tabular-nums">Rp {{ number_format($paymentSummary['total_paid'], 0, ',', '.') }}</span>
+                        <span class="font-mono font-semibold tabular-nums text-slate-700">Rp {{ number_format($paymentSummary['total_paid'], 0, ',', '.') }}</span>
                     </div>
-                    <div class="flex items-center justify-between text-xs text-rose-600 font-semibold">
+                    <div class="flex items-center justify-between text-xs font-semibold text-rose-600">
                         <span>Sisa Tagihan yang Harus Dibayar:</span>
-                        <span class="tabular-nums">Rp {{ number_format($paymentSummary['remaining_amount'], 0, ',', '.') }}</span>
+                        <span class="font-mono tabular-nums">Rp {{ number_format($paymentSummary['remaining_amount'], 0, ',', '.') }}</span>
                     </div>
                 @elseif ($paymentSummary['status'] === 'Belum Bayar')
-                    <div class="text-xs text-slate-500 pt-0.5">
+                    <div class="pt-0.5 text-xs text-slate-500">
                         Belum ada pembayaran tercatat. Pelunasan dapat diselesaikan di meja kasir saat pengambilan pakaian.
                     </div>
                 @elseif ($paymentSummary['status'] === 'Lunas')
-                    <div class="text-xs text-emerald-700 font-medium pt-0.5">
+                    <div class="pt-0.5 text-xs font-medium text-emerald-700">
                         Tagihan telah lunas. Kamu bisa langsung mengambil pakaian tanpa transaksi tambahan.
                     </div>
                 @endif
 
                 @if ($paymentSummary['latest_payment'])
-                    <div class="text-xs text-slate-500 border-t border-slate-200/40 pt-2">
+                    <div class="border-t border-slate-200/40 pt-2 text-xs text-slate-500">
                         Metode Pembayaran: <strong class="text-slate-600">{{ $paymentSummary['latest_payment']->method }}</strong>
-                        • Waktu Bayar: <span class="tabular-nums">{{ $paymentSummary['latest_payment']->paid_at ? $paymentSummary['latest_payment']->paid_at->translatedFormat('d M Y, H:i') . ' WIB' : '-' }}</span>
+                        &middot; Waktu Bayar: <span class="tabular-nums">{{ $paymentSummary['latest_payment']->paid_at ? $paymentSummary['latest_payment']->paid_at->translatedFormat('d M Y, H:i') . ' WIB' : '-' }}</span>
                     </div>
                 @endif
             </div>
         </div>
 
-        {{-- Status Pembayaran Menunggu Verifikasi (Jika ada bukti yang sedang ditinjau) --}}
+        {{-- Status Pembayaran Menunggu Verifikasi --}}
         @if (($paymentSummary['pending_amount'] ?? 0) > 0)
-            <div class="rounded-2xl border border-amber-200 bg-amber-50/80 p-4 sm:p-5 shadow-xs flex items-start gap-3.5 print:hidden">
-                <div class="flex size-9 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-700 shadow-2xs">
-                    <x-lucide-clock class="size-5" />
+            <div class="flex items-start gap-3.5 rounded-2xl border border-amber-200 bg-amber-50/80 p-4 sm:p-5 print:hidden">
+                <div class="flex size-9 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-700">
+                    <x-lucide-clock class="size-5" aria-hidden="true" />
                 </div>
                 <div class="space-y-0.5">
-                    <h4 class="text-xs font-bold text-amber-950 uppercase tracking-wider">Bukti Pembayaran Sedang Diverifikasi</h4>
-                    <p class="text-xs text-amber-900 leading-relaxed">
-                        Ada bukti transfer sebesar <strong class="font-bold tabular-nums font-mono">Rp {{ number_format($paymentSummary['pending_amount'], 0, ',', '.') }}</strong> yang sedang diperiksa oleh kasir. Status nota akan otomatis terupdate setelah pembayaran disetujui.
+                    <h2 class="text-xs font-bold uppercase tracking-wider text-amber-950">Bukti Pembayaran Sedang Diverifikasi</h2>
+                    <p class="text-xs leading-relaxed text-amber-900">
+                        Ada bukti transfer sebesar <strong class="font-mono font-bold tabular-nums">Rp {{ number_format($paymentSummary['pending_amount'], 0, ',', '.') }}</strong> yang sedang diperiksa oleh kasir. Status nota akan otomatis terupdate setelah pembayaran disetujui.
                     </p>
                 </div>
             </div>
         @endif
 
-        {{-- Form Unggah Bukti Pembayaran untuk Pelanggan Umum / Guest (Tanpa Login) --}}
+        {{-- Form Unggah Bukti Pembayaran --}}
         @if (($paymentSummary['submittable_amount'] ?? 0) > 0 && ! $isCanceled)
             <div
-                class="rounded-2xl border border-brand-200 bg-brand-50/40 p-5 sm:p-6 shadow-xs space-y-4 print:hidden"
+                class="space-y-4 rounded-2xl border border-brand-200 bg-brand-50/40 p-5 sm:p-6 print:hidden"
                 x-data="{
                     openUpload: {{ $errors->has('phone_last_4') || $errors->has('amount') || $errors->has('proof_file') ? 'true' : 'false' }},
                     method: 'Transfer',
                     previewUrl: null,
                     isSubmitting: false,
                     handleFile(e) {
+                        if (this.previewUrl) {
+                            URL.revokeObjectURL(this.previewUrl);
+                            this.previewUrl = null;
+                        }
                         const f = e.target.files?.[0];
                         if (f && f.type.startsWith('image/')) {
                             this.previewUrl = URL.createObjectURL(f);
-                        } else {
-                            this.previewUrl = null;
                         }
                     }
                 }"
             >
-                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <div class="space-y-1">
                         <div class="flex items-center gap-2">
-                            <span class="inline-flex size-6 items-center justify-center rounded-full bg-brand-600 text-white text-xs shadow-2xs">
-                                <x-lucide-upload class="size-3.5" />
+                            <span class="inline-flex size-6 items-center justify-center rounded-full bg-brand-600 text-xs text-white">
+                                <x-lucide-upload class="size-3.5" aria-hidden="true" />
                             </span>
-                            <h3 class="text-sm font-bold text-slate-900">Bayar Non-Tunai & Kirim Bukti Transfer</h3>
+                            <h2 class="text-sm font-bold text-slate-900">Bayar Non-Tunai &amp; Kirim Bukti Transfer</h2>
                         </div>
-                        <p class="text-xs text-slate-500 max-w-lg leading-relaxed">
-                            Sudah transfer m-banking atau scan QRIS? Kirim bukti bayar langsung ke kasir tanpa perlu login atau registrasi akun.
+                        <p class="max-w-lg text-xs leading-relaxed text-slate-600">
+                            @auth
+                                Sudah transfer m-banking atau scan QRIS? Unggah bukti pembayaran di sini untuk verifikasi kasir.
+                            @else
+                                Sudah transfer m-banking atau scan QRIS? Kirim bukti bayar langsung ke kasir tanpa perlu login atau registrasi akun.
+                            @endauth
                         </p>
                     </div>
 
                     <button
                         type="button"
                         @click="openUpload = ! openUpload"
-                        class="inline-flex items-center justify-center gap-1.5 rounded-xl bg-brand-600 px-4 py-2.5 text-xs font-bold text-white transition hover:bg-brand-700 shadow-2xs cursor-pointer shrink-0"
+                        :aria-expanded="openUpload.toString()"
+                        aria-controls="lookup-payment-proof-panel"
+                        class="inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-brand-600 px-4 py-2.5 text-xs font-bold text-white transition hover:bg-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 cursor-pointer"
                     >
-                        <x-lucide-credit-card class="size-3.5" />
+                        <x-lucide-credit-card class="size-4" aria-hidden="true" />
                         <span x-text="openUpload ? 'Tutup Formulir' : 'Kirim Bukti Pembayaran'">Kirim Bukti Pembayaran</span>
-                        <span class="inline-flex transition-transform duration-200" :class="openUpload ? 'rotate-180' : ''">
+                        <span class="inline-flex transition-transform duration-200" :class="openUpload ? 'rotate-180' : ''" aria-hidden="true">
                             <x-lucide-chevron-down class="size-3.5" />
                         </span>
                     </button>
                 </div>
 
                 {{-- Formulir Input Bukti Bayar --}}
-                <div x-show="openUpload" x-cloak class="pt-3 border-t border-brand-100/80">
+                <div id="lookup-payment-proof-panel" x-show="openUpload" x-cloak class="border-t border-brand-100/80 pt-3">
                     <form
                         method="POST"
                         action="{{ route('transactions.lookup.payment-proof') }}"
@@ -463,47 +494,51 @@
                         <input type="hidden" name="transaction_code" value="{{ $transaction->transaction_code }}">
 
                         {{-- Kotak Info Rekening Tujuan --}}
-                        <div class="rounded-xl border border-slate-200/90 bg-white p-3.5 space-y-2 text-xs">
-                            <p class="font-bold text-slate-800 flex items-center gap-1.5">
-                                <x-lucide-info class="size-3.5 text-brand-600" />
-                                <span>Rekening & Pembayaran Resmi Outlet:</span>
+                        <div class="space-y-2 rounded-xl border border-slate-200/90 bg-white p-3.5 text-xs">
+                            <p class="flex items-center gap-1.5 font-bold text-slate-800">
+                                <x-lucide-info class="size-3.5 text-brand-600" aria-hidden="true" />
+                                <span>Rekening &amp; Pembayaran Resmi Outlet:</span>
                             </p>
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-slate-600 pt-1">
-                                <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-100">
-                                    <span class="text-xs text-slate-500 block font-semibold">BCA Outlet CUCI.IN</span>
-                                    <span class="font-mono font-bold text-slate-900 text-sm">822 0192 881</span>
-                                    <span class="text-xs text-slate-500 block">a.n CUCI IN LAUNDRY</span>
+                            <div class="grid grid-cols-1 gap-2 pt-1 text-slate-600 sm:grid-cols-2">
+                                <div class="rounded-lg border border-slate-100 bg-slate-50 p-2.5">
+                                    <span class="block text-xs font-semibold text-slate-500">BCA Outlet CUCI.IN</span>
+                                    <span class="font-mono text-sm font-bold text-slate-900">822 0192 881</span>
+                                    <span class="block text-xs text-slate-500">a.n CUCI IN LAUNDRY</span>
                                 </div>
-                                <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-100">
-                                    <span class="text-xs text-slate-500 block font-semibold">QRIS Outlet</span>
-                                    <span class="font-bold text-slate-900 text-sm">Semua E-Wallet / Mobile Banking</span>
-                                    <span class="text-xs text-slate-500 block">Scan QR pada struk fisik atau hubungi kasir</span>
+                                <div class="rounded-lg border border-slate-100 bg-slate-50 p-2.5">
+                                    <span class="block text-xs font-semibold text-slate-500">QRIS Outlet</span>
+                                    <span class="text-sm font-bold text-slate-900">Semua E-Wallet / Mobile Banking</span>
+                                    <span class="block text-xs text-slate-500">Scan QR pada struk fisik atau hubungi kasir</span>
                                 </div>
                             </div>
                         </div>
 
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
                             {{-- Pilihan Metode --}}
                             <div>
-                                <label for="guest-payment-method" class="block text-xs font-bold text-slate-700 mb-1">
-                                    Metode Pembayaran <span class="text-rose-500">*</span>
+                                <label for="guest-payment-method" class="mb-1 block text-xs font-bold text-slate-700">
+                                    Metode Pembayaran <span class="text-rose-600" aria-hidden="true">*</span>
                                 </label>
                                 <select
                                     id="guest-payment-method"
                                     name="method"
                                     x-model="method"
                                     required
-                                    class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-800 transition focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
+                                    @error('method') aria-invalid="true" aria-describedby="guest-payment-method-error" @enderror
+                                    class="min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-base font-semibold text-slate-800 transition focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-500/20 sm:text-sm"
                                 >
                                     <option value="Transfer">Transfer Bank (BCA/Mandiri/BRI/SeaBank)</option>
                                     <option value="QRIS">QRIS (Gopay/OVO/ShopeePay/Dana)</option>
                                 </select>
+                                @error('method')
+                                    <p id="guest-payment-method-error" role="alert" class="mt-1 text-xs font-semibold text-rose-600">{{ $message }}</p>
+                                @enderror
                             </div>
 
                             {{-- Nominal Pembayaran --}}
                             <div>
-                                <label for="guest-payment-amount" class="block text-xs font-bold text-slate-700 mb-1">
-                                    Nominal Pembayaran (Rp) <span class="text-rose-500">*</span>
+                                <label for="guest-payment-amount" class="mb-1 block text-xs font-bold text-slate-700">
+                                    Nominal Pembayaran (Rp) <span class="text-rose-600" aria-hidden="true">*</span>
                                 </label>
                                 <input
                                     type="number"
@@ -512,20 +547,22 @@
                                     value="{{ old('amount', $paymentSummary['submittable_amount']) }}"
                                     max="{{ $paymentSummary['submittable_amount'] }}"
                                     min="100"
+                                    inputmode="numeric"
                                     required
-                                    class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-mono font-bold text-slate-900 tabular-nums transition focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
+                                    @error('amount') aria-invalid="true" aria-describedby="guest-payment-amount-error" @enderror
+                                    class="min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3 font-mono text-base font-bold tabular-nums text-slate-900 placeholder:text-slate-500 transition focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-500/20 sm:text-sm"
                                     placeholder="Contoh: {{ $paymentSummary['submittable_amount'] }}"
                                 />
                                 @error('amount')
-                                    <p class="mt-1 text-xs text-rose-600 font-semibold">{{ $message }}</p>
+                                    <p id="guest-payment-amount-error" role="alert" class="mt-1 text-xs font-semibold text-rose-600">{{ $message }}</p>
                                 @enderror
                             </div>
                         </div>
 
                         {{-- 4 Digit Terakhir No HP (Verifikasi Keamanan Pelanggan) --}}
                         <div>
-                            <label for="guest-phone-last-4" class="block text-xs font-bold text-slate-700 mb-1">
-                                Verifikasi 4 Digit Terakhir No. WhatsApp / HP Terdaftar <span class="text-rose-500">*</span>
+                            <label for="guest-phone-last-4" class="mb-1 block text-xs font-bold text-slate-700">
+                                Verifikasi 4 Digit Terakhir No. WhatsApp / HP Terdaftar <span class="text-rose-600" aria-hidden="true">*</span>
                             </label>
                             <div class="relative max-w-xs">
                                 <input
@@ -536,23 +573,26 @@
                                     maxlength="4"
                                     pattern="\d{4}"
                                     inputmode="numeric"
+                                    autocomplete="off"
                                     required
+                                    aria-describedby="guest-phone-last-4-help @error('phone_last_4') guest-phone-last-4-error @enderror"
+                                    @error('phone_last_4') aria-invalid="true" @enderror
                                     placeholder="Contoh: 7890"
-                                    class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-mono font-bold text-slate-900 tracking-widest placeholder:tracking-normal placeholder:font-sans placeholder:font-normal transition focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
+                                    class="min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3 font-mono text-base font-bold tracking-widest text-slate-900 placeholder:font-sans placeholder:font-normal placeholder:tracking-normal placeholder:text-slate-500 transition focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-500/20 sm:text-sm"
                                 />
                             </div>
-                            <p class="mt-1 text-xs text-slate-500">
+                            <p id="guest-phone-last-4-help" class="mt-1 text-xs text-slate-500">
                                 Masukkan 4 angka terakhir nomor telepon yang Anda berikan ke kasir saat menitipkan cucian.
                             </p>
                             @error('phone_last_4')
-                                <p class="mt-1 text-xs text-rose-600 font-semibold">{{ $message }}</p>
+                                <p id="guest-phone-last-4-error" role="alert" class="mt-1 text-xs font-semibold text-rose-600">{{ $message }}</p>
                             @enderror
                         </div>
 
                         {{-- Upload Berkas Bukti Foto --}}
                         <div>
-                            <label for="guest-proof-file" class="block text-xs font-bold text-slate-700 mb-1">
-                                Lampirkan Foto Bukti Transfer / Struk QRIS <span class="text-rose-500">*</span>
+                            <label for="guest-proof-file" class="mb-1 block text-xs font-bold text-slate-700">
+                                Lampirkan Foto Bukti Transfer / Struk QRIS <span class="text-rose-600" aria-hidden="true">*</span>
                             </label>
                             <input
                                 type="file"
@@ -560,41 +600,43 @@
                                 name="proof_file"
                                 accept="image/png,image/jpeg,image/webp"
                                 required
+                                aria-describedby="guest-proof-file-help @error('proof_file') guest-proof-file-error @enderror"
+                                @error('proof_file') aria-invalid="true" @enderror
                                 @change="handleFile($event)"
-                                class="block w-full text-xs text-slate-600 file:mr-3 file:rounded-xl file:border-0 file:bg-brand-50 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-brand-700 hover:file:bg-brand-100 cursor-pointer"
+                                class="block w-full rounded-xl border border-slate-200 bg-white p-1.5 text-xs text-slate-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 file:mr-3 file:min-h-9 pointer-coarse:file:min-h-11 file:rounded-lg file:border-0 file:bg-brand-50 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-brand-700 hover:file:bg-brand-100 cursor-pointer"
                             />
-                            <p class="mt-1 text-xs text-slate-500">Format JPG, PNG, atau WEBP (Maksimal 5 MB).</p>
+                            <p id="guest-proof-file-help" class="mt-1 text-xs text-slate-500">Format JPG, PNG, atau WEBP (Maksimal 5 MB).</p>
                             @error('proof_file')
-                                <p class="mt-1 text-xs text-rose-600 font-semibold">{{ $message }}</p>
+                                <p id="guest-proof-file-error" role="alert" class="mt-1 text-xs font-semibold text-rose-600">{{ $message }}</p>
                             @enderror
 
                             {{-- Live Thumbnail Preview --}}
                             <template x-if="previewUrl">
-                                <div class="mt-2.5 rounded-xl border border-slate-200 bg-white p-2 max-w-xs shadow-2xs">
-                                    <img :src="previewUrl" alt="Pratinjau Bukti Transfer" class="max-h-48 w-full object-contain rounded-lg" />
+                                <div class="mt-2.5 max-w-xs rounded-xl border border-slate-200 bg-white p-2">
+                                    <img :src="previewUrl" alt="Pratinjau Bukti Transfer" class="max-h-48 w-full rounded-lg object-contain" />
                                 </div>
                             </template>
                         </div>
 
                         {{-- Tombol Submit --}}
-                        <div class="pt-2 flex items-center justify-end gap-2">
+                        <div class="flex flex-wrap items-center justify-end gap-2 pt-2">
                             <button
                                 type="button"
                                 @click="openUpload = false"
-                                class="rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 transition cursor-pointer"
+                                class="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 cursor-pointer"
                             >
                                 Batal
                             </button>
                             <button
                                 type="submit"
                                 :disabled="isSubmitting"
-                                class="inline-flex items-center gap-1.5 rounded-xl bg-brand-600 px-5 py-2 text-xs font-bold text-white shadow-2xs hover:bg-brand-700 transition disabled:opacity-60 cursor-pointer"
+                                class="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-brand-600 px-5 py-2 text-xs font-bold text-white transition hover:bg-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 disabled:opacity-60 cursor-pointer"
                             >
-                                <svg x-show="isSubmitting" x-cloak class="size-3.5 animate-spin" fill="none" viewBox="0 0 24 24">
+                                <svg x-show="isSubmitting" x-cloak class="size-3.5 animate-spin" fill="none" viewBox="0 0 24 24" aria-hidden="true">
                                     <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                                     <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
                                 </svg>
-                                <x-lucide-send x-show="!isSubmitting" class="size-3.5" />
+                                <x-lucide-send x-show="!isSubmitting" class="size-3.5" aria-hidden="true" />
                                 <span x-text="isSubmitting ? 'Mengirim...' : 'Kirim Bukti Pembayaran'">Kirim Bukti Pembayaran</span>
                             </button>
                         </div>
@@ -603,21 +645,21 @@
             </div>
         @endif
 
-        {{-- Aksi Bantuan Kasir & Pengaduan Kendala Cucian (Milestone 2) --}}
-        <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-4 print:hidden">
+        {{-- Aksi Bantuan Kasir & Pengaduan Kendala Cucian --}}
+        <div class="flex flex-col items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5 sm:flex-row print:hidden">
             <div class="space-y-1 text-center sm:text-left">
-                <p class="text-xs font-bold text-slate-900">Ada kendala atau pertanyaan seputar pakaianmu?</p>
+                <p class="text-xs font-bold text-slate-900 sm:text-sm">Ada kendala atau pertanyaan seputar pakaianmu?</p>
                 <p class="text-xs text-slate-500">Pakaian ada noda khusus, butuh konfirmasi kilat, atau ingin menghubungi outlet? Beri tahu tim kami langsung.</p>
             </div>
 
-            <div class="flex items-center gap-2.5 w-full sm:w-auto shrink-0 justify-center">
-                @if (Route::has('customer.complaints.create'))
+            <div class="flex w-full shrink-0 flex-wrap items-center justify-center gap-2.5 sm:w-auto">
+                @if ($canCustomerSubmitComplaint)
                     <x-ui.button
                         :href="route('customer.complaints.create', ['transaction_code' => $transaction->transaction_code])"
                         variant="soft-warning"
-                        size="sm"
+                        size="md"
                     >
-                        <x-lucide-alert-triangle class="size-3.5 text-amber-600" />
+                        <x-lucide-alert-triangle class="size-4 text-amber-600" aria-hidden="true" />
                         <span>Ajukan Pengaduan</span>
                     </x-ui.button>
                 @endif
@@ -640,29 +682,29 @@
                     target="_blank"
                     rel="noopener noreferrer"
                     variant="secondary"
-                    size="sm"
+                    size="md"
                 >
-                    <x-lucide-message-circle class="size-3.5 text-emerald-600" />
+                    <x-lucide-message-circle class="size-4 text-emerald-600" aria-hidden="true" />
                     <span>Tanya Kasir</span>
                 </x-ui.button>
             </div>
         </div>
 
         {{-- Navigasi Kembali --}}
-        <div class="flex items-center justify-center text-xs text-slate-500 pt-1 print:hidden">
+        <div class="flex items-center justify-center pt-1 text-xs text-slate-500 print:hidden">
             <x-ui.button
                 :href="route('transactions.lookup')"
                 variant="ghost"
-                size="sm"
+                size="md"
             >
-                <x-lucide-arrow-left class="size-4" />
+                <x-lucide-arrow-left class="size-4" aria-hidden="true" />
                 <span>Cek Nomor Nota Lainnya</span>
             </x-ui.button>
         </div>
     </div>
 @endif
 
-{{-- Script Utilitas: Salin Tautan & Riwayat Pencarian Lokal --}}
+{{-- Script Utilitas: Salin Tautan, Riwayat Pencarian Lokal, & QR Scanner --}}
 <script>
     function copyTrackingLink() {
         const btn = document.getElementById('btn-copy-link');
@@ -671,15 +713,18 @@
         const iconCopy = document.getElementById('icon-copy');
         const iconCopied = document.getElementById('icon-copied');
         const textCopy = document.getElementById('text-copy');
+        const statusEl = document.getElementById('copy-link-status');
 
         const onCopied = () => {
             if (iconCopy) iconCopy.classList.add('hidden');
             if (iconCopied) iconCopied.classList.remove('hidden');
             if (textCopy) textCopy.textContent = 'Tersalin!';
+            if (statusEl) statusEl.textContent = 'Tautan pelacakan disalin ke papan klip.';
             setTimeout(() => {
                 if (iconCopy) iconCopy.classList.remove('hidden');
                 if (iconCopied) iconCopied.classList.add('hidden');
                 if (textCopy) textCopy.textContent = 'Salin Tautan';
+                if (statusEl) statusEl.textContent = '';
             }, 2200);
         };
 
@@ -762,9 +807,10 @@
         recents.forEach(code => {
             const btn = document.createElement('button');
             btn.type = 'button';
-            btn.className = 'inline-flex min-h-8 pointer-coarse:min-h-11 items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-mono font-medium text-slate-700 hover:border-brand-500 hover:bg-brand-50 hover:text-brand-800 transition cursor-pointer';
+            btn.className = 'inline-flex min-h-8 pointer-coarse:min-h-11 items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-mono font-medium text-slate-700 hover:border-brand-500 hover:bg-brand-50 hover:text-brand-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 transition cursor-pointer';
             const dot = document.createElement('span');
             dot.className = 'size-1.5 rounded-full bg-brand-500';
+            dot.setAttribute('aria-hidden', 'true');
             const label = document.createElement('span');
             label.textContent = code;
             btn.appendChild(dot);
@@ -807,7 +853,6 @@
 
         try {
             if (code.includes('code=')) {
-                // Normalize raw query strings lacking leading '?' so URLSearchParams parses them correctly
                 const queryPart = code.includes('?') ? code.slice(code.indexOf('?')) : ('?' + code);
                 const parsedUrl = new URL(queryPart, 'http://localhost');
                 const queryCode = parsedUrl.searchParams.get('code');
@@ -827,6 +872,18 @@
         return code.toUpperCase();
     }
 
+    async function stopQrScanner() {
+        if (html5QrScannerInstance) {
+            try {
+                if (html5QrScannerInstance.isScanning) {
+                    await html5QrScannerInstance.stop();
+                }
+            } catch (e) {
+                console.warn('Gagal menghentikan scanner kamera:', e);
+            }
+        }
+    }
+
     async function openQrScannerModal() {
         const modal = document.getElementById('qr-scanner-modal');
         const loading = document.getElementById('qr-scanner-loading');
@@ -835,7 +892,9 @@
         const switchBtn = document.getElementById('btn-switch-camera');
 
         if (!modal) return;
-        modal.classList.remove('hidden');
+        if (!modal.open) {
+            modal.showModal();
+        }
         if (loading) loading.classList.remove('hidden');
         if (errorBox) errorBox.classList.add('hidden');
 
@@ -868,7 +927,7 @@
             const rearIndex = cameraDevices.findIndex(c => /back|rear|environment/i.test(c.label));
             currentCameraIndex = rearIndex !== -1 ? rearIndex : 0;
 
-            if (modal.classList.contains('hidden')) return;
+            if (!modal.open) return;
             const initialTarget = (rearIndex === -1 && cameraDevices.length > 1)
                 ? { facingMode: 'environment' }
                 : null;
@@ -893,7 +952,7 @@
 
     async function startScanningWithCurrentCamera(explicitTarget = null) {
         const modal = document.getElementById('qr-scanner-modal');
-        if (!modal || modal.classList.contains('hidden')) return;
+        if (!modal || !modal.open) return;
 
         const loading = document.getElementById('qr-scanner-loading');
         if (!html5QrScannerInstance || cameraDevices.length === 0) return;
@@ -969,34 +1028,14 @@
 
     async function closeQrScannerModal() {
         const modal = document.getElementById('qr-scanner-modal');
-        if (modal) modal.classList.add('hidden');
-
-        if (html5QrScannerInstance) {
-            try {
-                if (html5QrScannerInstance.isScanning) {
-                    await html5QrScannerInstance.stop();
-                }
-            } catch (e) {
-                console.warn('Gagal menghentikan scanner kamera:', e);
-            }
+        if (modal && modal.open) {
+            modal.close();
         }
+        await stopQrScanner();
     }
 
-    window.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') {
-            const modal = document.getElementById('qr-scanner-modal');
-            if (modal && !modal.classList.contains('hidden')) {
-                closeQrScannerModal();
-            }
-        }
-    });
-
     window.addEventListener('beforeunload', () => {
-        if (html5QrScannerInstance && html5QrScannerInstance.isScanning) {
-            try {
-                html5QrScannerInstance.stop();
-            } catch (e) {}
-        }
+        stopQrScanner();
     });
 
     document.addEventListener('DOMContentLoaded', () => {
@@ -1005,5 +1044,32 @@
             saveRecentSearch(@js($transaction->transaction_code));
             renderRecentSearches();
         @endif
+
+        const qrModalEl = document.getElementById('qr-scanner-modal');
+        if (qrModalEl) {
+            qrModalEl.addEventListener('close', () => {
+                stopQrScanner();
+            });
+
+            if (!('closedBy' in HTMLDialogElement.prototype)) {
+                const isOutsideDialog = (event, dialog) => {
+                    const rect = dialog.getBoundingClientRect();
+                    return event.clientX < rect.left
+                        || event.clientX > rect.right
+                        || event.clientY < rect.top
+                        || event.clientY > rect.bottom;
+                };
+                let pressedOutsideDialog = false;
+                qrModalEl.addEventListener('pointerdown', (event) => {
+                    pressedOutsideDialog = isOutsideDialog(event, qrModalEl);
+                });
+                qrModalEl.addEventListener('pointerup', (event) => {
+                    if (pressedOutsideDialog && isOutsideDialog(event, qrModalEl)) {
+                        closeQrScannerModal();
+                    }
+                    pressedOutsideDialog = false;
+                });
+            }
+        }
     });
 </script>

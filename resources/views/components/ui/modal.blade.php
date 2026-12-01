@@ -27,7 +27,7 @@
     x-cloak
     x-show="{{ $showCondition }}"
     @keydown.escape.window="@if($closable) {{ $closeAction }} @endif"
-    class="fixed inset-0 z-50 overflow-y-auto p-4 sm:p-6 md:p-20 flex items-center justify-center"
+    class="fixed inset-0 z-50 flex overflow-y-auto overscroll-contain p-4 sm:p-6 md:p-12"
     role="dialog"
     aria-modal="true"
 >
@@ -55,21 +55,25 @@
         x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100"
         x-transition:leave-end="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
         {{ $attributes->class([
-            'relative w-full rounded-2xl border border-slate-200/90 bg-white p-5 sm:p-6 text-left shadow-lg transition-all',
+            'relative m-auto w-full rounded-2xl border border-slate-200 bg-white p-5 text-left shadow-lg transition-all sm:p-6',
             $maxWidthClass,
         ]) }}
     >
         {{-- Header: Title, Description, and Close Button --}}
         @if ($title || $closable)
-            <div class="flex items-start justify-between gap-4 pb-4 border-b border-slate-100">
+            <div @class([
+                'flex items-start justify-between gap-4',
+                'border-b border-slate-100 pb-4' => $title,
+                'pb-2' => ! $title,
+            ])>
                 <div class="space-y-1">
                     @if ($title)
-                        <h3 class="text-base sm:text-lg font-bold tracking-tight text-slate-900">
+                        <h3 class="text-base font-bold tracking-tight text-slate-900 sm:text-lg">
                             {{ $title }}
                         </h3>
                     @endif
                     @if ($description)
-                        <p class="text-xs text-slate-500 leading-relaxed">
+                        <p class="text-xs leading-relaxed text-slate-500">
                             {{ $description }}
                         </p>
                     @endif
@@ -79,10 +83,10 @@
                     <button
                         type="button"
                         @click="{{ $closeAction }}"
-                        class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition min-h-9 min-w-9 pointer-coarse:min-h-11 pointer-coarse:min-w-11 flex items-center justify-center cursor-pointer"
+                        class="flex min-h-9 min-w-9 pointer-coarse:min-h-11 pointer-coarse:min-w-11 shrink-0 items-center justify-center rounded-lg p-1.5 text-slate-500 transition hover:bg-slate-100 hover:text-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 cursor-pointer"
                         aria-label="Tutup dialog"
                     >
-                        <x-lucide-x class="size-4" />
+                        <x-lucide-x class="size-4" aria-hidden="true" />
                     </button>
                 @endif
             </div>
