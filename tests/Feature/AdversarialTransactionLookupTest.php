@@ -329,12 +329,15 @@ class AdversarialTransactionLookupTest extends TestCase
         $response->assertOk();
         $content = $response->getContent();
 
-        // 1. Esc key listener
-        $this->assertStringContainsString("e.key === 'Escape'", $content);
+        // 1. Native <dialog> with closedby="any" light-dismiss and native close cleanup
+        $this->assertStringContainsString('<dialog', $content);
+        $this->assertStringContainsString('id="qr-scanner-modal"', $content);
+        $this->assertStringContainsString('closedby="any"', $content);
+        $this->assertStringContainsString("qrModalEl.addEventListener('close'", $content);
         $this->assertStringContainsString('closeQrScannerModal()', $content);
 
-        // 2. Backdrop click
-        $this->assertStringContainsString('if (event.target === this) closeQrScannerModal()', $content);
+        // 2. Safari closedby fallback listener
+        $this->assertStringContainsString("'closedBy' in HTMLDialogElement.prototype", $content);
 
         // 3. Close buttons (header and footer)
         $this->assertStringContainsString('onclick="closeQrScannerModal()"', $content);

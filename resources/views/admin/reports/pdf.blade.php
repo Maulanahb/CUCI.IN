@@ -268,7 +268,7 @@
                     </td>
                     <td>
                         @php
-                            $servicesDesc = $tx->details->map(fn($d) => ($d->service?->name ?? 'Layanan').' ('.$d->weight.' '.($d->service?->unit ?? 'kg').')')->implode(', ');
+                            $servicesDesc = $tx->details->map(fn($d) => ($d->service?->name ?? 'Layanan').' ('.number_format((float) $d->weight, 2, ',', '.').' '.($d->service?->unit === 'meter' ? 'm²' : ($d->service?->unit ?? 'kg')).')')->implode(', ');
                         @endphp
                         {{ $servicesDesc ?: 'Kiloan Reguler' }}
                     </td>

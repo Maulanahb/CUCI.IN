@@ -2,9 +2,12 @@
     <div class="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs sm:p-8">
         {{-- Header & Logo Brand --}}
         <div class="flex flex-col items-center text-center">
-            <a href="{{ route('home') }}" class="flex items-center gap-2.5 transition hover:opacity-90">
+            <a
+                href="{{ route('home') }}"
+                class="inline-flex items-center gap-2.5 rounded-lg transition hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-600"
+            >
                 <x-app-logo class="size-10 drop-shadow-xs" />
-                <span class="text-xl font-bold tracking-tight text-brand-700">CUCI<span class="text-brand-500">.IN</span></span>
+                <span class="text-xl font-bold tracking-tight text-slate-900">CUCI<span class="text-brand-600">.IN</span></span>
             </a>
 
             <h1 class="mt-5 text-xl font-bold tracking-tight text-slate-900">
@@ -17,7 +20,7 @@
 
         {{-- Ringkasan Akun Google Terhubung --}}
         <div class="mt-5 flex items-center gap-3 rounded-xl border border-brand-100 bg-brand-50/50 px-3.5 py-3">
-            <div class="flex size-9 shrink-0 items-center justify-center rounded-full bg-brand-100 text-brand-700 font-bold text-sm">
+            <div class="flex size-9 shrink-0 items-center justify-center rounded-full bg-brand-100 text-sm font-bold text-brand-700">
                 {{ mb_strtoupper(mb_substr($user->name, 0, 1)) }}
             </div>
             <div class="min-w-0">
@@ -27,7 +30,13 @@
         </div>
 
         {{-- Form Pelengkapan Nomor HP --}}
-        <form method="POST" action="{{ route('auth.google.complete-profile.store') }}" class="mt-6 space-y-4">
+        <form
+            method="POST"
+            action="{{ route('auth.google.complete-profile.store') }}"
+            class="mt-6 space-y-4"
+            x-data="{ submitting: false }"
+            @submit="submitting = true"
+        >
             @csrf
 
             <div>
@@ -35,8 +44,8 @@
                     Nomor WhatsApp / HP <span class="text-rose-500" aria-hidden="true">*</span>
                 </label>
                 <div class="relative mt-1.5">
-                    <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
-                        <x-lucide-phone class="size-4" />
+                    <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-500">
+                        <x-lucide-phone class="size-4" aria-hidden="true" />
                     </div>
                     <input
                         id="phone"
@@ -54,7 +63,7 @@
                         @error('phone') aria-invalid="true" @enderror
                         placeholder="Contoh: 081234567890"
                         @class([
-                            'w-full rounded-xl border py-2.5 pl-10 pr-4 text-sm font-mono text-slate-900 placeholder-slate-400 placeholder:font-sans transition focus:outline-none focus:ring-2',
+                            'min-h-11 w-full rounded-xl border py-2.5 pl-10 pr-4 text-base font-mono text-slate-900 placeholder-slate-400 placeholder:font-sans transition focus:outline-none focus:ring-2 sm:text-sm',
                             'border-slate-300 focus:border-brand-600 focus:ring-brand-500/20' => ! $errors->has('phone'),
                             'border-rose-400 bg-rose-50/30 text-rose-900 focus:border-rose-500 focus:ring-rose-500/20' => $errors->has('phone'),
                         ])
@@ -65,7 +74,7 @@
                 </p>
                 @error('phone')
                     <p id="phone-error" class="mt-1.5 flex items-center gap-1 text-xs text-rose-600">
-                        <x-lucide-alert-circle class="size-3.5 shrink-0" />
+                        <x-lucide-alert-circle class="size-3.5 shrink-0" aria-hidden="true" />
                         <span>{{ $message }}</span>
                     </p>
                 @enderror
@@ -74,9 +83,10 @@
             <button
                 type="submit"
                 id="complete-profile-submit-button"
-                class="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-brand-600 py-2.5 text-center text-sm font-semibold text-white shadow-xs transition hover:bg-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-500/30 cursor-pointer"
+                :disabled="submitting"
+                class="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-brand-600 py-2.5 text-center text-sm font-semibold text-white shadow-xs transition hover:bg-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 disabled:cursor-not-allowed disabled:opacity-70 cursor-pointer"
             >
-                <x-lucide-check-circle class="size-4" />
+                <x-lucide-check-circle class="size-4" aria-hidden="true" />
                 <span>Simpan & Lanjutkan ke Dashboard</span>
             </button>
         </form>
@@ -86,7 +96,10 @@
     <div class="mt-5 text-center">
         <form method="POST" action="{{ route('logout') }}" class="inline">
             @csrf
-            <button type="submit" class="text-xs font-medium text-slate-500 transition hover:text-slate-700 hover:underline cursor-pointer">
+            <button
+                type="submit"
+                class="inline-flex min-h-9 pointer-coarse:min-h-11 items-center rounded-lg px-3 py-1.5 text-xs font-medium text-slate-600 transition hover:text-slate-800 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 cursor-pointer"
+            >
                 Ganti akun / Keluar
             </button>
         </form>

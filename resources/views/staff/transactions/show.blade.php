@@ -226,7 +226,7 @@
 
                     <div class="flex flex-wrap items-center gap-2">
                         @if (! $isCancelled && ! $isPickedUp)
-                            @if ($isPaidOff)
+                            @if ($isPaidOff && $statusValue === 'Selesai')
                                 <form
                                     method="POST"
                                     action="{{ route("{$currentRoutePrefix}.transactions.status", $transaction) }}"
@@ -240,7 +240,24 @@
                                         <span>Tandai Diambil</span>
                                     </x-ui.button>
                                 </form>
-                            @else
+                            @elseif ($isPaidOff && in_array($statusValue, ['Diterima', 'Diproses'], true))
+                                @php
+                                    $headerNextStatus = $statusValue === 'Diterima' ? 'Diproses' : 'Selesai';
+                                    $headerNextLabel = $statusValue === 'Diterima' ? 'Mulai Cuci' : 'Tandai Selesai';
+                                @endphp
+                                <form
+                                    method="POST"
+                                    action="{{ route("{$currentRoutePrefix}.transactions.status", $transaction) }}"
+                                >
+                                    @csrf
+                                    @method('PATCH')
+                                    <input type="hidden" name="status" value="{{ $headerNextStatus }}">
+                                    <x-ui.button type="submit" variant="primary" size="sm" class="w-full sm:w-auto inline-flex items-center gap-1.5 shadow-2xs cursor-pointer">
+                                        <x-lucide-arrow-right class="size-4" aria-hidden="true" />
+                                        <span>{{ $headerNextLabel }}</span>
+                                    </x-ui.button>
+                                </form>
+                            @elseif (! $isPaidOff)
                                 <x-ui.button
                                     type="button"
                                     variant="primary"
@@ -822,47 +839,6 @@
                                 </div>
                             </template>
 
-                            {{-- Konfirmasi kasir --}}
-                            <div class="pt-2 border-t border-slate-200/80">
-                                <label class="flex items-start gap-2.5 cursor-pointer">
-                                    <input
-                                        type="checkbox"
-                                        name="is_confirmed"
-                                        value="1"
-                                        x-model="isConfirmed"
-                                        class="mt-0.5 size-4 rounded border-slate-300"
-                                    />
-
-                                    <span class="text-xs font-medium text-slate-700">
-                                        <strong>
-                                            Dana sudah masuk ke rekening outlet.
-                                        </strong>
-
-                                        <span class="block text-slate-500 mt-0.5">
-                                            Centang agar status langsung Terverifikasi.
-                                            Hapus centang jika perlu verifikasi Owner.
-                                        </span>
-                                    </span>
-                                </label>
-                            </div>
-                        </div>
-
-
-                            {{-- Pratinjau Gambar --}}
-                            <template x-if="proofPreviewUrl">
-                                <div class="relative mt-2 overflow-hidden rounded-lg border border-slate-200 bg-white p-1">
-                                    <img :src="proofPreviewUrl" alt="Pratinjau Bukti" class="max-h-40 w-full object-contain rounded" />
-                                    <button
-                                        type="button"
-                                        @click="clearProofFile()"
-                                        class="absolute top-2 right-2 rounded-full bg-slate-900/70 p-1 text-white hover:bg-slate-900 transition cursor-pointer shadow-xs"
-                                        title="Hapus foto"
-                                    >
-                                        <x-lucide-x class="size-3.5" />
-                                    </button>
-                                </div>
-                            </template>
-
                             {{-- Checkbox Konfirmasi Kasir --}}
                             <div class="pt-2 border-t border-slate-200/80">
                                 <label class="flex items-start gap-2.5 cursor-pointer select-none">
@@ -1126,8 +1102,8 @@
                                 <option value="Selesai" @selected(old('status') === 'Selesai')>
                                     3. Selesai (Siap Diambil)
                                 </option>
-                                <option value="Diambil" @selected(old('status') === 'Diambil')>
-                                    4. Diambil (Diserahkan ke Pelanggan)
+                                <option value="Diambil" @selected(old('status') === 'Diambil') @disabled($statusValue !== 'Selesai' || ! $isPaidOff)>
+                                    4. Diambil (Diserahkan ke Pelanggan){{ $statusValue !== 'Selesai' ? ' — wajib Selesai dulu' : (! $isPaidOff ? ' — wajib Lunas dulu' : '') }}
                                 </option>
                             </select>
                         </div>

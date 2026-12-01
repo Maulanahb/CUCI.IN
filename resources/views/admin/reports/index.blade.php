@@ -413,10 +413,13 @@
 
                                 {{-- Layanan & Qty --}}
                                 <td class="px-4 py-3.5">
-                                    <div class="text-xs text-slate-800 max-w-xs truncate" title="{{ $tx->details->map(fn($d) => ($d->service?->name ?? 'Layanan').' ('.$d->weight.' '.($d->service?->unit ?? 'kg').')')->implode(', ') }}">
+                                    <div class="text-xs text-slate-800 max-w-xs truncate" title="{{ $tx->details->map(fn($d) => ($d->service?->name ?? 'Layanan').' ('.number_format((float) $d->weight, 2, ',', '.').' '.($d->service?->unit === 'meter' ? 'm²' : ($d->service?->unit ?? 'kg')).')')->implode(', ') }}">
                                         @if ($tx->details->isNotEmpty())
-                                            {{ $tx->details->first()->service?->name ?? 'Layanan' }}
-                                            <span class="font-semibold text-brand-600">({{ $tx->details->first()->weight }} {{ $tx->details->first()->service?->unit ?? 'kg' }})</span>
+                                            @php
+                                                $firstDetail = $tx->details->first();
+                                            @endphp
+                                            {{ $firstDetail->service?->name ?? 'Layanan' }}
+                                            <span class="font-semibold text-brand-600">({{ number_format((float) $firstDetail->weight, 2, ',', '.') }} {{ $firstDetail->service?->unit === 'meter' ? 'm²' : ($firstDetail->service?->unit ?? 'kg') }})</span>
                                             @if ($tx->details->count() > 1)
                                                 <span class="text-slate-500 text-xs">+{{ $tx->details->count() - 1 }} lainnya</span>
                                             @endif

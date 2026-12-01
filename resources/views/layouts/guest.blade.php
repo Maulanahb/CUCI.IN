@@ -2,7 +2,7 @@
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
     <head>
         <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
         <title>{{ isset($title) ? $title.' — ' : '' }}{{ config('app.name', 'CUCI.IN') }}</title>
@@ -11,19 +11,26 @@
         @vite(['resources/css/app.css', 'resources/js/app.js'])
         @livewireStyles
     </head>
-    <body class="relative flex min-h-screen flex-col justify-between overflow-x-hidden bg-slate-50 px-4 py-8 font-sans text-slate-800 antialiased selection:bg-brand-500 selection:text-white sm:py-12">
+    <body class="relative flex min-h-dvh flex-col justify-between bg-slate-50 px-4 pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] font-sans text-slate-800 antialiased selection:bg-brand-500 selection:text-white sm:py-10">
 
-        {{-- Top Navigation: Kembali ke Beranda --}}
-        <div class="mx-auto mb-4 flex w-full {{ $maxWidth ?? 'max-w-md' }} items-center justify-between">
+        {{-- Top Navigation: Kembali ke Beranda & Lacak Nota --}}
+        <header class="mx-auto mb-5 flex w-full {{ $maxWidth ?? 'max-w-md' }} flex-wrap items-center justify-between gap-2">
             <a
                 href="{{ route('home') }}"
-                class="inline-flex items-center gap-1.5 rounded-full border border-slate-200/80 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 shadow-2xs transition hover:border-brand-300 hover:bg-white hover:text-brand-700"
+                class="inline-flex min-h-9 pointer-coarse:min-h-11 items-center gap-1.5 rounded-full border border-slate-200/80 bg-white px-3.5 py-2 text-xs font-semibold text-slate-600 transition hover:border-brand-300 hover:bg-white hover:text-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
             >
-                <x-lucide-arrow-left class="size-3.5" />
+                <x-lucide-arrow-left class="size-3.5" aria-hidden="true" />
                 <span>Kembali ke Beranda</span>
             </a>
-            <span class="text-2xs font-semibold uppercase tracking-wider text-slate-500">CUCI.IN Portal</span>
-        </div>
+
+            <a
+                href="{{ route('transactions.lookup') }}"
+                class="inline-flex min-h-9 pointer-coarse:min-h-11 items-center gap-1.5 rounded-full px-3 py-2 text-xs font-semibold text-brand-700 transition hover:bg-brand-50 hover:text-brand-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+            >
+                <x-lucide-search class="size-3.5" aria-hidden="true" />
+                <span>Lacak Nota</span>
+            </a>
+        </header>
 
         {{-- Main Container Content --}}
         <main class="mx-auto w-full {{ $maxWidth ?? 'max-w-md' }}">

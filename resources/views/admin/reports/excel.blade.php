@@ -67,7 +67,7 @@
                 @php
                     $grandTotalBilled += (float) $tx->total_amount;
                     $grandTotalRemaining += (float) $tx->remaining_amount;
-                    $servicesStr = $tx->details->map(fn($d) => ($d->service?->name ?? 'Layanan').' ('.$d->weight.' '.($d->service?->unit ?? 'kg').')')->implode(', ');
+                    $servicesStr = $tx->details->map(fn($d) => ($d->service?->name ?? 'Layanan').' ('.number_format((float) $d->weight, 2, ',', '.').' '.($d->service?->unit === 'meter' ? 'm²' : ($d->service?->unit ?? 'kg')).')')->implode(', ');
                 @endphp
                 <tr>
                     <td class="td-center">{{ $index + 1 }}</td>

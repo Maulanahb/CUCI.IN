@@ -189,4 +189,32 @@ class ReportExportTest extends TestCase
         $this->assertStringContainsString('Tanggal Masuk', $content);
         $this->assertStringContainsString($transaction->transaction_code, $content);
     }
+
+    public function test_reports_preview_and_excel_render_indonesian_comma_decimal_weights(): void
+    {
+        $transaction = Transaction::factory()->create([
+            'customer_id' => $this->customer->id,
+            'created_by' => $this->admin->id,
+            'total_amount' => 25500,
+            'created_at' => now(),
+        ]);
+
+        TransactionDetail::create([
+            'transaction_id' => $transaction->id,
+            'service_id' => $this->service->id,
+            'weight' => 2.55,
+            'unit_price' => 10000,
+            'subtotal' => 25500,
+        ]);
+
+        $this->actingAs($this->admin)
+            ->get(route('admin.reports.index'))
+            ->assertOk()
+            ->assertSee('(2,55 kg)')
+            ->assertDontSee('(2.55 kg)');
+
+        $excelResponse = $this->actingAs($this->admin)->get(route('admin.reports.export.excel'));
+        $excelResponse->assertOk();
+        $this->assertStringContainsString('(2,55 kg)', $excelResponse->getContent());
+    }
 }

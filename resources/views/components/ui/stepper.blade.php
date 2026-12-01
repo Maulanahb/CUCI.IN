@@ -15,15 +15,15 @@
     <div {{ $attributes->class(['w-full py-2']) }}>
         <div class="relative">
             {{-- Connecting Progress Line --}}
-            <div class="absolute top-4 left-[12.5%] right-[12.5%] h-1 rounded-full bg-slate-200 -z-0">
+            <div class="absolute left-[12.5%] right-[12.5%] top-4 z-0 h-1 rounded-full bg-slate-200" aria-hidden="true">
                 <div
                     class="h-full rounded-full bg-brand-700 transition-all duration-500 ease-out"
                     style="width: {{ $progressPercent }}%;"
                 ></div>
             </div>
 
-            {{-- Steps Grid --}}
-            <div class="grid relative z-10" style="grid-template-columns: repeat({{ $totalSteps }}, minmax(0, 1fr));">
+            {{-- Steps List --}}
+            <ol class="relative z-10 grid" style="grid-template-columns: repeat({{ $totalSteps }}, minmax(0, 1fr));">
                 @foreach ($steps as $index => $step)
                     @php
                         $stepNumber = $index + 1;
@@ -32,18 +32,18 @@
                         $isUpcoming = $stepNumber > $current;
                     @endphp
 
-                    <div class="flex flex-col items-center text-center px-1">
+                    <li class="flex flex-col items-center px-1 text-center" @if ($isCurrent) aria-current="step" @endif>
                         {{-- Step Circle Indicator --}}
                         <div
                             @class([
-                                'size-8 sm:size-9 rounded-full flex items-center justify-center text-xs sm:text-sm font-bold transition-all duration-300',
-                                'bg-brand-700 text-white shadow-xs' => $isCompleted,
-                                'bg-brand-700 text-white ring-4 ring-brand-100/90 font-extrabold shadow-sm scale-105' => $isCurrent,
-                                'bg-white text-slate-500 border-2 border-slate-200' => $isUpcoming,
+                                'flex size-8 items-center justify-center rounded-full text-xs font-bold transition-colors duration-300 sm:size-9 sm:text-sm',
+                                'bg-brand-700 text-white' => $isCompleted,
+                                'bg-brand-700 font-extrabold text-white ring-4 ring-brand-100/90' => $isCurrent,
+                                'border-2 border-slate-200 bg-white text-slate-500' => $isUpcoming,
                             ])
                         >
                             @if ($isCompleted)
-                                <x-lucide-check class="size-4 stroke-[2.5]" />
+                                <x-lucide-check class="size-4 stroke-[2.5]" aria-hidden="true" />
                             @else
                                 <span>{{ $stepNumber }}</span>
                             @endif
@@ -52,22 +52,22 @@
                         {{-- Step Label --}}
                         <span
                             @class([
-                                'mt-2 text-xs font-semibold leading-tight text-center transition-colors',
-                                'text-brand-900 font-extrabold' => $isCurrent,
-                                'text-slate-800 font-bold' => $isCompleted,
-                                'text-slate-500 font-medium' => $isUpcoming,
+                                'mt-2 text-center text-xs leading-tight transition-colors',
+                                'font-extrabold text-brand-900' => $isCurrent,
+                                'font-bold text-slate-800' => $isCompleted,
+                                'font-medium text-slate-500' => $isUpcoming,
                             ])
                         >
                             {{ $step }}
                         </span>
-                    </div>
+                    </li>
                 @endforeach
-            </div>
+            </ol>
         </div>
     </div>
 @else
-    <div {{ $attributes->class(['w-full rounded-xl bg-rose-50 border border-rose-200/80 p-3.5 text-center text-xs font-semibold text-rose-700 flex items-center justify-center gap-2']) }}>
-        <x-lucide-alert-circle class="size-4 shrink-0 text-rose-600" />
+    <div {{ $attributes->class(['flex w-full items-center justify-center gap-2 rounded-xl border border-rose-200/80 bg-rose-50 p-3.5 text-center text-xs font-semibold text-rose-700']) }}>
+        <x-lucide-alert-circle class="size-4 shrink-0 text-rose-600" aria-hidden="true" />
         <span>Pesanan cucian ini telah berstatus dibatalkan.</span>
     </div>
 @endif

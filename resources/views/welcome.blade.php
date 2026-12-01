@@ -28,7 +28,7 @@
                 </a>
 
                 {{-- Desktop Navigation Links --}}
-                <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-slate-600">
+                <nav aria-label="Utama" class="hidden md:flex items-center gap-8 text-sm font-medium text-slate-600">
                     <a href="#fitur" class="transition hover:text-brand-600">Fitur Layanan</a>
                     <a href="#estimasi" class="transition hover:text-brand-600">Kalkulator Tarif</a>
                     <a href="#keunggulan" class="transition hover:text-brand-600">Keunggulan</a>
@@ -551,53 +551,95 @@
         </main>
 
         {{-- Footer --}}
-        <footer class="border-t border-slate-200/80 bg-white py-12 text-xs text-slate-500">
+        <footer class="border-t border-slate-200 bg-slate-50/70 pt-14 pb-8 text-sm text-slate-600">
+            <h2 class="sr-only">Informasi dan Tautan Footer</h2>
             <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-                <div class="grid grid-cols-1 gap-8 md:grid-cols-4">
-                    {{-- Kolom 1: Profil Brand --}}
-                    <div class="md:col-span-2">
+                <div class="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-12">
+                    {{-- Kolom 1: Profil Brand & Jam Operasional --}}
+                    <div class="sm:col-span-2 lg:col-span-5">
                         <div class="flex items-center gap-2.5">
                             <x-app-logo class="size-8 drop-shadow-2xs" />
                             <span class="text-lg font-extrabold tracking-tight text-slate-900">
                                 CUCI<span class="text-brand-600">.IN</span>
                             </span>
                         </div>
-                        <p class="mt-3 max-w-md text-xs leading-relaxed text-slate-500">
-                            Aplikasi sistem manajemen laundry modern berbasis web. Membantu kasir mencatat penerimaan cucian, timbangan akurat, cetak struk thermal, dan memudahkan pelanggan melacak status cucian secara transparan.
+                        <p class="mt-3 max-w-md text-sm leading-relaxed text-slate-600">
+                            Layanan laundry kiloan dengan pencatatan nota digital, timbangan akurat, dan pelacakan status cucian langsung dari ponsel Anda.
                         </p>
-                        <div class="mt-4 flex items-center gap-2 text-2xs font-semibold text-slate-600">
-                            <span class="inline-flex size-2 rounded-full bg-emerald-500"></span>
-                            <span>Buka Setiap Hari: 07.00 - 21.00 WIB</span>
+                        <div class="mt-5 inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700">
+                            <span class="inline-flex size-2 rounded-full bg-emerald-500" aria-hidden="true"></span>
+                            <span>Buka Setiap Hari · 07.00 – 21.00 WIB</span>
                         </div>
                     </div>
 
-                    {{-- Kolom 2: Navigasi Cepat --}}
-                    <div>
-                        <h4 class="text-xs font-bold text-slate-900 uppercase tracking-wider">Navigasi</h4>
-                        <ul class="mt-3 space-y-2">
-                            <li><a href="#fitur" class="hover:text-brand-600 transition">Fitur Layanan</a></li>
-                            <li><a href="#estimasi" class="hover:text-brand-600 transition">Kalkulator Tarif</a></li>
-                            <li><a href="#keunggulan" class="hover:text-brand-600 transition">Keunggulan Kami</a></li>
-                            <li><a href="#alur" class="hover:text-brand-600 transition">Cara Kerja</a></li>
-                        </ul>
+                    {{-- Kolom 2: Jelajahi --}}
+                    <div class="lg:col-span-2">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-900">Jelajahi</h3>
+                        <nav aria-label="Tautan halaman" class="mt-3">
+                            <ul class="space-y-1.5">
+                                <li>
+                                    <a href="#fitur" class="inline-flex items-center rounded py-1 transition hover:text-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600">Fitur Layanan</a>
+                                </li>
+                                <li>
+                                    <a href="#estimasi" class="inline-flex items-center rounded py-1 transition hover:text-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600">Kalkulator Tarif</a>
+                                </li>
+                                <li>
+                                    <a href="#keunggulan" class="inline-flex items-center rounded py-1 transition hover:text-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600">Keunggulan</a>
+                                </li>
+                                <li>
+                                    <a href="#alur" class="inline-flex items-center rounded py-1 transition hover:text-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600">Cara Kerja</a>
+                                </li>
+                            </ul>
+                        </nav>
                     </div>
 
-                    {{-- Kolom 3: Layanan Pelanggan --}}
-                    <div>
-                        <h4 class="text-xs font-bold text-slate-900 uppercase tracking-wider">Akses Sistem</h4>
-                        <ul class="mt-3 space-y-2">
-                            <li><a href="{{ route('transactions.lookup') }}" class="hover:text-brand-600 transition">Lacak Status Nota</a></li>
-                            <li><a href="{{ route('login') }}" class="hover:text-brand-600 transition">Masuk Akun (Login)</a></li>
-                            @if (Route::has('register'))
-                                <li><a href="{{ route('register') }}" class="hover:text-brand-600 transition">Pendaftaran Pelanggan</a></li>
-                            @endif
+                    {{-- Kolom 3: Pelanggan --}}
+                    <div class="lg:col-span-2">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-900">Pelanggan</h3>
+                        <nav aria-label="Akses pelanggan" class="mt-3">
+                            <ul class="space-y-1.5">
+                                <li>
+                                    <a href="{{ route('transactions.lookup') }}" class="inline-flex items-center rounded py-1 transition hover:text-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600">Lacak Status Nota</a>
+                                </li>
+                                <li>
+                                    <a href="{{ route('login') }}" class="inline-flex items-center rounded py-1 transition hover:text-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600">Masuk Akun</a>
+                                </li>
+                                @if (Route::has('register'))
+                                    <li>
+                                        <a href="{{ route('register') }}" class="inline-flex items-center rounded py-1 transition hover:text-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600">Daftar Pelanggan</a>
+                                    </li>
+                                @endif
+                            </ul>
+                        </nav>
+                    </div>
+
+                    {{-- Kolom 4: Informasi Layanan --}}
+                    <div class="sm:col-span-2 lg:col-span-3">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-900">Informasi Layanan</h3>
+                        <ul class="mt-3 space-y-2.5 text-xs leading-relaxed text-slate-600">
+                            <li class="flex items-start gap-2">
+                                <x-lucide-receipt class="mt-0.5 size-4 shrink-0 text-brand-600" aria-hidden="true" />
+                                <span>Pelacakan status cucian tanpa login memakai kode nota transaksi.</span>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <x-lucide-clock class="mt-0.5 size-4 shrink-0 text-brand-600" aria-hidden="true" />
+                                <span>Estimasi selesai transparan sesuai layanan kiloan maupun satuan.</span>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <x-lucide-shield-check class="mt-0.5 size-4 shrink-0 text-brand-600" aria-hidden="true" />
+                                <span>Penanganan keluhan terhubung langsung dengan nomor nota cucian.</span>
+                            </li>
                         </ul>
                     </div>
                 </div>
 
-                <div class="mt-8 border-t border-slate-100 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-2xs">
-                    <p>&copy; {{ date('Y') }} CUCI.IN Laundry System. Seluruh Hak Cipta Dilindungi.</p>
-                    <p class="font-mono text-slate-500">D4 Sistem Informasi Bisnis — Milestone 2</p>
+                <div class="mt-10 flex flex-col items-center justify-between gap-4 border-t border-slate-200/80 pt-6 text-xs text-slate-500 sm:flex-row">
+                    <p>&copy; {{ date('Y') }} CUCI.IN. Seluruh hak cipta dilindungi.</p>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="rounded-md border border-slate-200 bg-white px-2.5 py-1 font-medium text-slate-700">Tunai</span>
+                        <span class="rounded-md border border-slate-200 bg-white px-2.5 py-1 font-medium text-slate-700">Transfer Bank</span>
+                        <span class="rounded-md border border-slate-200 bg-white px-2.5 py-1 font-medium text-slate-700">QRIS</span>
+                    </div>
                 </div>
             </div>
         </footer>

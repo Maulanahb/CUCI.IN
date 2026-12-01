@@ -618,4 +618,38 @@ class StoreTransactionTest extends TestCase
         $response->assertDontSee('errorList.innerHTML = `<li>', false);
         $response->assertDontSee("errorList.innerHTML = '<li>", false);
     }
+
+    public function test_store_accepts_comma_decimal_weight_and_pos_view_avoids_one_decimal_rounding(): void
+    {
+        $staff = User::factory()->staff()->create();
+        $customer = Customer::factory()->create();
+        $service = Service::factory()->create([
+            'name' => 'Cuci Lipat',
+            'price' => 10000.00,
+            'is_active' => true,
+        ]);
+
+        $posResponse = $this->actingAs($staff)->get(route('staff.transactions.create'));
+        $posResponse->assertOk();
+        $posResponse->assertDontSee('.toFixed(1)', false);
+
+        $response = $this->actingAs($staff)->post(route('staff.transactions.store'), [
+            'customer_id' => $customer->id,
+            'items' => [
+                ['service_id' => $service->id, 'weight' => '2,55'],
+            ],
+        ]);
+
+        $transaction = Transaction::first();
+        $this->assertNotNull($transaction);
+        $response->assertRedirect(route('staff.transactions.show', $transaction));
+
+        $this->assertEquals('25500.00', $transaction->total_amount);
+        $this->assertDatabaseHas('transaction_details', [
+            'transaction_id' => $transaction->id,
+            'service_id' => $service->id,
+            'weight' => '2.55',
+            'subtotal' => '25500.00',
+        ]);
+    }
 }

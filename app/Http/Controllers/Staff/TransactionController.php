@@ -181,7 +181,13 @@ class TransactionController extends Controller
                 ]);
             }
 
-            // 5. Cek jika status baru adalah Diambil, wajib lunas
+            // 5. Cek jika status baru adalah Diambil, wajib sudah berstatus Selesai dan lunas
+            if ($newStatus === TransactionStatus::Diambil && $currentStatus !== TransactionStatus::Selesai) {
+                throw ValidationException::withMessages([
+                    'status' => 'Cucian hanya dapat ditandai Diambil setelah berstatus Selesai.',
+                ]);
+            }
+
             if ($newStatus === TransactionStatus::Diambil && ! $current->isPaidOff()) {
                 throw ValidationException::withMessages([
                     'status' => 'Cucian belum dapat diserahkan karena pembayaran belum lunas. Sisa tagihan: Rp '.number_format($current->remaining_amount, 0, ',', '.'),
