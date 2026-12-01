@@ -421,7 +421,7 @@
             </div>
 
             {{-- Tombol Kembali ke Detail Transaksi --}}
-            <a href="{{ route('staff.transactions.show', $transaction) }}" class="btn" title="Kembali ke halaman detail nota">
+            <a href="{{ route(($routePrefix ?? (request()->routeIs('admin.*') ? 'admin' : 'staff')) . '.transactions.show', $transaction) }}" class="btn" title="Kembali ke halaman detail nota">
                 <x-lucide-arrow-left style="width:14px;height:14px;" />
                 Kembali
             </a>

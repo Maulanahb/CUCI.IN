@@ -95,8 +95,45 @@ class RecordPayment
                 'created_by' => $userId,
             ]);
 
+            if (in_array($verificationStatus, Payment::PAID_STATUSES, true)) {
+                self::closeStalePendingProofs($lockedTransaction, $userId, $payment->id);
+            }
+
             return $payment;
         });
+    }
+
+    /**
+     * Tutup bukti pembayaran yang masih Menunggu Verifikasi apabila nota transaksi sudah lunas.
+     */
+    public static function closeStalePendingProofs(
+        Transaction $transaction,
+        int $actorId,
+        ?int $excludePaymentId = null
+    ): int {
+        $freshTransaction = $transaction->fresh() ?? $transaction;
+
+        if ($freshTransaction->remaining_amount > 0) {
+            return 0;
+        }
+
+        $query = Payment::query()
+            ->where('transaction_id', $freshTransaction->id)
+            ->where('verification_status', Payment::PENDING_STATUS);
+
+        if ($excludePaymentId !== null) {
+            $query->where('id', '!=', $excludePaymentId);
+        }
+
+        $now = now();
+
+        return $query->update([
+            'verification_status' => VerifyPayment::REJECT,
+            'verification_notes' => 'Ditutup otomatis karena nota telah dilunasi melalui pembayaran lain.',
+            'verified_by' => $actorId,
+            'verified_at' => $now,
+            'updated_at' => $now,
+        ]);
     }
 
     /**

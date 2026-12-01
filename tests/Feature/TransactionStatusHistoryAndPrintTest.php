@@ -237,9 +237,12 @@ class TransactionStatusHistoryAndPrintTest extends TestCase
         ]);
 
         $responseAdmin = $this->actingAs($admin)->get(route('admin.transactions.print', $transaction));
-        $responseAdmin->assertOk();
+        $responseAdmin->assertOk()
+            ->assertSee(route('admin.transactions.show', $transaction), false)
+            ->assertDontSee('href="'.route('staff.transactions.show', $transaction).'"', false);
 
         $responseStaff = $this->actingAs($admin)->get(route('staff.transactions.print', $transaction));
-        $responseStaff->assertOk();
+        $responseStaff->assertOk()
+            ->assertSee('href="'.route('staff.transactions.show', $transaction).'"', false);
     }
 }

@@ -238,4 +238,97 @@ class RecordPaymentTest extends TestCase
             'verification_status' => 'Terverifikasi',
         ]);
     }
+
+    public function test_settling_transaction_automatically_closes_stale_pending_payment_proofs(): void
+    {
+        $pendingQris = Payment::create([
+            'transaction_id' => $this->transaction->id,
+            'amount' => 50000,
+            'payment_type' => 'Pembayaran Penuh',
+            'method' => 'QRIS',
+            'proof_file' => 'payment-proofs/stale-qris.jpg',
+            'verification_status' => Payment::PENDING_STATUS,
+            'paid_at' => now()->subHour(),
+            'created_by' => $this->staff->id,
+        ]);
+
+        $response = $this->actingAs($this->staff)
+            ->post(route('staff.transactions.payments.store', $this->transaction), [
+                'amount' => 50000,
+                'method' => 'Tunai',
+            ]);
+
+        $response->assertRedirect();
+
+        $this->transaction->refresh();
+        $this->assertSame('Lunas', $this->transaction->payment_status);
+        $this->assertSame(0.0, $this->transaction->remaining_amount);
+
+        $pendingQris->refresh();
+        $this->assertSame('Ditolak', $pendingQris->verification_status);
+        $this->assertSame($this->staff->id, $pendingQris->verified_by);
+        $this->assertNotNull($pendingQris->verified_at);
+        $this->assertStringContainsString('dilunasi', (string) $pendingQris->verification_notes);
+
+        $this->actingAs($this->staff)
+            ->get(route('staff.payments.index'))
+            ->assertOk()
+            ->assertDontSee($this->transaction->transaction_code);
+    }
+
+    public function test_partial_dp_payment_does_not_close_pending_proof_when_balance_remains(): void
+    {
+        $pendingQris = Payment::create([
+            'transaction_id' => $this->transaction->id,
+            'amount' => 20000,
+            'payment_type' => 'DP',
+            'method' => 'QRIS',
+            'proof_file' => 'payment-proofs/pending-dp.jpg',
+            'verification_status' => Payment::PENDING_STATUS,
+            'paid_at' => now()->subMinute(),
+            'created_by' => $this->staff->id,
+        ]);
+
+        $this->actingAs($this->staff)
+            ->post(route('staff.transactions.payments.store', $this->transaction), [
+                'amount' => 20000,
+                'method' => 'Tunai',
+            ])
+            ->assertRedirect();
+
+        $this->assertSame('DP', $this->transaction->fresh()->payment_status);
+        $this->assertSame(Payment::PENDING_STATUS, $pendingQris->fresh()->verification_status);
+    }
+
+    public function test_reconciliation_migration_closes_existing_stale_pending_proofs_on_paid_transactions(): void
+    {
+        $stalePending = Payment::create([
+            'transaction_id' => $this->transaction->id,
+            'amount' => 50000,
+            'payment_type' => 'Pembayaran Penuh',
+            'method' => 'Transfer',
+            'proof_file' => 'payment-proofs/legacy-stale.jpg',
+            'verification_status' => Payment::PENDING_STATUS,
+            'paid_at' => now()->subDays(2),
+            'created_by' => $this->staff->id,
+        ]);
+
+        Payment::create([
+            'transaction_id' => $this->transaction->id,
+            'amount' => 50000,
+            'payment_type' => 'Pembayaran Penuh',
+            'method' => 'Tunai',
+            'verification_status' => 'Tidak Diperlukan',
+            'paid_at' => now()->subDay(),
+            'created_by' => $this->staff->id,
+        ]);
+
+        $migration = require database_path('migrations/2026_12_01_074500_close_stale_pending_payments_on_paid_transactions.php');
+        $migration->up();
+
+        $stalePending->refresh();
+        $this->assertSame('Ditolak', $stalePending->verification_status);
+        $this->assertNotNull($stalePending->verified_at);
+        $this->assertStringContainsString('rekonsiliasi data', (string) $stalePending->verification_notes);
+    }
 }
