@@ -181,4 +181,105 @@ class ReportExportTest extends TestCase
         $this->assertStringContainsString('Tanggal Masuk', $content);
         $this->assertStringContainsString($transaction->transaction_code, $content);
     }
+
+    public function test_csv_export_neutralizes_spreadsheet_formula_injection(): void
+    {
+        $payloads = [
+            '=CMD|"/C calc"!A0',
+            '+SUM(A1:A2)',
+            '-1+1',
+            '@SUM(1+1)',
+            "\t=1+1",
+            "\r=1+1",
+        ];
+
+        foreach ($payloads as $index => $payload) {
+            $evilCustomer = Customer::factory()->create([
+                'name' => $payload,
+                'phone' => '=HYPERLINK("http://evil.test","click")',
+            ]);
+
+            $evilService = Service::factory()->create([
+                'name' => '+Service'.$index,
+                'price' => 5000,
+                'unit' => 'kg',
+            ]);
+
+            $tx = Transaction::factory()->create([
+                'customer_id' => $evilCustomer->id,
+                'created_by' => $this->admin->id,
+                'total_amount' => 10000,
+                'created_at' => now(),
+            ]);
+
+            TransactionDetail::create([
+                'transaction_id' => $tx->id,
+                'service_id' => $evilService->id,
+                'weight' => 2.0,
+                'unit_price' => 5000,
+                'subtotal' => 10000,
+            ]);
+        }
+
+        $response = $this->actingAs($this->admin)->get(route('admin.reports.export.csv'));
+        $response->assertOk();
+
+        ob_start();
+        $response->sendContent();
+        $content = ob_get_clean();
+
+        $this->assertStringContainsString("'=CMD", $content);
+        $this->assertStringContainsString("'+SUM(A1:A2)", $content);
+        $this->assertStringContainsString("'-1+1", $content);
+        $this->assertStringContainsString("'@SUM(1+1)", $content);
+        $this->assertStringContainsString("'\t=1+1", $content);
+        $this->assertStringContainsString("'\r=1+1", $content);
+        $this->assertStringContainsString("'=HYPERLINK", $content);
+        $this->assertStringContainsString("'+Service0", $content);
+
+        $this->assertStringNotContainsString(';=CMD', $content);
+        $this->assertStringNotContainsString(';+SUM', $content);
+        $this->assertStringNotContainsString(';-1+1', $content);
+        $this->assertStringNotContainsString(';@SUM', $content);
+    }
+
+    public function test_excel_export_neutralizes_spreadsheet_formula_injection(): void
+    {
+        $evilCustomer = Customer::factory()->create([
+            'name' => '=CMD|"/C calc"!A0',
+            'phone' => '+6281234567890',
+        ]);
+
+        $evilService = Service::factory()->create([
+            'name' => '@DangerousService',
+            'price' => 5000,
+            'unit' => 'kg',
+        ]);
+
+        $tx = Transaction::factory()->create([
+            'customer_id' => $evilCustomer->id,
+            'created_by' => $this->admin->id,
+            'total_amount' => 10000,
+            'created_at' => now(),
+        ]);
+
+        TransactionDetail::create([
+            'transaction_id' => $tx->id,
+            'service_id' => $evilService->id,
+            'weight' => 2.0,
+            'unit_price' => 5000,
+            'subtotal' => 10000,
+        ]);
+
+        $response = $this->actingAs($this->admin)->get(route('admin.reports.export.excel'));
+        $response->assertOk();
+
+        $response->assertSee("'=CMD");
+        $response->assertSee("'+6281234567890");
+        $response->assertSee("'@DangerousService");
+
+        $response->assertDontSee('<td class="td-cell">=CMD', false);
+        $response->assertDontSee('>+6281234567890<', false);
+        $response->assertDontSee('<td class="td-cell">@DangerousService', false);
+    }
 }

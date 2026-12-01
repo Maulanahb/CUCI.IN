@@ -175,19 +175,19 @@ class ReportController extends Controller
                         : (string) $transaction->status;
 
                     fputcsv($handle, [
-                        $transaction->transaction_code,
+                        self::sanitizeSpreadsheetCell($transaction->transaction_code),
                         $transaction->created_at->format('d/m/Y H:i'),
-                        $transaction->customer?->name ?? 'Pelanggan Umum',
-                        $transaction->customer?->phone ?? '-',
-                        $servicesSummary ?: 'Kiloan Reguler',
+                        self::sanitizeSpreadsheetCell($transaction->customer?->name ?? 'Pelanggan Umum'),
+                        self::sanitizeSpreadsheetCell($transaction->customer?->phone ?? '-'),
+                        self::sanitizeSpreadsheetCell($servicesSummary ?: 'Kiloan Reguler'),
                         $totalWeight,
-                        $statusValue,
-                        $transaction->payment_status,
+                        self::sanitizeSpreadsheetCell($statusValue),
+                        self::sanitizeSpreadsheetCell($transaction->payment_status),
                         (float) $transaction->total_amount,
                         (float) $transaction->total_paid,
                         (float) $transaction->remaining_amount,
-                        $paymentMethods,
-                        $transaction->creator?->name ?? 'Staf Kasir',
+                        self::sanitizeSpreadsheetCell($paymentMethods),
+                        self::sanitizeSpreadsheetCell($transaction->creator?->name ?? 'Staf Kasir'),
                     ], ';');
                 });
 
@@ -196,6 +196,20 @@ class ReportController extends Controller
             'Content-Type' => 'text/csv; charset=UTF-8',
             'Cache-Control' => 'no-cache, no-store, must-revalidate',
         ]);
+    }
+
+    /**
+     * Sanitasi sel spreadsheet untuk mencegah formula injection (=, +, -, @, \t, \r).
+     */
+    public static function sanitizeSpreadsheetCell(mixed $value): string
+    {
+        $text = (string) ($value ?? '');
+
+        if ($text !== '' && (preg_match('/^[=+\-@\t\r]/', $text) === 1 || preg_match('/^\s+[=+\-@]/', $text) === 1)) {
+            return "'".$text;
+        }
+
+        return $text;
     }
 
     /**

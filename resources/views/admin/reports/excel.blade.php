@@ -22,7 +22,7 @@
             <td colspan="10" class="title">CUCI.IN — Laporan Keuangan & Rekapitulasi Operasional Laundry</td>
         </tr>
         <tr>
-            <td colspan="10" class="subtitle">Periode: {{ $filters['start_date']->format('d/m/Y') }} s/d {{ $filters['end_date']->format('d/m/Y') }} | Digenerate pada: {{ $generatedAt }} WIB oleh {{ $generatedBy }}</td>
+            <td colspan="10" class="subtitle">Periode: {{ $filters['start_date']->format('d/m/Y') }} s/d {{ $filters['end_date']->format('d/m/Y') }} | Digenerate pada: {{ $generatedAt }} WIB oleh {{ \App\Http\Controllers\ReportController::sanitizeSpreadsheetCell($generatedBy) }}</td>
         </tr>
         <tr><td colspan="10"></td></tr>
 
@@ -71,13 +71,13 @@
                 @endphp
                 <tr>
                     <td class="td-center">{{ $index + 1 }}</td>
-                    <td class="td-cell"><strong>{{ $tx->transaction_code }}</strong></td>
+                    <td class="td-cell"><strong>{{ \App\Http\Controllers\ReportController::sanitizeSpreadsheetCell($tx->transaction_code) }}</strong></td>
                     <td class="td-center">{{ $tx->created_at->format('d/m/Y H:i') }}</td>
-                    <td class="td-cell">{{ $tx->customer?->name ?? 'Pelanggan Umum' }}</td>
-                    <td class="td-center" style="mso-number-format: '\@';">{{ $tx->customer?->phone ?? '-' }}</td>
-                    <td class="td-cell">{{ $servicesStr ?: 'Kiloan Reguler' }}</td>
-                    <td class="td-center">{{ $tx->status->value ?? (string) $tx->status }}</td>
-                    <td class="td-center">{{ $tx->payment_status }}</td>
+                    <td class="td-cell">{{ \App\Http\Controllers\ReportController::sanitizeSpreadsheetCell($tx->customer?->name ?? 'Pelanggan Umum') }}</td>
+                    <td class="td-center" style="mso-number-format: '\@';">{{ \App\Http\Controllers\ReportController::sanitizeSpreadsheetCell($tx->customer?->phone ?? '-') }}</td>
+                    <td class="td-cell">{{ \App\Http\Controllers\ReportController::sanitizeSpreadsheetCell($servicesStr ?: 'Kiloan Reguler') }}</td>
+                    <td class="td-center">{{ \App\Http\Controllers\ReportController::sanitizeSpreadsheetCell($tx->status->value ?? (string) $tx->status) }}</td>
+                    <td class="td-center">{{ \App\Http\Controllers\ReportController::sanitizeSpreadsheetCell($tx->payment_status) }}</td>
                     <td class="td-number">{{ (float) $tx->total_amount }}</td>
                     <td class="td-number">{{ (float) $tx->remaining_amount }}</td>
                 </tr>

@@ -5,6 +5,7 @@ namespace App\Http\Resources;
 use App\Models\Transaction;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Str;
 
 /**
  * @mixin Transaction
@@ -21,10 +22,9 @@ class TransactionResource extends JsonResource
         return [
             'transaction_code' => $this->transaction_code,
             'status' => $this->status instanceof \BackedEnum ? $this->status->value : (string) $this->status,
-            'customer' => $this->whenLoaded('customer', function () {
+            'customer' => $this->whenLoaded('customer', function (): array {
                 return [
-                    'name' => $this->customer?->name,
-                    'phone' => $this->customer?->phone,
+                    'name' => $this->maskCustomerName($this->customer?->name),
                 ];
             }),
             'total_amount' => (int) round((float) $this->total_amount),
@@ -36,5 +36,21 @@ class TransactionResource extends JsonResource
             'last_updated_at' => $this->updated_at?->toIso8601String(),
             'items' => TransactionDetailResource::collection($this->whenLoaded('details')),
         ];
+    }
+
+    /**
+     * Samarkan nama pelanggan agar PII tidak terekspos pada endpoint tracking publik.
+     */
+    private function maskCustomerName(?string $name): string
+    {
+        $trimmed = trim((string) $name);
+        if ($trimmed === '') {
+            return 'Pelanggan Umum';
+        }
+
+        return collect(preg_split('/\s+/', $trimmed))
+            ->filter()
+            ->map(fn (string $part): string => Str::mask($part, '*', 1))
+            ->implode(' ');
     }
 }

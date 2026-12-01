@@ -53,8 +53,7 @@ paths:
                       transaction_code: TRX-0001
                       status: Diproses
                       customer:
-                        name: Rina Wulandari
-                        phone: "081234567804"
+                        name: "R*** W********"
                       total_amount: 35000
                       total_paid: 35000
                       remaining_amount: 0
@@ -170,17 +169,14 @@ components:
 
     CustomerSummary:
       type: object
-      description: Ringkasan profil pelanggan publik (tanpa mengekspos ID sensitif).
+      description: Ringkasan profil pelanggan publik yang disamarkan (tanpa nomor telepon atau ID sensitif).
       properties:
         name:
           type: string
-          example: Rina Wulandari
-        phone:
-          type: string
-          example: "081234567804"
+          description: Nama pelanggan yang disamarkan (masked PII).
+          example: "R*** W********"
       required:
         - name
-        - phone
 
     TransactionDetailItem:
       type: object
