@@ -175,9 +175,24 @@
         $statusOrder = ['Diterima' => 1, 'Diproses' => 2, 'Selesai' => 3, 'Diambil' => 4];
         $currentStep = $statusOrder[$transaction->status->value] ?? 1;
         $isCanceled = $transaction->status->value === 'Dibatalkan';
+        $authUser = auth()->user();
+
         $canCustomerSubmitComplaint = Route::has('customer.complaints.create')
             && ! $isCanceled
-            && ! (auth()->check() && auth()->user()?->role === 'customer' && auth()->user()?->customer === null);
+            && $authUser !== null
+            && $authUser->role === 'customer'
+            && $authUser->customer !== null
+            && $transaction->customer_id === $authUser->customer->id;
+
+        $needsProfileCompletion = ! $isCanceled
+            && $authUser !== null
+            && $authUser->role === 'customer'
+            && $authUser->customer === null
+            && Route::has('auth.google.complete-profile');
+
+        $shouldPromptLoginForComplaint = ! $isCanceled
+            && $authUser === null
+            && Route::has('login');
     @endphp
 
     <div class="{{ $resultContainerClass }} space-y-6">
@@ -661,6 +676,24 @@
                     >
                         <x-lucide-alert-triangle class="size-4 text-amber-600" aria-hidden="true" />
                         <span>Ajukan Pengaduan</span>
+                    </x-ui.button>
+                @elseif ($needsProfileCompletion)
+                    <x-ui.button
+                        :href="route('auth.google.complete-profile')"
+                        variant="soft-warning"
+                        size="md"
+                    >
+                        <x-lucide-user class="size-4 text-amber-600" aria-hidden="true" />
+                        <span>Lengkapi Profil untuk Pengaduan</span>
+                    </x-ui.button>
+                @elseif ($shouldPromptLoginForComplaint)
+                    <x-ui.button
+                        :href="route('login')"
+                        variant="soft-warning"
+                        size="md"
+                    >
+                        <x-lucide-log-in class="size-4 text-amber-600" aria-hidden="true" />
+                        <span>Masuk untuk Ajukan Pengaduan</span>
                     </x-ui.button>
                 @endif
 
