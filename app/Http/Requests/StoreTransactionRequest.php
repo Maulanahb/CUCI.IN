@@ -18,7 +18,7 @@ class StoreTransactionRequest extends FormRequest
     }
 
     /**
-     * Normalisasi input berat berkoma (misal "2,55") menjadi format titik desimal sebelum validasi numerik.
+     * Normalisasi input berat berkoma (misal "2,55") dan abaikan baris item kosong pada POS.
      */
     protected function prepareForValidation(): void
     {
@@ -28,27 +28,44 @@ class StoreTransactionRequest extends FormRequest
             return;
         }
 
-        foreach ($items as $index => $item) {
-            if (! is_array($item) || ! array_key_exists('weight', $item) || ! is_string($item['weight'])) {
+        $filteredItems = [];
+
+        foreach ($items as $item) {
+            if (! is_array($item)) {
                 continue;
             }
 
-            $raw = trim($item['weight']);
+            $rawWeight = $item['weight'] ?? null;
 
-            if ($raw === '') {
+            if (is_string($rawWeight)) {
+                $raw = trim($rawWeight);
+
+                if ($raw !== '') {
+                    if (str_contains($raw, ',') && ! str_contains($raw, '.')) {
+                        $raw = str_replace(',', '.', $raw);
+                    } elseif (str_contains($raw, ',') && str_contains($raw, '.') && strrpos($raw, ',') > strrpos($raw, '.')) {
+                        $raw = str_replace(['.', ','], ['', '.'], $raw);
+                    }
+                }
+
+                $item['weight'] = $raw;
+            }
+
+            $serviceId = $item['service_id'] ?? null;
+            $weightValue = $item['weight'] ?? null;
+            $isServiceEmpty = $serviceId === null || trim((string) $serviceId) === '';
+            $isWeightEmptyOrZero = $weightValue === null
+                || trim((string) $weightValue) === ''
+                || (is_numeric($weightValue) && (float) $weightValue <= 0);
+
+            if ($isServiceEmpty && $isWeightEmptyOrZero) {
                 continue;
             }
 
-            if (str_contains($raw, ',') && ! str_contains($raw, '.')) {
-                $raw = str_replace(',', '.', $raw);
-            } elseif (str_contains($raw, ',') && str_contains($raw, '.') && strrpos($raw, ',') > strrpos($raw, '.')) {
-                $raw = str_replace(['.', ','], ['', '.'], $raw);
-            }
-
-            $items[$index]['weight'] = $raw;
+            $filteredItems[] = $item;
         }
 
-        $this->merge(['items' => $items]);
+        $this->merge(['items' => array_values($filteredItems)]);
     }
 
     /**

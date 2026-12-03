@@ -4,12 +4,14 @@ namespace Tests\Feature;
 
 use App\Enums\TransactionStatus;
 use App\Models\Customer;
+use App\Models\LaundryStatusHistory;
 use App\Models\Payment;
 use App\Models\Service;
 use App\Models\Transaction;
 use App\Models\TransactionDetail;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Tests\TestCase;
 
 class ReportExportTest extends TestCase
@@ -317,5 +319,196 @@ class ReportExportTest extends TestCase
         $response->assertDontSee('<td class="td-cell">=CMD', false);
         $response->assertDontSee('>+6281234567890<', false);
         $response->assertDontSee('<td class="td-cell">@DangerousService', false);
+    }
+
+    public function test_report_summary_cards_follow_search_status_and_payment_filters(): void
+    {
+        Carbon::setTestNow('2026-12-03 10:00:00');
+
+        try {
+            $otherCustomer = Customer::factory()->create([
+                'name' => 'Siti Aminah',
+                'phone' => '089876543210',
+            ]);
+
+            $expressService = Service::factory()->create([
+                'name' => 'Cuci Kilat Express',
+                'price' => 20000,
+                'unit' => 'kg',
+                'estimated_duration' => 6,
+                'service_type' => 'kilat',
+                'is_express' => true,
+            ]);
+
+            // Budi - TRX-A: Rp 50.000 Lunas Tunai (created 2026-12-01, paid 2026-12-03)
+            $budiPaid = Transaction::factory()->create([
+                'customer_id' => $this->customer->id,
+                'created_by' => $this->admin->id,
+                'transaction_code' => 'TRX-SEARCH-A',
+                'total_amount' => 50000,
+                'status' => TransactionStatus::Selesai,
+                'created_at' => Carbon::parse('2026-12-01 09:00:00'),
+            ]);
+            TransactionDetail::create([
+                'transaction_id' => $budiPaid->id,
+                'service_id' => $this->service->id,
+                'weight' => 5.0,
+                'unit_price' => 10000,
+                'subtotal' => 50000,
+            ]);
+            LaundryStatusHistory::create([
+                'transaction_id' => $budiPaid->id,
+                'status' => TransactionStatus::Selesai,
+                'changed_by' => $this->admin->id,
+                'changed_at' => Carbon::parse('2026-12-01 19:00:00'),
+            ]);
+            Payment::create([
+                'transaction_id' => $budiPaid->id,
+                'amount' => 50000,
+                'payment_type' => 'Pembayaran Penuh',
+                'method' => 'Tunai',
+                'verification_status' => 'Tidak Diperlukan',
+                'paid_at' => Carbon::parse('2026-12-03 08:00:00'),
+                'created_by' => $this->admin->id,
+            ]);
+
+            // Budi - TRX-B: Rp 40.000 DP QRIS Rp 15.000 (sisa piutang Rp 25.000)
+            $budiPartial = Transaction::factory()->create([
+                'customer_id' => $this->customer->id,
+                'created_by' => $this->admin->id,
+                'transaction_code' => 'TRX-SEARCH-B',
+                'total_amount' => 40000,
+                'status' => TransactionStatus::Diproses,
+                'created_at' => Carbon::parse('2026-12-02 10:00:00'),
+            ]);
+            Payment::create([
+                'transaction_id' => $budiPartial->id,
+                'amount' => 15000,
+                'payment_type' => 'DP',
+                'method' => 'QRIS',
+                'verification_status' => 'Terverifikasi',
+                'paid_at' => Carbon::parse('2026-12-02 10:05:00'),
+                'created_by' => $this->admin->id,
+            ]);
+
+            // Budi - TRX-BATAL: Dibatalkan (punya pembayaran Rp 10.000, tidak boleh masuk Omzet/Tagihan/Piutang)
+            $budiCancelled = Transaction::factory()->create([
+                'customer_id' => $this->customer->id,
+                'created_by' => $this->admin->id,
+                'transaction_code' => 'TRX-SEARCH-BATAL',
+                'total_amount' => 10000,
+                'status' => TransactionStatus::Dibatalkan,
+                'created_at' => Carbon::parse('2026-12-02 12:00:00'),
+            ]);
+            Payment::create([
+                'transaction_id' => $budiCancelled->id,
+                'amount' => 10000,
+                'payment_type' => 'Pembayaran Penuh',
+                'method' => 'Tunai',
+                'verification_status' => 'Tidak Diperlukan',
+                'paid_at' => Carbon::parse('2026-12-02 12:05:00'),
+                'created_by' => $this->admin->id,
+            ]);
+
+            // Siti - TRX-C: Rp 100.000 Lunas Transfer (tidak boleh terbawa saat filter Budi)
+            $sitiPaid = Transaction::factory()->create([
+                'customer_id' => $otherCustomer->id,
+                'created_by' => $this->admin->id,
+                'transaction_code' => 'TRX-SEARCH-C',
+                'total_amount' => 100000,
+                'status' => TransactionStatus::Selesai,
+                'created_at' => Carbon::parse('2026-12-02 11:00:00'),
+            ]);
+            TransactionDetail::create([
+                'transaction_id' => $sitiPaid->id,
+                'service_id' => $expressService->id,
+                'weight' => 5.0,
+                'unit_price' => 20000,
+                'subtotal' => 100000,
+            ]);
+            LaundryStatusHistory::create([
+                'transaction_id' => $sitiPaid->id,
+                'status' => TransactionStatus::Selesai,
+                'changed_by' => $this->admin->id,
+                'changed_at' => Carbon::parse('2026-12-02 15:00:00'),
+            ]);
+            Payment::create([
+                'transaction_id' => $sitiPaid->id,
+                'amount' => 100000,
+                'payment_type' => 'Pembayaran Penuh',
+                'method' => 'Transfer',
+                'verification_status' => 'Terverifikasi',
+                'paid_at' => Carbon::parse('2026-12-02 11:05:00'),
+                'created_by' => $this->admin->id,
+            ]);
+
+            // 1. Filter pencarian nama pelanggan (case-insensitive)
+            $searchBudi = $this->actingAs($this->admin)->get(route('admin.reports.index', [
+                'start_date' => '2026-12-01',
+                'end_date' => '2026-12-03',
+                'search' => 'budi',
+            ]));
+
+            $searchBudi->assertOk();
+            $budiSummary = $searchBudi->viewData('summary');
+            $this->assertSame(3, $budiSummary['total_transactions']);
+            $this->assertSame(90000.0, $budiSummary['total_billed']);
+            $this->assertSame(65000.0, $budiSummary['total_revenue']);
+            $this->assertSame(25000.0, $budiSummary['total_receivables']);
+            $this->assertSame(45000.0, $budiSummary['average_ticket']);
+            $this->assertSame([
+                'Tunai' => 50000.0,
+                'Transfer' => 0.0,
+                'QRIS' => 15000.0,
+            ], $budiSummary['payment_methods']);
+            $this->assertCount(1, $budiSummary['service_durations']);
+            $this->assertSame($this->service->id, $budiSummary['service_durations'][0]['service_id']);
+            $searchBudi->assertSee('Rp 65.000');
+            $searchBudi->assertSee('Rp 90.000');
+            $searchBudi->assertSee('Rp 25.000');
+
+            // 2. Filter pencarian kode nota + rentang tanggal saat dibuat (pembayaran terjadi 2 hari kemudian)
+            $searchCode = $this->actingAs($this->admin)->get(route('admin.reports.index', [
+                'start_date' => '2026-12-01',
+                'end_date' => '2026-12-01',
+                'search' => 'trx-search-a',
+            ]));
+
+            $searchCode->assertOk();
+            $codeSummary = $searchCode->viewData('summary');
+            $this->assertSame(1, $codeSummary['total_transactions']);
+            $this->assertSame(50000.0, $codeSummary['total_billed']);
+            $this->assertSame(50000.0, $codeSummary['total_revenue']);
+            $this->assertSame(0.0, $codeSummary['total_receivables']);
+
+            // 3. Filter status cucian + status pembayaran tetap menyaring Omzet Masuk & Piutang
+            $filterDp = $this->actingAs($this->admin)->get(route('admin.reports.index', [
+                'start_date' => '2026-12-01',
+                'end_date' => '2026-12-03',
+                'status' => TransactionStatus::Diproses->value,
+                'payment_status' => 'DP',
+            ]));
+
+            $filterDp->assertOk();
+            $dpSummary = $filterDp->viewData('summary');
+            $this->assertSame(1, $dpSummary['total_transactions']);
+            $this->assertSame(40000.0, $dpSummary['total_billed']);
+            $this->assertSame(15000.0, $dpSummary['total_revenue']);
+            $this->assertSame(25000.0, $dpSummary['total_receivables']);
+            $this->assertEmpty($dpSummary['service_durations']);
+
+            // 4. Ekspor Excel dengan filter pencarian menggunakan summary yang sama
+            $excelFiltered = $this->actingAs($this->admin)->get(route('admin.reports.export.excel', [
+                'start_date' => '2026-12-01',
+                'end_date' => '2026-12-03',
+                'search' => 'budi',
+            ]));
+            $excelFiltered->assertOk();
+            $excelFiltered->assertSee('Rp 65.000');
+            $excelFiltered->assertSee('Rp 25.000');
+            $excelFiltered->assertDontSee('TRX-SEARCH-C');
+        } finally {
+            Carbon::setTestNow();
+        }
     }
 }

@@ -156,14 +156,8 @@
         </div>
 
         {{-- ============================================================
-            ALERT NOTIFIKASI
+            ALERT VALIDASI
         ============================================================= --}}
-        @if (session('status'))
-            <x-ui.alert variant="success" dismissible>
-                {{ session('status') }}
-            </x-ui.alert>
-        @endif
-
         @if ($errors->any())
             <x-ui.alert variant="destructive" title="Perhatian:" dismissible>
                 <ul class="mt-1 list-inside list-disc space-y-0.5 pl-1 font-normal">

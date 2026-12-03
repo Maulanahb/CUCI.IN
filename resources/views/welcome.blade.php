@@ -1,11 +1,92 @@
+@php
+    $canonicalBase = rtrim((string) config('app.canonical_url', 'https://portal-cuciin.web.id'), '/');
+    $canonicalUrl = $canonicalBase.'/';
+    $ogImageUrl = $canonicalBase.'/og-image.jpg';
+    $rawWhatsapp = preg_replace('/[^0-9]/', '', (string) config('app.outlet_whatsapp', '6282140800577'));
+    if (str_starts_with($rawWhatsapp, '0')) {
+        $rawWhatsapp = '62'.substr($rawWhatsapp, 1);
+    } elseif (str_starts_with($rawWhatsapp, '8')) {
+        $rawWhatsapp = '62'.$rawWhatsapp;
+    }
+    $schemaTelephone = $rawWhatsapp !== '' ? '+'.$rawWhatsapp : null;
+    $outletWhatsappUrl = $rawWhatsapp !== '' ? "https://wa.me/{$rawWhatsapp}" : null;
+
+    $outletAddress = trim((string) config('app.outlet_address', ''));
+    $outletCity = trim((string) config('app.outlet_city', ''));
+    $outletProvince = trim((string) config('app.outlet_province', ''));
+    $outletPostalCode = trim((string) config('app.outlet_postal_code', ''));
+    $hasPhysicalOutlet = $outletAddress !== '' && $outletCity !== '';
+
+    // TODO: Lengkapi OUTLET_ADDRESS, OUTLET_CITY, OUTLET_PROVINCE, dan OUTLET_POSTAL_CODE di .env
+    // ketika outlet mitra fisik tersedia agar schema otomatis memakai LaundryOrDryCleaner + PostalAddress.
+    $structuredData = $hasPhysicalOutlet
+        ? array_filter([
+            '@context' => 'https://schema.org',
+            '@type' => 'LaundryOrDryCleaner',
+            'name' => 'CUCI.IN',
+            'description' => 'Laundry kiloan dan satuan dengan 1 mesin 1 pelanggan, timbangan presisi desimal, dan pelacakan status cucian real-time menggunakan nomor nota.',
+            'url' => $canonicalUrl,
+            'telephone' => $schemaTelephone,
+            'address' => array_filter([
+                '@type' => 'PostalAddress',
+                'streetAddress' => $outletAddress,
+                'addressLocality' => $outletCity,
+                'addressRegion' => $outletProvince !== '' ? $outletProvince : null,
+                'postalCode' => $outletPostalCode !== '' ? $outletPostalCode : null,
+                'addressCountry' => 'ID',
+            ]),
+            'openingHoursSpecification' => [
+                '@type' => 'OpeningHoursSpecification',
+                'dayOfWeek' => ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+                'opens' => '07:00',
+                'closes' => '21:00',
+            ],
+            'paymentAccepted' => 'Tunai, Transfer Bank, QRIS',
+            'priceRange' => 'Rp',
+        ])
+        : array_filter([
+            '@context' => 'https://schema.org',
+            '@type' => 'Organization',
+            'name' => 'CUCI.IN',
+            'description' => 'Laundry kiloan dan satuan modern dengan 1 mesin 1 pelanggan, timbangan presisi desimal, dan pelacakan status cucian real-time menggunakan nomor nota.',
+            'url' => $canonicalUrl,
+            'telephone' => $schemaTelephone,
+            'areaServed' => 'ID',
+            'contactPoint' => $schemaTelephone ? [
+                '@type' => 'ContactPoint',
+                'telephone' => $schemaTelephone,
+                'contactType' => 'customer service',
+                'areaServed' => 'ID',
+                'availableLanguage' => 'Indonesian',
+            ] : null,
+        ]);
+@endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="scroll-smooth">
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <meta name="description" content="CUCI.IN — Layanan laundry kiloan dan satuan modern, higienis, dan terpercaya. Pantau status cucian Anda secara real-time dengan timbangan akurat.">
+        <title>Laundry Kiloan &amp; Satuan Modern &amp; Real-Time — CUCI.IN</title>
+        <meta name="description" content="CUCI.IN: laundry kiloan &amp; satuan modern dan real-time. 1 mesin 1 pelanggan, timbangan presisi, dan lacak status cucian pakai nomor nota. Buka setiap hari 07.00–21.00 WIB.">
+        <link rel="canonical" href="{{ $canonicalUrl }}">
+        <meta name="robots" content="index, follow">
 
-        <title>{{ config('app.name', 'CUCI.IN') }} — Laundry Kiloan &amp; Satuan Modern</title>
+        {{-- Open Graph --}}
+        <meta property="og:type" content="website">
+        <meta property="og:site_name" content="CUCI.IN">
+        <meta property="og:title" content="Laundry Kiloan &amp; Satuan Modern &amp; Real-Time — CUCI.IN">
+        <meta property="og:description" content="1 mesin 1 pelanggan, timbangan presisi, lacak status cucian real-time pakai nomor nota. Buka setiap hari 07.00–21.00 WIB.">
+        <meta property="og:url" content="{{ $canonicalUrl }}">
+        <meta property="og:image" content="{{ $ogImageUrl }}">
+        <meta property="og:locale" content="id_ID">
+
+        {{-- Twitter/X --}}
+        <meta name="twitter:card" content="summary_large_image">
+        <meta name="twitter:title" content="Laundry Kiloan &amp; Satuan Modern &amp; Real-Time — CUCI.IN">
+        <meta name="twitter:description" content="1 mesin 1 pelanggan, timbangan presisi, lacak status cucian real-time pakai nomor nota.">
+        <meta name="twitter:image" content="{{ $ogImageUrl }}">
+
+        <script type="application/ld+json">{!! json_encode($structuredData, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
 
         @fonts
 
@@ -151,7 +232,7 @@
                     <div class="mx-auto max-w-3xl text-center">
                         {{-- Main Headline --}}
                         <h1 class="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-5xl lg:text-6xl">
-                            Laundry Bersih, Higienis &amp; <span class="text-brand-700">Terpantau Real-Time</span>
+                            Laundry Kiloan &amp; Satuan <span class="text-brand-700">Modern &amp; Real-Time</span>
                         </h1>
 
                         {{-- Subheadline --}}
@@ -629,6 +710,19 @@
                                 <x-lucide-shield-check class="mt-0.5 size-4 shrink-0 text-brand-600" aria-hidden="true" />
                                 <span>Penanganan keluhan terhubung langsung dengan nomor nota cucian.</span>
                             </li>
+                            @if ($outletWhatsappUrl)
+                                <li class="flex items-start gap-2">
+                                    <x-lucide-message-circle class="mt-0.5 size-4 shrink-0 text-emerald-600" aria-hidden="true" />
+                                    <a
+                                        href="{{ $outletWhatsappUrl }}"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        class="font-semibold text-brand-700 transition hover:text-brand-800 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+                                    >
+                                        WhatsApp Layanan Pelanggan ({{ $schemaTelephone }})
+                                    </a>
+                                </li>
+                            @endif
                         </ul>
                     </div>
                 </div>

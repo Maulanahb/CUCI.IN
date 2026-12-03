@@ -210,11 +210,17 @@
                 <div class="flex flex-col gap-3 sm:flex-row sm:items-end lg:flex-col lg:items-end">
                     <div class="sm:text-right">
                         <p class="text-sm font-bold text-slate-500">
-                            {{ $isPaidOff ? 'Status Pembayaran' : 'Sisa Tagihan' }}
+                            {{ $isCancelled || $isPaidOff ? 'Status Pembayaran' : 'Sisa Tagihan' }}
                         </p>
 
                         @if ($isCancelled)
-                            <p class="text-lg font-bold text-slate-500">Transaksi dibatalkan</p>
+                            @if ($paymentStatus === 'Perlu Refund')
+                                <p class="text-lg font-bold text-amber-800">
+                                    Perlu Refund (<x-ui.money :value="$transaction->total_paid" />)
+                                </p>
+                            @else
+                                <p class="text-lg font-bold text-slate-600">Transaksi dibatalkan</p>
+                            @endif
                         @elseif ($isPaidOff)
                             <p class="text-2xl font-bold text-emerald-700 tracking-tight sm:text-3xl">Lunas</p>
                         @else
@@ -323,28 +329,30 @@
             <x-ui.alert variant="success" dismissible>
                 <div class="space-y-2">
                     <p class="font-medium text-slate-800">{{ session('success') }}</p>
-                    <div class="flex flex-wrap items-center gap-2 pt-1">
-                        <a
-                            href="{{ route($currentRoutePrefix . '.transactions.print', $transaction) }}"
-                            target="_blank"
-                            rel="noopener"
-                            class="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-bold text-slate-700 shadow-2xs hover:bg-slate-50 transition cursor-pointer"
-                        >
-                            <x-lucide-printer class="size-3.5 text-slate-600" />
-                            <span>Cetak Nota Thermal</span>
-                        </a>
-                        @if ($waShareUrl)
+                    @if (! $isCancelled)
+                        <div class="flex flex-wrap items-center gap-2 pt-1">
                             <a
-                                href="{{ $waShareUrl }}"
+                                href="{{ route($currentRoutePrefix . '.transactions.print', $transaction) }}"
                                 target="_blank"
                                 rel="noopener"
-                                class="inline-flex items-center gap-1.5 rounded-lg border border-emerald-300 bg-emerald-700 px-2.5 py-1 text-xs font-bold text-white shadow-2xs hover:bg-emerald-800 transition cursor-pointer"
+                                class="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-bold text-slate-700 shadow-2xs hover:bg-slate-50 transition cursor-pointer"
                             >
-                                <x-lucide-message-circle class="size-3.5 text-white" />
-                                <span>Kirim Nota via WhatsApp</span>
+                                <x-lucide-printer class="size-3.5 text-slate-600" />
+                                <span>Cetak Nota Thermal</span>
                             </a>
-                        @endif
-                    </div>
+                            @if ($waShareUrl)
+                                <a
+                                    href="{{ $waShareUrl }}"
+                                    target="_blank"
+                                    rel="noopener"
+                                    class="inline-flex items-center gap-1.5 rounded-lg border border-emerald-300 bg-emerald-700 px-2.5 py-1 text-xs font-bold text-white shadow-2xs hover:bg-emerald-800 transition cursor-pointer"
+                                >
+                                    <x-lucide-message-circle class="size-3.5 text-white" />
+                                    <span>Kirim Nota via WhatsApp</span>
+                                </a>
+                            @endif
+                        </div>
+                    @endif
                 </div>
             </x-ui.alert>
         @endif
@@ -1191,7 +1199,8 @@
                     class="mt-6 border-t border-slate-200/90 pt-5"
                     x-data="{
                         confirming: @js(old('status') === 'Dibatalkan'),
-                        reason: @js(old('notes', ''))
+                        reason: @js(old('notes', '')),
+                        submittingCancel: false
                     }"
                 >
                     <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -1221,6 +1230,7 @@
                             method="POST"
                             action="{{ route("{$currentRoutePrefix}.transactions.status", $transaction) }}"
                             class="mt-3 space-y-3"
+                            @submit="if (submittingCancel) { $event.preventDefault(); return; } submittingCancel = true"
                         >
                             @csrf
                             @method('PATCH')
@@ -1252,8 +1262,8 @@
                                 <x-ui.button type="button" variant="secondary" size="sm" @click="confirming = false" class="cursor-pointer">
                                     Batal
                                 </x-ui.button>
-                                <x-ui.button type="submit" variant="danger" size="sm" class="cursor-pointer">
-                                    Ya, Batalkan Transaksi
+                                <x-ui.button type="submit" variant="danger" size="sm" x-bind:disabled="submittingCancel" class="cursor-pointer">
+                                    <span x-text="submittingCancel ? 'Membatalkan...' : 'Ya, Batalkan Transaksi'">Ya, Batalkan Transaksi</span>
                                 </x-ui.button>
                             </div>
                         </form>

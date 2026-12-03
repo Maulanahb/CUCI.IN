@@ -36,14 +36,17 @@ class DashboardController extends Controller
         $statusCounts = $this->statusCounts();
 
         $revenueToday = (float) Payment::paid()
+            ->forActiveTransactions()
             ->whereDate('paid_at', $today)
             ->sum('amount');
 
         $revenueYesterday = (float) Payment::paid()
+            ->forActiveTransactions()
             ->whereDate('paid_at', $today->copy()->subDay())
             ->sum('amount');
 
         $revenueMonth = (float) Payment::paid()
+            ->forActiveTransactions()
             ->whereBetween('paid_at', [$today->copy()->startOfMonth(), $today->copy()->endOfDay()])
             ->sum('amount');
 
@@ -262,6 +265,7 @@ class DashboardController extends Controller
         $dayNames = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
 
         $revenueByDay = Payment::paid()
+            ->forActiveTransactions()
             ->whereBetween('paid_at', [$today->copy()->subDays(6)->startOfDay(), $today->copy()->endOfDay()])
             ->get(['amount', 'paid_at'])
             ->groupBy(fn (Payment $payment): string => $payment->paid_at->toDateString())
@@ -297,6 +301,7 @@ class DashboardController extends Controller
     private function paymentMethodBreakdown(Carbon $today): array
     {
         $totals = Payment::paid()
+            ->forActiveTransactions()
             ->where('paid_at', '>=', $today->copy()->subDays(29)->startOfDay())
             ->get(['method', 'amount'])
             ->groupBy('method')
@@ -390,6 +395,7 @@ class DashboardController extends Controller
         }
 
         $cashByMethod = Payment::paid()
+            ->forActiveTransactions()
             ->whereDate('paid_at', $today)
             ->get(['method', 'amount'])
             ->groupBy('method')

@@ -100,12 +100,6 @@
             </div>
         @endif
 
-        @if (session('status'))
-            <x-ui.alert variant="success" dismissible>
-                {{ session('status') }}
-            </x-ui.alert>
-        @endif
-
         {{-- Kartu Ringkasan Statistik Monolitik --}}
         <section aria-label="Statistik tiket pengaduan" class="grid grid-cols-1 divide-y divide-slate-200 overflow-hidden rounded-2xl border border-slate-200 bg-white sm:grid-cols-3 sm:divide-x sm:divide-y-0">
             {{-- Kartu 1: Total Pengaduan --}}

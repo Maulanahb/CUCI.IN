@@ -366,7 +366,7 @@
                                 <div class="text-left sm:text-right">
                                     <span class="font-mono text-sm font-semibold tabular-nums text-slate-900">Rp {{ number_format((float) $transaction->total_amount, 0, ',', '.') }}</span>
                                     <div class="mt-1">
-                                        <x-ui.payment-badge :status="$isPaidOff ? 'Lunas' : 'Belum Bayar'" size="sm" />
+                                        <x-ui.payment-badge :status="$transaction->payment_status" size="sm" />
                                     </div>
                                 </div>
 

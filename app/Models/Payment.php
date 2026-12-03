@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\TransactionStatus;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -83,6 +84,16 @@ class Payment extends Model
     public function scopePaid(Builder $query): Builder
     {
         return $query->whereIn('verification_status', self::PAID_STATUSES);
+    }
+
+    /**
+     * Batasi kueri ke pembayaran milik transaksi yang tidak dibatalkan.
+     */
+    public function scopeForActiveTransactions(Builder $query): Builder
+    {
+        return $query->whereHas('transaction', function (Builder $transactionQuery): Builder {
+            return $transactionQuery->where('status', '!=', TransactionStatus::Dibatalkan->value);
+        });
     }
 
     /**

@@ -51,6 +51,11 @@ Setiap temuan baru wajib dicatat mengikuti matriks tingkat keparahan standar, di
 | **BUG-19** | 2026-11-30 | Pelacakan / WhatsApp | Tombol `Tanya Kasir` di `/lookup` belum menyertakan nomor WhatsApp kasir/outlet (`https://wa.me/?text=...`) | Medium (P2) | Nayla Annora Nobel W. | Muh. Zaky Dawamul B. | **Fixed** | `fix/bug-27-lookup-whatsapp` |
 | **BUG-20** | 2026-11-30 | Nota / Zona Waktu | Jam pada nota thermal, detail transaksi, dan pelacakan masih memakai `UTC` (selisih -7 jam dari `UTC+7` / `Asia/Jakarta` WIB) | Medium (P2) | Nayla Annora Nobel W. | - | **Open** | - |
 | **BUG-21** | 2026-11-30 | POS / Ringkasan | Label `Total Berat / Kuantitas` pada kasir POS di-hardcode `'unit'` (`3.00 unit`) alih-alih satuan layanan (`kg`/`pcs`/`m²`) | Minor (P3) | Nayla Annora Nobel W. | Nayla Annora Nobel W. | **Open** | `fix/landing-fitur-and-pos-unit` |
+| **BUG-29** | 2026-12-03 | Keuangan / Transaksi | Nota berstatus `Dibatalkan` tetap berstatus bayar `Lunas`, masuk `Total Belanja` pelanggan, dan terhitung di laporan | Major (P1) | Audit / Testing | Maulana Ahmad Bukhori | **Fixed** | `fix/seo-and-bug-notes` |
+| **BUG-30** | 2026-12-03 | UI / Notifikasi | Notifikasi sukses (`session('status')`) ter-render ganda di header layout dan halaman anak (pelanggan, layanan, dll.) | Minor (P3) | Audit / Testing | Maulana Ahmad Bukhori | **Fixed** | `fix/seo-and-bug-notes` |
+| **BUG-31** | 2026-12-03 | Kasir POS / Item | Baris item awal `0.00 Kg` tertinggal saat memilih layanan lain dari katalog POS | Medium (P2) | Audit / Testing | Maulana Ahmad Bukhori | **Fixed** | `fix/seo-and-bug-notes` |
+| **BUG-32** | 2026-12-03 | SEO / Aksesibilitas | Heading `<h1>` ganda di seluruh halaman ber-layout `app.blade.php`, serta belum ada `sitemap.xml`, meta `robots`/`canonical`, & schema | Medium (P2) | Audit SEO | Maulana Ahmad Bukhori | **Fixed** | `fix/seo-and-bug-notes` |
+| **BUG-33** | 2026-12-03 | Laporan Admin / Ringkasan | Kartu ringkasan laporan (`Omzet Masuk`, `Piutang Berjalan`, metode bayar, & durasi `FR-31`) mengabaikan filter pencarian/status | Major (P1) | QA / Testing (2026-12-03) | Maulana Ahmad Bukhori | **Fixed** | `fix/seo-and-bug-notes` |
 
 ---
 
@@ -449,6 +454,86 @@ Setiap temuan baru wajib dicatat mengikuti matriks tingkat keparahan standar, di
   1. Tambahkan helper Alpine.js di [create.blade.php](file:///c:/laragon/www/cuci-in/resources/views/staff/transactions/create.blade.php) untuk menampilkan satuan aktual layanan: jika semua item bersatuan sama tampilkan satuannya (misal `3,00 kg` atau `2 pcs`), dan jika keranjang mencampur beberapa satuan tampilkan rincian per satuan (misal `3,00 kg + 2 pcs`).
   2. Perbarui fallback teks awal dari `0.00 unit` menjadi `0,00 kg`.
   3. Verifikasi di tampilan POS untuk skenario 1 layanan kiloan, 1 layanan satuan (`pcs`), dan kombinasi multi-satuan.
+
+---
+
+### BUG-29: Nota `Dibatalkan` Tetap Berstatus Bayar `Lunas` & Masuk Total Belanja / Laporan
+- **Status:** **Fixed** *(Diselesaikan pada cabang `fix/seo-and-bug-notes`)*
+- **Tingkat Keparahan:** **Major (P1)**
+- **Pelapor (Penemu):** Pengujian QA `2026-12-03` (`BUG-NOTES.md`)
+- **Penanggung Jawab (PIC):** Maulana Ahmad Bukhori
+- **Cabang Git:** `fix/seo-and-bug-notes`
+- **Gejala Masalah:**
+  Nota berstatus `Dibatalkan` (contoh kasus `TRX-0032` senilai Rp1.000) tetap menampilkan status pembayaran `Lunas`, masuk ke `Total Belanja` pelanggan, dan pembayaran yang sudah tercatat ikut terhitung ke penerimaan/omzet laporan keuangan serta dashboard.
+- **Akar Masalah Teknis:**
+  1. [Transaction.php](file:///c:/laragon/www/cuci-in/app/Models/Transaction.php) (`getPaymentStatusAttribute()` dan `getRemainingAmountAttribute()`), [TransactionLookupController.php](file:///c:/laragon/www/cuci-in/app/Http/Controllers/TransactionLookupController.php), serta beberapa view pelanggan tidak memeriksa status `Dibatalkan`.
+  2. [Staff\CustomerController.php](file:///c:/laragon/www/cuci-in/app/Http/Controllers/Staff/CustomerController.php) menjumlahkan `$c->transactions->sum('total_amount')` tanpa mengecualikan status `Dibatalkan`.
+  3. [ValidPayments.php](file:///c:/laragon/www/cuci-in/app/Services/Reports/ValidPayments.php), [ReportController.php](file:///c:/laragon/www/cuci-in/app/Http/Controllers/ReportController.php), dan [DashboardController.php](file:///c:/laragon/www/cuci-in/app/Http/Controllers/DashboardController.php) menghitung `Payment::paid()` tanpa mengecualikan transaksi berstatus `Dibatalkan`.
+- **Implementasi & Verifikasi:**
+  1. Membedakan status bayar nota `Dibatalkan`: `'Dibatalkan'` bila `total_paid == 0` dan `'Perlu Refund'` bila `total_paid > 0`, serta menyetel `remaining_amount = 0.0` pada [Transaction.php](file:///c:/laragon/www/cuci-in/app/Models/Transaction.php).
+  2. Menambahkan scope `forActiveTransactions()` di [Payment.php](file:///c:/laragon/www/cuci-in/app/Models/Payment.php) dan menerapkannya di [ValidPayments.php](file:///c:/laragon/www/cuci-in/app/Services/Reports/ValidPayments.php), [ReportController.php](file:///c:/laragon/www/cuci-in/app/Http/Controllers/ReportController.php), dan [DashboardController.php](file:///c:/laragon/www/cuci-in/app/Http/Controllers/DashboardController.php); serta `withSum` non-batal di [Staff\CustomerController.php](file:///c:/laragon/www/cuci-in/app/Http/Controllers/Staff/CustomerController.php).
+  3. Terverifikasi melalui [SeoAndBugNotesTest.php](file:///c:/laragon/www/cuci-in/tests/Feature/SeoAndBugNotesTest.php).
+
+---
+
+### BUG-30: Notifikasi Sukses (`session('status')`) Ter-render Ganda
+- **Status:** **Fixed** *(Diselesaikan pada cabang `fix/seo-and-bug-notes`)*
+- **Tingkat Keparahan:** **Minor (P3)**
+- **Pelapor (Penemu):** Pengujian QA `2026-12-03` (`BUG-NOTES.md`)
+- **Penanggung Jawab (PIC):** Maulana Ahmad Bukhori
+- **Cabang Git:** `fix/seo-and-bug-notes`
+- **Gejala Masalah:**
+  Banner notifikasi sukses muncul dua kali bertumpuk saat membuat/mengubah pelanggan, menambah/mengubah/menonaktifkan layanan, dan aksi lain yang memakai `session('status')`.
+- **Akar Masalah Teknis:**
+  [app.blade.php](file:///c:/laragon/www/cuci-in/resources/views/layouts/app.blade.php#L173-L177) sudah merender `@if (session('status'))`, namun 8 view turunan ([services/index.blade.php](file:///c:/laragon/www/cuci-in/resources/views/services/index.blade.php), [staff/customers/index.blade.php](file:///c:/laragon/www/cuci-in/resources/views/staff/customers/index.blade.php), `customer/*`, `staff/complaints/*`, dan `staff/transactions/create.blade.php`) juga merender `@if (session('status'))` kedua.
+- **Implementasi & Verifikasi:**
+  Menghapus blok duplikat `@if (session('status'))` pada ke-8 view turunan dan menyisakan satu perender terpusat di [app.blade.php](file:///c:/laragon/www/cuci-in/resources/views/layouts/app.blade.php), serta menambahkan guard anti-double-submit pada form pembatalan di [show.blade.php](file:///c:/laragon/www/cuci-in/resources/views/staff/transactions/show.blade.php).
+
+---
+
+### BUG-31: Baris Item Kosong `0.00 Kg` Tertinggal di Kasir POS
+- **Status:** **Fixed** *(Diselesaikan pada cabang `fix/seo-and-bug-notes`)*
+- **Tingkat Keparahan:** **Medium (P2)**
+- **Pelapor (Penemu):** Pengujian QA `2026-12-03` (`BUG-NOTES.md`)
+- **Penanggung Jawab (PIC):** Maulana Ahmad Bukhori
+- **Cabang Git:** `fix/seo-and-bug-notes`
+- **Gejala Masalah:**
+  Saat kasir memilih layanan dari katalog di `/admin/transactions/create` (atau `/staff/transactions/create`), baris awal `Item #1` tetap tertinggal dengan berat `0.00 Kg` sehingga harus dihapus manual sebelum menyimpan.
+- **Akar Masalah Teknis:**
+  [create.blade.php](file:///c:/laragon/www/cuci-in/resources/views/staff/transactions/create.blade.php) mengisi nilai awal `items[0].service_id` dengan layanan pertama sementara `weight: ''`. Saat layanan lain diklik dari katalog, `selectServiceCard()` menganggap baris pertama sudah terisi sehingga menambahkan `items[1]` baru. Selain itu [StoreTransactionRequest.php](file:///c:/laragon/www/cuci-in/app/Http/Requests/StoreTransactionRequest.php) belum mengabaikan baris kosong placeholder saat submit.
+- **Implementasi & Verifikasi:**
+  Menjadikan state awal `items` kosong (`[['service_id' => '', 'weight' => '']]`), memperbarui `selectServiceCard()` agar mengisi baris kosong yang tersedia, melonggarkan `:required` pada baris tambahan yang masih kosong, serta menyaring baris kosong di `StoreTransactionRequest::prepareForValidation()`.
+
+---
+
+### BUG-32: Tag `<h1>` Ganda di Area Privat & Kelengkapan SEO Publik
+- **Status:** **Fixed** *(Diselesaikan pada cabang `fix/seo-and-bug-notes`)*
+- **Tingkat Keparahan:** **Medium (P2)**
+- **Pelapor (Penemu):** Audit SEO `2026-12-03` (`cuciin-seo-fix`)
+- **Penanggung Jawab (PIC):** Maulana Ahmad Bukhori
+- **Cabang Git:** `fix/seo-and-bug-notes`
+- **Gejala Masalah:**
+  Seluruh halaman customer, admin, dan staf memiliki 2 tag `<h1>` (satu di header layout dan satu di konten utama); `robots.txt` masih default, `sitemap.xml` belum tersedia, serta meta `canonical`, `robots`, Open Graph, dan JSON-LD belum terpasang.
+- **Implementasi & Verifikasi:**
+  1. Mengubah judul top bar [app.blade.php](file:///c:/laragon/www/cuci-in/resources/views/layouts/app.blade.php) dari `<h1>` menjadi `<p>` agar setiap halaman hanya memiliki 1 `<h1>`.
+  2. Memasang `/robots.txt` ([public/robots.txt](file:///c:/laragon/www/cuci-in/public/robots.txt) + rute [web.php](file:///c:/laragon/www/cuci-in/routes/web.php)), `/sitemap.xml` ([seo/sitemap.blade.php](file:///c:/laragon/www/cuci-in/resources/views/seo/sitemap.blade.php)), meta `canonical`/`robots`/`og:*`/`twitter:*`, dan JSON-LD adaptif (`Organization` dengan WA outlet, otomatis ke `LaundryOrDryCleaner` saat env alamat mitra terisi) di [welcome.blade.php](file:///c:/laragon/www/cuci-in/resources/views/welcome.blade.php), [lookup/index.blade.php](file:///c:/laragon/www/cuci-in/resources/views/lookup/index.blade.php), dan [guest.blade.php](file:///c:/laragon/www/cuci-in/resources/views/layouts/guest.blade.php).
+
+---
+
+### BUG-33: Kartu Ringkasan Laporan Tidak Mengikuti Filter Pencarian & Status
+- **Status:** **Fixed** *(Diselesaikan pada cabang `fix/seo-and-bug-notes`; sinkron dengan `TESTING_REPORT`)*
+- **Tingkat Keparahan:** **Major (P1)**
+- **Pelapor (Penemu):** Pengujian QA `2026-12-03`
+- **Penanggung Jawab (PIC):** Maulana Ahmad Bukhori
+- **Cabang Git:** `fix/seo-and-bug-notes`
+- **Gejala Masalah:**
+  Saat membuka `/admin/reports` dan memakai kolom pencarian (`search` kode nota / nama / telepon pelanggan) maupun filter `status` / `payment_status`, tabel transaksi dan kartu `Nilai Tagihan Bruto` / `Rerata Per Nota` berubah sesuai filter, tetapi kartu `Omzet Masuk`, komposisi metode bayar (`Tunai`/`QRIS`/`Transfer`), `Piutang Berjalan`, dan panel evaluasi durasi `FR-31` tetap menampilkan agregasi seluruh transaksi periode tanpa mengikuti filter pencarian.
+- **Akar Masalah Teknis:**
+  1. Pada [ReportController.php](file:///c:/laragon/www/cuci-in/app/Http/Controllers/ReportController.php#L318-L355), `calculateSummary()` mengkueri `$paidQuery` berdasarkan `paid_at` saja tanpa menyaring `transaction_id` terhadap hasil `$baseQuery` (`buildReportQuery`), dan pencarian `search` masih memakai `LIKE` biasa tanpa `LOWER(...)` (case-sensitive di PostgreSQL).
+  2. Pada [ServiceTurnaroundEvaluation.php](file:///c:/laragon/www/cuci-in/app/Services/Reports/ServiceTurnaroundEvaluation.php#L31-L45), `evaluate()` selalu membuat kueri `Transaction::query()` baru berdasarkan tanggal saja tanpa menerima `$baseQuery`.
+- **Implementasi & Verifikasi:**
+  1. Mengikat `$paidQuery` di [ReportController.php](file:///c:/laragon/www/cuci-in/app/Http/Controllers/ReportController.php#L326-L345) ke `(clone $activeTransactionQuery)->select('id')` agar `total_revenue`, `payment_methods`, dan `total_receivables` selalu sinkron dengan transaksi terfilter non-`Dibatalkan`, menormalkan `search` dengan `LOWER(...) LIKE ?`, serta meneruskan `$baseQuery` ke [ServiceTurnaroundEvaluation.php](file:///c:/laragon/www/cuci-in/app/Services/Reports/ServiceTurnaroundEvaluation.php#L31-L45).
+  2. Terverifikasi melalui `test_report_summary_cards_follow_search_status_and_payment_filters` di [ReportExportTest.php](file:///c:/laragon/www/cuci-in/tests/Feature/ReportExportTest.php#L324-L482) dan suite penuh PHPUnit (`566 passed`, `3255 assertions`).
 
 ---
 

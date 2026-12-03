@@ -2,6 +2,7 @@
 
 namespace App\Services\Reports;
 
+use App\Enums\TransactionStatus;
 use App\Models\Payment;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -29,6 +30,7 @@ final class ValidPayments
     {
         return Payment::query()
             ->paid()
+            ->forActiveTransactions()
             ->whereBetween('paid_at', $range->toArray());
     }
 
@@ -39,6 +41,9 @@ final class ValidPayments
      */
     public static function applyTo(Builder $query): Builder
     {
-        return $query->whereIn('verification_status', Payment::PAID_STATUSES);
+        return $query->whereIn('verification_status', Payment::PAID_STATUSES)
+            ->whereHas('transaction', function ($transactionQuery): void {
+                $transactionQuery->where('status', '!=', TransactionStatus::Dibatalkan->value);
+            });
     }
 }

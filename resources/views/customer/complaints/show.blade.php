@@ -95,12 +95,6 @@
             </div>
         </div>
 
-        @if (session('status'))
-            <x-ui.alert variant="success" dismissible>
-                {{ session('status') }}
-            </x-ui.alert>
-        @endif
-
         {{-- Complaint Progress Stepper --}}
         <div class="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
             <h2 class="mb-6 text-xs font-bold uppercase tracking-wider text-slate-600">

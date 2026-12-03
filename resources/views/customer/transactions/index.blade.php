@@ -50,12 +50,6 @@
             </div>
         @endif
 
-        @if (session('status'))
-            <x-ui.alert variant="success" dismissible class="print:hidden">
-                {{ session('status') }}
-            </x-ui.alert>
-        @endif
-
         {{-- 4 Kartu Statistik Ringkasan Monolitik --}}
         <section aria-label="Ringkasan transaksi" class="grid grid-cols-2 overflow-hidden rounded-2xl border border-slate-200 bg-white lg:grid-cols-4 print:hidden">
             {{-- Kartu 1: Total Transaksi --}}
@@ -157,6 +151,8 @@
                             <option value="">Semua Pembayaran</option>
                             <option value="Lunas" @selected(request('status_pembayaran') === 'Lunas')>Lunas</option>
                             <option value="Belum Lunas" @selected(request('status_pembayaran') === 'Belum Lunas')>Belum Lunas</option>
+                            <option value="Perlu Refund" @selected(request('status_pembayaran') === 'Perlu Refund')>Perlu Refund</option>
+                            <option value="Dibatalkan" @selected(request('status_pembayaran') === 'Dibatalkan')>Dibatalkan</option>
                         </select>
                     </div>
 
@@ -271,7 +267,7 @@
 
                                         {{-- Status Pembayaran --}}
                                         <td class="py-3.5 px-4 whitespace-nowrap">
-                                            <x-ui.payment-badge :status="$isPaidOff ? 'Lunas' : ($hasDp ? 'DP' : 'Belum Bayar')" size="sm" />
+                                            <x-ui.payment-badge :status="$trx->payment_status" size="sm" />
                                         </td>
 
                                         {{-- Status Cucian --}}
@@ -339,7 +335,7 @@
                                         <p class="text-sm font-bold font-mono text-slate-900">
                                             <x-ui.money :value="$trx->total_amount" />
                                         </p>
-                                        <x-ui.payment-badge :status="$isPaidOff ? 'Lunas' : ($hasDp ? 'DP' : 'Belum Bayar')" size="sm" class="mt-1" />
+                                        <x-ui.payment-badge :status="$trx->payment_status" size="sm" class="mt-1" />
                                     </div>
                                 </div>
 
