@@ -1,172 +1,176 @@
 <x-layouts::app title="Laporan Operasional & Keuangan">
     <div class="space-y-6">
-        {{-- Header & Aksi Cepat --}}
-        <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        {{-- Header & Aksi Ekspor --}}
+        <div class="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
             <div>
-                <nav class="flex items-center gap-2 text-xs font-medium text-slate-500 mb-1">
-                    <a href="{{ route('admin.dashboard') }}" class="hover:text-brand-600 transition">Dashboard</a>
-                    <span class="text-slate-300">/</span>
-                    <span class="text-slate-700 font-semibold">Laporan Operasional</span>
+                <nav aria-label="Breadcrumb" class="mb-2 text-xs font-medium text-slate-500">
+                    <ol class="flex flex-wrap items-center gap-1.5">
+                        <li><span class="font-semibold text-brand-700">CUCI.IN</span></li>
+                        <li aria-hidden="true">/</li>
+                        <li>
+                            <a
+                                href="{{ route('admin.dashboard') }}"
+                                class="rounded transition hover:text-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+                            >
+                                Dashboard
+                            </a>
+                        </li>
+                        <li aria-hidden="true">/</li>
+                        <li>
+                            <span class="font-semibold text-slate-700" aria-current="page">Laporan Operasional</span>
+                        </li>
+                    </ol>
                 </nav>
                 <h1 class="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-                    Laporan Operasional & Keuangan
+                    Laporan Operasional &amp; Keuangan
                 </h1>
-                <p class="mt-1 text-sm text-slate-600">
+                <p class="mt-1.5 text-sm text-slate-600">
                     Rekapitulasi performa transaksi, omzet kasir, piutang, dan unduh dokumen siap cetak.
                 </p>
             </div>
 
             {{-- Kelompok Tombol Ekspor Multi-Format --}}
-            <div class="flex flex-wrap items-center gap-2">
-                {{-- Tombol Ekspor PDF Ringkas (DomPDF) --}}
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
                 <a
                     href="{{ route('admin.reports.export.pdf', request()->query()) }}"
                     target="_blank"
+                    rel="noopener noreferrer"
                     id="btn-export-pdf"
-                    class="inline-flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-bold text-rose-700 shadow-2xs transition hover:bg-rose-100 hover:border-rose-300"
+                    class="inline-flex min-h-10 pointer-coarse:min-h-11 items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-semibold text-rose-700 transition hover:border-rose-300 hover:bg-rose-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 sm:text-sm"
                     title="Cetak atau Unduh Dokumen Ringkasan PDF (DomPDF)"
                 >
-                    <svg class="size-4 shrink-0 text-rose-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 9h1m-1 4h6m-6 4h6" />
-                    </svg>
+                    <x-lucide-file-text class="size-4 shrink-0 text-rose-700" aria-hidden="true" />
                     <span>Cetak PDF</span>
                 </a>
 
-                {{-- Tombol Ekspor Spreadsheet Excel (.xls) --}}
                 <a
                     href="{{ route('admin.reports.export.excel', request()->query()) }}"
                     id="btn-export-excel"
-                    class="inline-flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs font-bold text-emerald-700 shadow-2xs transition hover:bg-emerald-100 hover:border-emerald-300"
+                    class="inline-flex min-h-10 pointer-coarse:min-h-11 items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs font-semibold text-emerald-700 transition hover:border-emerald-300 hover:bg-emerald-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 sm:text-sm"
                     title="Unduh Rekap Spreadsheet Excel (.xls)"
                 >
-                    <svg class="size-4 shrink-0 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M3 14h18m-9-4v8m-7 4h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                    </svg>
+                    <x-lucide-file-spreadsheet class="size-4 shrink-0 text-emerald-700" aria-hidden="true" />
                     <span>Ekspor Excel (.xls)</span>
                 </a>
 
-                {{-- Tombol Ekspor CSV Streaming (Dataset Besar Memory-Safe P9) --}}
                 <a
                     href="{{ route('admin.reports.export.csv', request()->query()) }}"
                     id="btn-export-csv"
-                    class="inline-flex items-center gap-2 rounded-xl border border-brand-200 bg-brand-50 px-3.5 py-2 text-xs font-bold text-brand-700 shadow-2xs transition hover:bg-brand-100 hover:border-brand-300"
-                    title="Aliran CSV Cepat Hemat Memori untuk Dataset Besar (Materi P9)"
+                    class="inline-flex min-h-10 pointer-coarse:min-h-11 items-center gap-2 rounded-xl border border-brand-200 bg-brand-50 px-3.5 py-2 text-xs font-semibold text-brand-700 transition hover:border-brand-300 hover:bg-brand-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 sm:text-sm"
+                    title="Aliran CSV cepat hemat memori untuk dataset besar"
                 >
-                    <svg class="size-4 shrink-0 text-brand-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-                    </svg>
+                    <x-lucide-download class="size-4 shrink-0 text-brand-700" aria-hidden="true" />
                     <span>CSV Streaming</span>
                 </a>
             </div>
         </div>
 
-        {{-- Kartu Metrik Ringkasan Kinerja (Agregasi SQL PostgreSQL/MySQL) --}}
-        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {{-- Omzet Masuk (Pendapatan Terverifikasi) --}}
-            <div class="relative overflow-hidden rounded-2xl border border-emerald-100 bg-white p-5 shadow-xs">
-                <div class="flex items-center justify-between">
-                    <p class="text-xs font-semibold uppercase tracking-wider text-emerald-700">Omzet Masuk</p>
-                    <div class="flex size-9 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700">
-                        <svg class="size-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                        </svg>
-                    </div>
+        {{-- Strip KPI Ringkasan Kinerja --}}
+        <section aria-label="Ringkasan kinerja keuangan" class="grid grid-cols-1 overflow-hidden rounded-2xl border border-slate-200 bg-white sm:grid-cols-2 xl:grid-cols-4">
+            <div class="border-b border-slate-200 p-4 sm:border-r sm:p-5 xl:border-b-0 xl:p-6">
+                <div class="flex items-center justify-between gap-2">
+                    <p class="text-sm font-medium text-slate-600">Omzet Masuk</p>
+                    <span class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700">
+                        <x-lucide-banknote class="size-4" aria-hidden="true" />
+                    </span>
                 </div>
-                <p class="mt-3 text-2xl font-extrabold tracking-tight text-slate-900">
+                <p class="mt-3 font-mono text-2xl font-bold tracking-tight tabular-nums text-emerald-700 sm:text-3xl">
                     Rp {{ number_format($summary['total_revenue'], 0, ',', '.') }}
                 </p>
-                <p class="mt-1 text-xs text-slate-500">
-                    Pembayaran lunas & terverifikasi
-                </p>
+                <p class="mt-1.5 text-xs text-slate-500">Pembayaran lunas &amp; terverifikasi</p>
             </div>
 
-            {{-- Total Tagihan Transaksi --}}
-            <div class="relative overflow-hidden rounded-2xl border border-brand-100 bg-white p-5 shadow-xs">
-                <div class="flex items-center justify-between">
-                    <p class="text-xs font-semibold uppercase tracking-wider text-brand-700">Nilai Tagihan Bruto</p>
-                    <div class="flex size-9 items-center justify-center rounded-xl bg-brand-100 text-brand-700">
-                        <svg class="size-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2zM10 8.5a.5.5 0 11-1 0 .5.5 0 011 0zm5 5a.5.5 0 11-1 0 .5.5 0 011 0z" />
-                        </svg>
-                    </div>
+            <div class="border-b border-slate-200 p-4 sm:p-5 xl:border-b-0 xl:border-r xl:p-6">
+                <div class="flex items-center justify-between gap-2">
+                    <p class="text-sm font-medium text-slate-600">Nilai Tagihan Bruto</p>
+                    <span class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-700">
+                        <x-lucide-receipt class="size-4" aria-hidden="true" />
+                    </span>
                 </div>
-                <p class="mt-3 text-2xl font-extrabold tracking-tight text-slate-900">
+                <p class="mt-3 font-mono text-2xl font-bold tracking-tight tabular-nums text-slate-900 sm:text-3xl">
                     Rp {{ number_format($summary['total_billed'], 0, ',', '.') }}
                 </p>
-                <p class="mt-1 text-xs text-slate-500">
-                    Akumulasi tagihan {{ number_format($summary['total_transactions']) }} transaksi
+                <p class="mt-1.5 text-xs text-slate-500">
+                    Akumulasi {{ number_format($summary['total_transactions'], 0, ',', '.') }} transaksi
                 </p>
             </div>
 
-            {{-- Piutang Belum Lunas --}}
-            <div class="relative overflow-hidden rounded-2xl border border-amber-100 bg-white p-5 shadow-xs">
-                <div class="flex items-center justify-between">
-                    <p class="text-xs font-semibold uppercase tracking-wider text-amber-700">Piutang Berjalan</p>
-                    <div class="flex size-9 items-center justify-center rounded-xl bg-amber-100 text-amber-700">
-                        <svg class="size-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-                        </svg>
-                    </div>
+            <div class="border-b border-slate-200 p-4 sm:border-b-0 sm:border-r sm:p-5 xl:p-6">
+                <div class="flex items-center justify-between gap-2">
+                    <p class="text-sm font-medium text-slate-600">Piutang Berjalan</p>
+                    <span class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-amber-50 text-amber-800">
+                        <x-lucide-alert-triangle class="size-4" aria-hidden="true" />
+                    </span>
                 </div>
-                <p class="mt-3 text-2xl font-extrabold tracking-tight text-slate-900">
+                <p class="mt-3 font-mono text-2xl font-bold tracking-tight tabular-nums text-amber-800 sm:text-3xl">
                     Rp {{ number_format($summary['total_receivables'], 0, ',', '.') }}
                 </p>
-                <p class="mt-1 text-xs text-slate-500">
-                    Sisa belum lunas / menunggu kasir
-                </p>
+                <p class="mt-1.5 text-xs text-slate-500">Sisa belum lunas / menunggu kasir</p>
             </div>
 
-            {{-- Rata-rata Nilai Nota (Average Ticket) --}}
-            <div class="relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs">
-                <div class="flex items-center justify-between">
-                    <p class="text-xs font-semibold uppercase tracking-wider text-slate-600">Rerata Per Nota</p>
-                    <div class="flex size-9 items-center justify-center rounded-xl bg-slate-100 text-slate-700">
-                        <svg class="size-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
-                        </svg>
-                    </div>
+            <div class="p-4 sm:p-5 xl:p-6">
+                <div class="flex items-center justify-between gap-2">
+                    <p class="text-sm font-medium text-slate-600">Rerata Per Nota</p>
+                    <span class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-700">
+                        <x-lucide-trending-up class="size-4" aria-hidden="true" />
+                    </span>
                 </div>
-                <p class="mt-3 text-2xl font-extrabold tracking-tight text-slate-900">
+                <p class="mt-3 font-mono text-2xl font-bold tracking-tight tabular-nums text-slate-900 sm:text-3xl">
                     Rp {{ number_format($summary['average_ticket'], 0, ',', '.') }}
                 </p>
-                <p class="mt-1 text-xs text-slate-500">
-                    Rerata omzet per pesanan cucian
-                </p>
+                <p class="mt-1.5 text-xs text-slate-500">Rerata nilai per pesanan cucian</p>
             </div>
-        </div>
+        </section>
 
-        {{-- Panel Filter Lanjutan (Tanggal, Status Pengerjaan, Status Bayar) --}}
-        <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs" x-data="{
-            setDateRange(type) {
-                const now = new Date();
-                const pad = (n) => String(n).padStart(2, '0');
-                const fmt = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+        {{-- Panel Filter Lanjutan --}}
+        <search
+            class="block rounded-2xl border border-slate-200 bg-white p-4 sm:p-5"
+            x-data="{
+                activePreset: null,
+                rangeFor(type) {
+                    const now = new Date();
+                    const pad = (n) => String(n).padStart(2, '0');
+                    const fmt = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 
-                let start = new Date();
-                let end = new Date();
+                    let start = new Date();
+                    let end = new Date();
 
-                if (type === 'today') {
-                    // hari ini
-                } else if (type === '7days') {
-                    start.setDate(now.getDate() - 6);
-                } else if (type === 'this_month') {
-                    start = new Date(now.getFullYear(), now.getMonth(), 1);
-                } else if (type === 'last_month') {
-                    start = new Date(now.getFullYear(), now.getMonth() - 1, 1);
-                    end = new Date(now.getFullYear(), now.getMonth(), 0);
+                    if (type === 'today') {
+                        // hari ini
+                    } else if (type === '7days') {
+                        start.setDate(now.getDate() - 6);
+                    } else if (type === 'this_month') {
+                        start = new Date(now.getFullYear(), now.getMonth(), 1);
+                    } else if (type === 'last_month') {
+                        start = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+                        end = new Date(now.getFullYear(), now.getMonth(), 0);
+                    }
+
+                    return { start: fmt(start), end: fmt(end) };
+                },
+                detectPreset() {
+                    const s = document.getElementById('input_start_date')?.value;
+                    const e = document.getElementById('input_end_date')?.value;
+                    this.activePreset = ['today', '7days', 'this_month', 'last_month'].find((t) => {
+                        const r = this.rangeFor(t);
+                        return r.start === s && r.end === e;
+                    }) ?? null;
+                },
+                setDateRange(type) {
+                    const r = this.rangeFor(type);
+                    document.getElementById('input_start_date').value = r.start;
+                    document.getElementById('input_end_date').value = r.end;
+                    this.activePreset = type;
                 }
-
-                document.getElementById('input_start_date').value = fmt(start);
-                document.getElementById('input_end_date').value = fmt(end);
-            }
-        }">
+            }"
+            x-init="detectPreset()"
+        >
             <form method="GET" action="{{ route('admin.reports.index') }}" class="space-y-4">
-                <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-                    {{-- Input Rentang Tanggal --}}
-                    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:w-2/5">
+                <div class="grid grid-cols-1 gap-4 xl:grid-cols-5">
+                    {{-- Rentang Tanggal --}}
+                    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:col-span-2">
                         <div>
-                            <label for="input_start_date" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
+                            <label for="input_start_date" class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-600">
                                 Dari Tanggal
                             </label>
                             <input
@@ -174,11 +178,12 @@
                                 id="input_start_date"
                                 name="start_date"
                                 value="{{ $filters['start_date']->format('Y-m-d') }}"
-                                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-brand-500 focus:ring-2 focus:ring-brand-200"
+                                @change="detectPreset()"
+                                class="min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-base text-slate-900 transition focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-500/20 sm:text-sm"
                             >
                         </div>
                         <div>
-                            <label for="input_end_date" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
+                            <label for="input_end_date" class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-600">
                                 Sampai Tanggal
                             </label>
                             <input
@@ -186,21 +191,22 @@
                                 id="input_end_date"
                                 name="end_date"
                                 value="{{ $filters['end_date']->format('Y-m-d') }}"
-                                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-brand-500 focus:ring-2 focus:ring-brand-200"
+                                @change="detectPreset()"
+                                class="min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-base text-slate-900 transition focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-500/20 sm:text-sm"
                             >
                         </div>
                     </div>
 
-                    {{-- Filter Status Cucian & Status Pembayaran --}}
-                    <div class="grid grid-cols-1 gap-3 sm:grid-cols-3 lg:w-3/5">
+                    {{-- Status Cucian, Status Bayar & Pencarian --}}
+                    <div class="grid grid-cols-1 gap-3 sm:grid-cols-3 xl:col-span-3">
                         <div>
-                            <label for="filter_status" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
+                            <label for="filter_status" class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-600">
                                 Status Cucian
                             </label>
                             <select
                                 id="filter_status"
                                 name="status"
-                                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-brand-500 focus:ring-2 focus:ring-brand-200"
+                                class="min-h-11 w-full rounded-xl border border-slate-300 bg-white py-2.5 pl-3.5 pr-8 text-base text-slate-900 transition focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-500/20 sm:text-sm"
                             >
                                 <option value="all">Semua Status</option>
                                 @foreach ($statuses as $status)
@@ -212,13 +218,13 @@
                         </div>
 
                         <div>
-                            <label for="filter_payment" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
+                            <label for="filter_payment" class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-600">
                                 Status Bayar
                             </label>
                             <select
                                 id="filter_payment"
                                 name="payment_status"
-                                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-brand-500 focus:ring-2 focus:ring-brand-200"
+                                class="min-h-11 w-full rounded-xl border border-slate-300 bg-white py-2.5 pl-3.5 pr-8 text-base text-slate-900 transition focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-500/20 sm:text-sm"
                             >
                                 <option value="all">Semua Status</option>
                                 <option value="Lunas" @selected($filters['payment_status'] === 'Lunas')>Lunas</option>
@@ -228,104 +234,134 @@
                         </div>
 
                         <div>
-                            <label for="filter_search" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
+                            <label for="filter_search" class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-600">
                                 Cari Nota / Nama
                             </label>
                             <input
-                                type="text"
+                                type="search"
                                 id="filter_search"
                                 name="search"
                                 value="{{ $filters['search'] }}"
+                                spellcheck="false"
+                                autocomplete="off"
+                                enterkeyhint="search"
                                 placeholder="TRX-XXXX / Nama..."
-                                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-brand-500 focus:ring-2 focus:ring-brand-200"
+                                class="min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-base text-slate-900 transition placeholder:text-slate-500 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-500/20 sm:text-sm"
                             >
                         </div>
                     </div>
                 </div>
 
-                {{-- Baris Shortcut Cepat & Tombol Aksi Filter --}}
-                <div class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3">
+                {{-- Preset Rentang & Tombol Terapkan --}}
+                <div class="flex flex-col gap-3 border-t border-slate-100 pt-3.5 sm:flex-row sm:items-center sm:justify-between">
                     <div class="flex flex-wrap items-center gap-1.5 text-xs">
-                        <span class="text-slate-500 font-medium mr-1">Preset Rentang:</span>
-                        <button type="button" @click="setDateRange('today')" class="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-slate-600 hover:bg-slate-100 font-medium">Hari Ini</button>
-                        <button type="button" @click="setDateRange('7days')" class="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-slate-600 hover:bg-slate-100 font-medium">7 Hari Terakhir</button>
-                        <button type="button" @click="setDateRange('this_month')" class="rounded-lg border border-brand-200 bg-brand-50/50 px-2.5 py-1 text-brand-700 hover:bg-brand-100 font-semibold">Bulan Ini</button>
-                        <button type="button" @click="setDateRange('last_month')" class="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-slate-600 hover:bg-slate-100 font-medium">Bulan Lalu</button>
+                        <span class="mr-1 font-medium text-slate-500">Preset Rentang:</span>
+                        <button
+                            type="button"
+                            @click="setDateRange('today')"
+                            :class="activePreset === 'today' ? 'border-brand-200 bg-brand-50/70 font-semibold text-brand-700 hover:bg-brand-100' : 'border-slate-200 bg-slate-50 font-medium text-slate-700 hover:bg-slate-100'"
+                            class="inline-flex min-h-9 pointer-coarse:min-h-11 cursor-pointer items-center rounded-lg border px-2.5 py-1 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+                        >
+                            Hari Ini
+                        </button>
+                        <button
+                            type="button"
+                            @click="setDateRange('7days')"
+                            :class="activePreset === '7days' ? 'border-brand-200 bg-brand-50/70 font-semibold text-brand-700 hover:bg-brand-100' : 'border-slate-200 bg-slate-50 font-medium text-slate-700 hover:bg-slate-100'"
+                            class="inline-flex min-h-9 pointer-coarse:min-h-11 cursor-pointer items-center rounded-lg border px-2.5 py-1 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+                        >
+                            7 Hari Terakhir
+                        </button>
+                        <button
+                            type="button"
+                            @click="setDateRange('this_month')"
+                            :class="activePreset === 'this_month' ? 'border-brand-200 bg-brand-50/70 font-semibold text-brand-700 hover:bg-brand-100' : 'border-slate-200 bg-slate-50 font-medium text-slate-700 hover:bg-slate-100'"
+                            class="inline-flex min-h-9 pointer-coarse:min-h-11 cursor-pointer items-center rounded-lg border px-2.5 py-1 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+                        >
+                            Bulan Ini
+                        </button>
+                        <button
+                            type="button"
+                            @click="setDateRange('last_month')"
+                            :class="activePreset === 'last_month' ? 'border-brand-200 bg-brand-50/70 font-semibold text-brand-700 hover:bg-brand-100' : 'border-slate-200 bg-slate-50 font-medium text-slate-700 hover:bg-slate-100'"
+                            class="inline-flex min-h-9 pointer-coarse:min-h-11 cursor-pointer items-center rounded-lg border px-2.5 py-1 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+                        >
+                            Bulan Lalu
+                        </button>
                     </div>
 
                     <div class="flex items-center gap-2">
-                        <a
-                            href="{{ route('admin.reports.index') }}"
-                            class="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 transition"
-                        >
+                        <x-ui.button :href="route('admin.reports.index')" variant="secondary" size="md" class="flex-1 whitespace-nowrap sm:flex-initial">
                             Reset
-                        </a>
-                        <button
-                            type="submit"
-                            id="btn-apply-filter"
-                            class="inline-flex items-center gap-1.5 rounded-xl bg-brand-600 px-4 py-2 text-xs font-bold text-white shadow-2xs hover:bg-brand-700 transition"
-                        >
-                            <svg class="size-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
-                            </svg>
-                            <span>Terapkan Filter</span>
-                        </button>
+                        </x-ui.button>
+                        <x-ui.button type="submit" id="btn-apply-filter" size="md" class="flex-1 whitespace-nowrap sm:flex-initial">
+                            <x-lucide-filter class="size-4 shrink-0" aria-hidden="true" />
+                            <span>Terapkan</span>
+                        </x-ui.button>
                     </div>
                 </div>
             </form>
-        </div>
+        </search>
 
         {{-- Evaluasi Durasi Operasional Laundry per Jenis Layanan (FR-31) --}}
-        <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs">
-            <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between border-b border-slate-100 pb-4 mb-4">
+        <section aria-labelledby="duration-eval-heading" class="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+            <div class="flex flex-col gap-3 border-b border-slate-100 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
                 <div>
-                    <h2 class="text-base font-bold text-slate-900">
+                    <h2 id="duration-eval-heading" class="text-base font-bold tracking-tight text-slate-900 sm:text-lg">
                         Evaluasi Durasi Operasional per Layanan (FR-31)
                     </h2>
-                    <p class="text-xs text-slate-500 mt-0.5">
+                    <p class="mt-0.5 text-xs text-slate-500 sm:text-sm">
                         Rerata durasi penyelesaian aktual dibandingkan estimasi durasi (Reguler vs Kilat).
                     </p>
                 </div>
-                <div class="flex items-center gap-3 text-xs">
-                    <span class="inline-flex items-center gap-1.5 rounded-lg bg-slate-100 px-3 py-1.5 font-semibold text-slate-700">
-                        Rerata Durasi: <strong class="text-brand-700">{{ $summary['overall_avg_duration_hours'] }} Jam</strong>
+
+                <div class="flex flex-wrap items-center gap-2 text-xs">
+                    <span class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 font-semibold text-slate-700">
+                        Rerata Durasi: <strong class="font-mono text-brand-700">{{ $summary['overall_avg_duration_hours'] }} Jam</strong>
                     </span>
-                    <span class="inline-flex items-center gap-1.5 rounded-lg bg-emerald-50 px-3 py-1.5 font-semibold text-emerald-700 border border-emerald-200">
-                        Ketepatan Waktu: <strong>{{ $summary['overall_on_time_percentage'] }}%</strong>
+                    <span class="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 font-semibold text-emerald-700">
+                        Ketepatan Waktu: <strong class="font-mono">{{ $summary['overall_on_time_percentage'] }}%</strong>
                     </span>
                 </div>
             </div>
 
             @if (! empty($summary['service_durations']))
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left text-xs">
-                        <thead>
-                            <tr class="border-b border-slate-100 text-slate-500 uppercase tracking-wider font-semibold">
-                                <th scope="col" class="pb-2.5">Layanan</th>
-                                <th scope="col" class="pb-2.5">Tipe Paket</th>
-                                <th scope="col" class="pb-2.5 text-center">Target Estimasi</th>
-                                <th scope="col" class="pb-2.5 text-center">Pesanan Selesai</th>
-                                <th scope="col" class="pb-2.5 text-center">Rerata Selesai</th>
-                                <th scope="col" class="pb-2.5 text-right">Ketepatan Waktu</th>
+                {{-- Tabel Evaluasi Desktop (>=md) --}}
+                <div
+                    tabindex="0"
+                    role="region"
+                    aria-labelledby="duration-eval-heading"
+                    class="hidden overflow-x-auto focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-600 md:block"
+                >
+                    <table class="w-full text-left text-sm">
+                        <caption class="sr-only">Evaluasi durasi penyelesaian per layanan</caption>
+                        <thead class="border-b border-slate-200/80 bg-slate-50/75 text-xs font-bold uppercase tracking-wider text-slate-600">
+                            <tr>
+                                <th scope="col" class="py-3 pl-5 pr-3">Layanan</th>
+                                <th scope="col" class="px-3 py-3">Tipe Paket</th>
+                                <th scope="col" class="px-3 py-3 text-center">Target Estimasi</th>
+                                <th scope="col" class="px-3 py-3 text-center">Pesanan Selesai</th>
+                                <th scope="col" class="px-3 py-3 text-center">Rerata Selesai</th>
+                                <th scope="col" class="py-3 pl-3 pr-5 text-right">Ketepatan Waktu</th>
                             </tr>
                         </thead>
-                        <tbody class="divide-y divide-slate-50 text-slate-700">
+                        <tbody class="divide-y divide-slate-100 text-slate-700">
                             @foreach ($summary['service_durations'] as $duration)
-                                <tr class="hover:bg-slate-50/80 transition">
-                                    <td class="py-2.5 font-medium text-slate-900">{{ $duration['service_name'] }}</td>
-                                    <td class="py-2.5">
+                                <tr class="transition hover:bg-brand-50/30">
+                                    <td class="py-3 pl-5 pr-3 font-semibold text-slate-900">{{ $duration['service_name'] }}</td>
+                                    <td class="px-3 py-3 whitespace-nowrap">
                                         @if ($duration['is_express'])
-                                            <span class="inline-flex items-center rounded-md bg-amber-50 px-2 py-0.5 text-2xs font-bold text-amber-700 border border-amber-200">Kilat / Express</span>
+                                            <x-ui.badge tone="warning" size="xs">Kilat / Express</x-ui.badge>
                                         @else
-                                            <span class="inline-flex items-center rounded-md bg-slate-100 px-2 py-0.5 text-2xs font-medium text-slate-600">Reguler</span>
+                                            <x-ui.badge tone="neutral" size="xs">Reguler</x-ui.badge>
                                         @endif
                                     </td>
-                                    <td class="py-2.5 text-center font-semibold text-slate-800">{{ $duration['target_hours'] }} Jam</td>
-                                    <td class="py-2.5 text-center text-slate-600">{{ $duration['completed_count'] }} pesanan</td>
-                                    <td class="py-2.5 text-center font-bold {{ $duration['avg_duration_hours'] <= $duration['target_hours'] ? 'text-emerald-600' : 'text-rose-600' }}">
+                                    <td class="px-3 py-3 text-center font-mono font-semibold text-slate-800">{{ $duration['target_hours'] }} Jam</td>
+                                    <td class="px-3 py-3 text-center text-xs text-slate-600">{{ $duration['completed_count'] }} pesanan</td>
+                                    <td class="px-3 py-3 text-center font-mono font-bold {{ $duration['avg_duration_hours'] <= $duration['target_hours'] ? 'text-emerald-700' : 'text-rose-700' }}">
                                         {{ $duration['avg_duration_hours'] }} Jam
                                     </td>
-                                    <td class="py-2.5 text-right font-bold {{ $duration['on_time_percentage'] >= 80 ? 'text-emerald-700' : 'text-amber-700' }}">
+                                    <td class="py-3 pl-3 pr-5 text-right font-mono font-bold {{ $duration['on_time_percentage'] >= 80 ? 'text-emerald-700' : 'text-amber-800' }}">
                                         {{ $duration['on_time_percentage'] }}%
                                     </td>
                                 </tr>
@@ -333,184 +369,265 @@
                         </tbody>
                     </table>
                 </div>
-            @else
-                <p class="text-xs text-slate-500 italic text-center py-4">Belum ada data cucian selesai pada rentang tanggal ini.</p>
-            @endif
-        </div>
 
-        {{-- Tabel Pratinjau Transaksi Operasional --}}
-        <div class="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-xs">
-            <div class="flex flex-col gap-2 border-b border-slate-100 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+                {{-- Kartu Evaluasi Mobile (<md) --}}
+                <div class="divide-y divide-slate-100 md:hidden">
+                    @foreach ($summary['service_durations'] as $duration)
+                        <div class="space-y-2.5 p-4">
+                            <div class="flex items-start justify-between gap-2">
+                                <p class="font-bold text-slate-900 text-sm">{{ $duration['service_name'] }}</p>
+                                @if ($duration['is_express'])
+                                    <x-ui.badge tone="warning" size="xs" class="shrink-0">Kilat / Express</x-ui.badge>
+                                @else
+                                    <x-ui.badge tone="neutral" size="xs" class="shrink-0">Reguler</x-ui.badge>
+                                @endif
+                            </div>
+                            <div class="grid grid-cols-2 gap-2 rounded-xl border border-slate-200/80 bg-slate-50/70 p-2.5 text-xs">
+                                <div>
+                                    <span class="block text-slate-500">Target vs Aktual</span>
+                                    <span class="font-mono font-bold text-slate-800">{{ $duration['target_hours'] }}j</span>
+                                    <span class="text-slate-500"> / </span>
+                                    <span class="font-mono font-bold {{ $duration['avg_duration_hours'] <= $duration['target_hours'] ? 'text-emerald-700' : 'text-rose-700' }}">
+                                        {{ $duration['avg_duration_hours'] }}j
+                                    </span>
+                                </div>
+                                <div class="text-right">
+                                    <span class="block text-slate-500">{{ $duration['completed_count'] }} selesai</span>
+                                    <span class="font-mono font-bold {{ $duration['on_time_percentage'] >= 80 ? 'text-emerald-700' : 'text-amber-800' }}">
+                                        {{ $duration['on_time_percentage'] }}% tepat waktu
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+            @else
+                <p class="px-4 py-8 text-center text-sm text-slate-500">
+                    Belum ada data cucian selesai pada rentang tanggal ini.
+                </p>
+            @endif
+        </section>
+
+        {{-- Pratinjau Data Transaksi Operasional --}}
+        <section aria-labelledby="reports-tx-heading" class="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+            <div class="flex flex-col gap-3 border-b border-slate-100 p-4 sm:p-5 lg:flex-row lg:items-center lg:justify-between">
                 <div>
-                    <h2 class="text-base font-bold text-slate-900">
+                    <h2 id="reports-tx-heading" class="text-base font-bold tracking-tight text-slate-900 sm:text-lg">
                         Pratinjau Data Transaksi Operasional
                     </h2>
-                    <p class="text-xs text-slate-500">
-                        Menampilkan {{ $transactions->firstItem() ?? 0 }} - {{ $transactions->lastItem() ?? 0 }} dari total {{ $transactions->total() }} pesanan.
+                    <p class="mt-0.5 text-xs text-slate-500 sm:text-sm">
+                        Menampilkan {{ $transactions->firstItem() ?? 0 }} &ndash; {{ $transactions->lastItem() ?? 0 }} dari total {{ $transactions->total() }} pesanan.
                     </p>
                 </div>
 
-                {{-- Status Pembayaran Badge Info --}}
-                <div class="flex items-center gap-3 text-xs">
+                {{-- Rekap Metode Pembayaran --}}
+                <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs">
                     <span class="inline-flex items-center gap-1.5 text-slate-600">
-                        <span class="size-2 rounded-full bg-brand-700"></span> Tunai: Rp {{ number_format($summary['payment_methods']['Tunai'], 0, ',', '.') }}
+                        <span class="size-2 shrink-0 rounded-full bg-brand-700" aria-hidden="true"></span>
+                        <span>Tunai: <strong class="font-mono text-slate-900">Rp {{ number_format($summary['payment_methods']['Tunai'], 0, ',', '.') }}</strong></span>
                     </span>
                     <span class="inline-flex items-center gap-1.5 text-slate-600">
-                        <span class="size-2 rounded-full bg-brand-400"></span> QRIS: Rp {{ number_format($summary['payment_methods']['QRIS'], 0, ',', '.') }}
+                        <span class="size-2 shrink-0 rounded-full bg-brand-400" aria-hidden="true"></span>
+                        <span>QRIS: <strong class="font-mono text-slate-900">Rp {{ number_format($summary['payment_methods']['QRIS'], 0, ',', '.') }}</strong></span>
                     </span>
                     <span class="inline-flex items-center gap-1.5 text-slate-600">
-                        <span class="size-2 rounded-full bg-slate-400"></span> Transfer: Rp {{ number_format($summary['payment_methods']['Transfer'], 0, ',', '.') }}
+                        <span class="size-2 shrink-0 rounded-full bg-slate-500" aria-hidden="true"></span>
+                        <span>Transfer: <strong class="font-mono text-slate-900">Rp {{ number_format($summary['payment_methods']['Transfer'], 0, ',', '.') }}</strong></span>
                     </span>
                 </div>
             </div>
 
-            <div class="overflow-x-auto">
-                <table class="w-full text-left text-sm text-slate-600">
-                    <thead class="border-b border-slate-100 bg-slate-50/80 text-xs font-bold uppercase tracking-wider text-slate-500">
-                        <tr>
-                            <th scope="col" class="px-5 py-3">No. Nota</th>
-                            <th scope="col" class="px-4 py-3">Tanggal</th>
-                            <th scope="col" class="px-4 py-3">Pelanggan</th>
-                            <th scope="col" class="px-4 py-3">Layanan</th>
-                            <th scope="col" class="px-4 py-3 text-center">Status Cucian</th>
-                            <th scope="col" class="px-4 py-3 text-center">Status Bayar</th>
-                            <th scope="col" class="px-5 py-3 text-right">Total Tagihan</th>
-                            <th scope="col" class="px-4 py-3 text-center">Aksi</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-slate-100">
-                        @forelse ($transactions as $tx)
-                            <tr class="hover:bg-slate-50/60 transition">
-                                {{-- Kode Transaksi --}}
-                                <td class="px-5 py-3.5 whitespace-nowrap">
-                                    <div class="font-bold text-slate-900">
-                                        {{ $tx->transaction_code }}
-                                    </div>
-                                    <div class="text-xs text-slate-500">
-                                        Kasir: {{ $tx->creator?->name ?? 'Staf' }}
-                                    </div>
-                                </td>
-
-                                {{-- Tanggal Masuk --}}
-                                <td class="px-4 py-3.5 whitespace-nowrap">
-                                    <div class="text-xs font-medium text-slate-800">
-                                        {{ $tx->created_at->format('d M Y') }}
-                                    </div>
-                                    <div class="text-xs text-slate-500">
-                                        {{ $tx->created_at->format('H:i') }} WIB
-                                    </div>
-                                </td>
-
-                                {{-- Pelanggan --}}
-                                <td class="px-4 py-3.5 whitespace-nowrap">
-                                    <div class="font-semibold text-slate-800">
-                                        {{ $tx->customer?->name ?? 'Pelanggan Umum' }}
-                                    </div>
-                                    <div class="text-xs text-slate-500">
-                                        {{ $tx->customer?->phone ?? '-' }}
-                                    </div>
-                                </td>
-
-                                {{-- Layanan & Qty --}}
-                                <td class="px-4 py-3.5">
-                                    <div class="text-xs text-slate-800 max-w-xs truncate" title="{{ $tx->details->map(fn($d) => ($d->service?->name ?? 'Layanan').' ('.number_format((float) $d->weight, 2, ',', '.').' '.($d->service?->unit === 'meter' ? 'm²' : ($d->service?->unit ?? 'kg')).')')->implode(', ') }}">
-                                        @if ($tx->details->isNotEmpty())
-                                            @php
-                                                $firstDetail = $tx->details->first();
-                                            @endphp
-                                            {{ $firstDetail->service?->name ?? 'Layanan' }}
-                                            <span class="font-semibold text-brand-600">({{ number_format((float) $firstDetail->weight, 2, ',', '.') }} {{ $firstDetail->service?->unit === 'meter' ? 'm²' : ($firstDetail->service?->unit ?? 'kg') }})</span>
-                                            @if ($tx->details->count() > 1)
-                                                <span class="text-slate-500 text-xs">+{{ $tx->details->count() - 1 }} lainnya</span>
-                                            @endif
-                                        @else
-                                            <span class="text-slate-400">-</span>
-                                        @endif
-                                    </div>
-                                </td>
-
-                                {{-- Status Cucian --}}
-                                <td class="px-4 py-3.5 whitespace-nowrap text-center">
-                                    @php
-                                        $statusClass = match ($tx->status->value ?? (string) $tx->status) {
-                                            'Diterima' => 'bg-slate-100 text-slate-700 border-slate-200',
-                                            'Dicuci' => 'bg-sky-50 text-sky-700 border-sky-200',
-                                            'Dikeringkan' => 'bg-brand-50 text-brand-700 border-brand-200',
-                                            'Disetrika' => 'bg-amber-50 text-amber-700 border-amber-200',
-                                            'Siap Diambil' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
-                                            'Selesai' => 'bg-emerald-100 text-emerald-800 border-emerald-300 font-bold',
-                                            'Dibatalkan' => 'bg-rose-50 text-rose-700 border-rose-200',
-                                            default => 'bg-slate-100 text-slate-700 border-slate-200',
-                                        };
-                                    @endphp
-                                    <span class="inline-flex rounded-full border px-2.5 py-0.5 text-xs font-semibold {{ $statusClass }}">
-                                        {{ $tx->status->value ?? $tx->status }}
-                                    </span>
-                                </td>
-
-                                {{-- Status Pembayaran --}}
-                                <td class="px-4 py-3.5 whitespace-nowrap text-center">
-                                    @php
-                                        $payClass = match ($tx->payment_status) {
-                                            'Lunas' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
-                                            'DP' => 'bg-amber-50 text-amber-700 border-amber-200',
-                                            default => 'bg-rose-50 text-rose-700 border-rose-200',
-                                        };
-                                    @endphp
-                                    <span class="inline-flex rounded-full border px-2.5 py-0.5 text-xs font-semibold {{ $payClass }}">
-                                        {{ $tx->payment_status }}
-                                    </span>
-                                </td>
-
-                                {{-- Total Tagihan --}}
-                                <td class="px-5 py-3.5 whitespace-nowrap text-right">
-                                    <div class="font-bold text-slate-900">
-                                        Rp {{ number_format($tx->total_amount, 0, ',', '.') }}
-                                    </div>
-                                    @if ($tx->remaining_amount > 0)
-                                        <div class="text-xs text-rose-600 font-medium">
-                                            Sisa: Rp {{ number_format($tx->remaining_amount, 0, ',', '.') }}
+            @if ($transactions->isEmpty())
+                <div class="p-8 text-center sm:p-12">
+                    <div class="mx-auto flex size-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-500">
+                        <x-lucide-file-search class="size-6" aria-hidden="true" />
+                    </div>
+                    <h3 class="mt-3 text-sm font-bold text-slate-900 sm:text-base">Tidak ada transaksi ditemukan</h3>
+                    <p class="mt-1 text-xs text-slate-500 sm:text-sm">Coba ubah rentang tanggal atau bersihkan filter pencarian.</p>
+                </div>
+            @else
+                {{-- Tabel Desktop (>=xl) --}}
+                <div
+                    tabindex="0"
+                    role="region"
+                    aria-labelledby="reports-tx-heading"
+                    class="hidden overflow-x-auto focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-600 xl:block"
+                >
+                    <table class="w-full text-left text-sm text-slate-600">
+                        <caption class="sr-only">Pratinjau data transaksi operasional</caption>
+                        <thead class="border-b border-slate-200/80 bg-slate-50/75 text-xs font-bold uppercase tracking-wider text-slate-600">
+                            <tr>
+                                <th scope="col" class="py-3.5 pl-4 pr-2.5">No. Nota</th>
+                                <th scope="col" class="px-2.5 py-3.5">Tanggal</th>
+                                <th scope="col" class="px-2.5 py-3.5">Pelanggan</th>
+                                <th scope="col" class="px-2.5 py-3.5">Layanan</th>
+                                <th scope="col" class="px-2.5 py-3.5 text-center">Status</th>
+                                <th scope="col" class="px-2.5 py-3.5 text-center">Bayar</th>
+                                <th scope="col" class="px-2.5 py-3.5 text-right">Total</th>
+                                <th scope="col" class="py-3.5 pl-2.5 pr-4 text-right">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100">
+                            @foreach ($transactions as $tx)
+                                <tr class="transition hover:bg-brand-50/30">
+                                    {{-- Kode Transaksi --}}
+                                    <td class="whitespace-nowrap py-3.5 pl-4 pr-2.5">
+                                        <a
+                                            href="{{ route('admin.transactions.show', $tx) }}"
+                                            class="font-mono font-bold text-brand-700 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+                                        >
+                                            {{ $tx->transaction_code }}
+                                        </a>
+                                        <div class="mt-0.5 text-xs text-slate-500">
+                                            Kasir: {{ $tx->creator?->name ?? 'Staf' }}
                                         </div>
-                                    @endif
-                                </td>
+                                    </td>
 
-                                {{-- Aksi --}}
-                                <td class="px-4 py-3.5 whitespace-nowrap text-center">
+                                    {{-- Tanggal Masuk --}}
+                                    <td class="whitespace-nowrap px-2.5 py-3.5">
+                                        <div class="text-xs font-medium text-slate-800">
+                                            {{ $tx->created_at->format('d M Y') }}
+                                        </div>
+                                        <div class="text-xs text-slate-500">
+                                            {{ $tx->created_at->format('H:i') }} WIB
+                                        </div>
+                                    </td>
+
+                                    {{-- Pelanggan --}}
+                                    <td class="max-w-[140px] px-2.5 py-3.5">
+                                        <div class="truncate font-semibold text-slate-900">
+                                            {{ $tx->customer?->name ?? 'Pelanggan Umum' }}
+                                        </div>
+                                        <div class="text-xs tabular-nums text-slate-500">
+                                            {{ $tx->customer?->phone ?? '-' }}
+                                        </div>
+                                    </td>
+
+                                    {{-- Layanan & Qty --}}
+                                    <td class="max-w-[165px] px-2.5 py-3.5">
+                                        <div
+                                            class="truncate text-xs text-slate-800"
+                                            title="{{ $tx->details->map(fn ($d) => ($d->service?->name ?? 'Layanan') . ' (' . number_format((float) $d->weight, 2, ',', '.') . ' ' . ($d->service?->unit === 'meter' ? 'm²' : ($d->service?->unit ?? 'kg')) . ')')->implode(', ') }}"
+                                        >
+                                            @if ($tx->details->isNotEmpty())
+                                                @php $firstDetail = $tx->details->first(); @endphp
+                                                {{ $firstDetail->service?->name ?? 'Layanan' }}
+                                                <span class="font-semibold text-brand-700">({{ number_format((float) $firstDetail->weight, 2, ',', '.') }} {{ $firstDetail->service?->unit === 'meter' ? 'm²' : ($firstDetail->service?->unit ?? 'kg') }})</span>
+                                                @if ($tx->details->count() > 1)
+                                                    <span class="text-xs text-slate-500">+{{ $tx->details->count() - 1 }} lainnya</span>
+                                                @endif
+                                            @else
+                                                <span class="text-slate-500">-</span>
+                                            @endif
+                                        </div>
+                                    </td>
+
+                                    {{-- Status Cucian --}}
+                                    <td class="whitespace-nowrap px-2.5 py-3.5 text-center">
+                                        <x-ui.status-badge :status="$tx->status" size="sm" />
+                                    </td>
+
+                                    {{-- Status Pembayaran --}}
+                                    <td class="whitespace-nowrap px-2.5 py-3.5 text-center">
+                                        <x-ui.payment-badge :status="$tx->payment_status" size="sm" />
+                                    </td>
+
+                                    {{-- Total Tagihan --}}
+                                    <td class="whitespace-nowrap px-2.5 py-3.5 text-right font-mono">
+                                        <div class="font-bold tabular-nums text-slate-900">
+                                            Rp {{ number_format($tx->total_amount, 0, ',', '.') }}
+                                        </div>
+                                        @if ($tx->remaining_amount > 0)
+                                            <div class="text-xs font-medium text-rose-700">
+                                                Sisa: Rp {{ number_format($tx->remaining_amount, 0, ',', '.') }}
+                                            </div>
+                                        @endif
+                                    </td>
+
+                                    {{-- Aksi --}}
+                                    <td class="whitespace-nowrap py-3.5 pl-2.5 pr-4 text-right">
+                                        <x-ui.button :href="route('admin.transactions.show', $tx)" variant="soft" size="xs">
+                                            <span>Detail</span>
+                                            <x-lucide-chevron-right class="size-3.5" aria-hidden="true" />
+                                        </x-ui.button>
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+
+                {{-- Kartu Mobile & Tablet (<xl) --}}
+                <div class="divide-y divide-slate-100 xl:hidden">
+                    @foreach ($transactions as $tx)
+                        <div class="space-y-3 p-4 sm:p-5">
+                            <div class="flex items-start justify-between gap-2.5">
+                                <div class="min-w-0">
                                     <a
                                         href="{{ route('admin.transactions.show', $tx) }}"
-                                        class="inline-flex items-center gap-1 text-xs font-semibold text-brand-600 hover:text-brand-800 transition"
-                                        title="Buka rincian transaksi"
+                                        class="inline-block rounded font-mono text-sm font-bold text-brand-700 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
                                     >
-                                        <span>Detail</span>
-                                        <svg class="size-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
-                                        </svg>
+                                        {{ $tx->transaction_code }}
                                     </a>
-                                </td>
-                            </tr>
-                        @empty
-                            <tr>
-                                <td colspan="8" class="px-5 py-12 text-center text-slate-500">
-                                    <div class="mx-auto flex size-12 items-center justify-center rounded-full bg-slate-100 text-slate-400 mb-3">
-                                        <svg class="size-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                                        </svg>
-                                    </div>
-                                    <p class="font-semibold text-slate-800">Tidak ada transaksi ditemukan</p>
-                                    <p class="text-xs text-slate-500 mt-0.5">Coba ubah rentang tanggal atau bersihkan filter pencarian.</p>
-                                </td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
-            </div>
+                                    <p class="mt-0.5 text-xs text-slate-500">
+                                        {{ $tx->created_at->format('d M Y, H:i') }} WIB &middot; Kasir: {{ $tx->creator?->name ?? 'Staf' }}
+                                    </p>
+                                </div>
 
-            {{-- Pagination Navigasi --}}
-            @if ($transactions->hasPages())
-                <div class="border-t border-slate-100 px-5 py-4">
-                    {{ $transactions->links() }}
+                                <div class="flex shrink-0 flex-wrap items-center justify-end gap-1.5">
+                                    <x-ui.status-badge :status="$tx->status" size="sm" />
+                                </div>
+                            </div>
+
+                            <div class="rounded-xl border border-slate-200/80 bg-slate-50/70 px-3 py-2 text-xs">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="truncate font-semibold text-slate-900">{{ $tx->customer?->name ?? 'Pelanggan Umum' }}</span>
+                                    <span class="shrink-0 font-mono text-slate-600">{{ $tx->customer?->phone ?? '-' }}</span>
+                                </div>
+                                <p class="mt-1 truncate text-slate-600">
+                                    @if ($tx->details->isNotEmpty())
+                                        @php $firstDetail = $tx->details->first(); @endphp
+                                        {{ $firstDetail->service?->name ?? 'Layanan' }}
+                                        <span class="font-semibold text-brand-700">({{ number_format((float) $firstDetail->weight, 2, ',', '.') }} {{ $firstDetail->service?->unit === 'meter' ? 'm²' : ($firstDetail->service?->unit ?? 'kg') }})</span>
+                                        @if ($tx->details->count() > 1)
+                                            <span class="text-slate-500">+{{ $tx->details->count() - 1 }} lainnya</span>
+                                        @endif
+                                    @else
+                                        Tanpa rincian layanan
+                                    @endif
+                                </p>
+                            </div>
+
+                            <div class="flex items-center justify-between gap-2 border-t border-slate-100 pt-2.5">
+                                <div>
+                                    <div class="flex flex-wrap items-center gap-1.5">
+                                        <span class="font-mono text-sm font-bold tabular-nums text-slate-900">
+                                            Rp {{ number_format($tx->total_amount, 0, ',', '.') }}
+                                        </span>
+                                        <x-ui.payment-badge :status="$tx->payment_status" size="sm" />
+                                    </div>
+                                    @if ($tx->remaining_amount > 0)
+                                        <p class="mt-0.5 text-xs font-medium text-rose-700">
+                                            Sisa: Rp {{ number_format($tx->remaining_amount, 0, ',', '.') }}
+                                        </p>
+                                    @endif
+                                </div>
+
+                                <x-ui.button :href="route('admin.transactions.show', $tx)" variant="soft" size="sm" class="shrink-0">
+                                    <span>Detail</span>
+                                    <x-lucide-chevron-right class="size-3.5" aria-hidden="true" />
+                                </x-ui.button>
+                            </div>
+                        </div>
+                    @endforeach
                 </div>
+
+                @if ($transactions->hasPages())
+                    <div class="border-t border-slate-100 bg-slate-50/50 px-4 py-3.5 sm:px-5">
+                        {{ $transactions->links() }}
+                    </div>
+                @endif
             @endif
-        </div>
+        </section>
     </div>
 </x-layouts::app>
