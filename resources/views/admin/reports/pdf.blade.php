@@ -157,6 +157,11 @@
             color: #9f1239;
         }
 
+        .badge-batal {
+            background-color: #f1f5f9;
+            color: #475569;
+        }
+
         /* Tanda Tangan & Pengesahan */
         .signature-table {
             width: 100%;
@@ -279,7 +284,8 @@
                         @php
                             $payBadgeClass = match ($tx->payment_status) {
                                 'Lunas' => 'badge-lunas',
-                                'DP' => 'badge-dp',
+                                'DP', 'Perlu Refund' => 'badge-dp',
+                                'Dibatalkan' => 'badge-batal',
                                 default => 'badge-belum',
                             };
                         @endphp

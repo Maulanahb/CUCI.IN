@@ -417,6 +417,14 @@
                     <div class="pt-0.5 text-xs font-medium text-emerald-700">
                         Tagihan telah lunas. Kamu bisa langsung mengambil pakaian tanpa transaksi tambahan.
                     </div>
+                @elseif ($paymentSummary['status'] === 'Perlu Refund')
+                    <div class="pt-0.5 text-xs font-medium text-amber-800">
+                        Transaksi dibatalkan. Tercatat pembayaran Rp {{ number_format($paymentSummary['total_paid'], 0, ',', '.') }} yang perlu diproses pengembalian dana oleh kasir.
+                    </div>
+                @elseif ($paymentSummary['status'] === 'Dibatalkan')
+                    <div class="pt-0.5 text-xs text-slate-500">
+                        Transaksi dibatalkan dan tidak memiliki tagihan aktif.
+                    </div>
                 @endif
 
                 @if ($paymentSummary['latest_payment'])

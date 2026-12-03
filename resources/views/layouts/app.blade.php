@@ -64,8 +64,21 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
         <meta name="csrf-token" content="{{ csrf_token() }}">
+        <meta name="robots" content="{{ $robots ?? 'noindex, nofollow' }}">
+        @isset($description)
+            <meta name="description" content="{{ $description }}">
+        @endisset
+        @isset($canonical)
+            <link rel="canonical" href="{{ $canonical }}">
+        @endisset
 
-        <title>{{ isset($title) ? $title.' — ' : '' }}{{ config('app.name') }}</title>
+        @php
+            $brandName = config('app.name', 'CUCI.IN');
+            if ($brandName === 'Laravel' || blank($brandName)) {
+                $brandName = 'CUCI.IN';
+            }
+        @endphp
+        <title>{{ isset($title) ? $title.' — ' : '' }}{{ $brandName }}</title>
 
         @fonts
         @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -148,7 +161,7 @@
                 <div class="mx-auto flex h-16 w-full max-w-7xl items-center gap-3 px-4 sm:px-6">
                     <x-app-logo class="size-8 shrink-0 lg:hidden" />
 
-                    <h1 class="min-w-0 truncate text-base font-semibold text-slate-900 sm:text-lg">{{ $title ?? config('app.name') }}</h1>
+                    <p class="min-w-0 truncate text-base font-semibold text-slate-900 sm:text-lg">{{ $title ?? $brandName }}</p>
 
                     @isset($actions)
                         <div class="ml-auto flex items-center gap-2">{{ $actions }}</div>
@@ -158,7 +171,7 @@
 
             <main id="main-content" class="mx-auto w-full max-w-7xl flex-1 p-4 pb-[calc(5.5rem+env(safe-area-inset-bottom))] sm:p-6 sm:pb-[calc(5.5rem+env(safe-area-inset-bottom))] lg:pb-6">
                 @if (session('status'))
-                    <x-ui.alert variant="success" dismissible class="mb-5 shadow-2xs">
+                    <x-ui.alert variant="success" dismissible class="mb-5 shadow-2xs print:hidden">
                         {{ session('status') }}
                     </x-ui.alert>
                 @endif

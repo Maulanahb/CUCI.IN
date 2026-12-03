@@ -7,7 +7,8 @@
 @php
     $tone = match ($status) {
         'Lunas' => 'success',
-        'DP' => 'warning',
+        'DP', 'Perlu Refund' => 'warning',
+        'Dibatalkan' => 'neutral',
         default => 'danger',
     };
 @endphp

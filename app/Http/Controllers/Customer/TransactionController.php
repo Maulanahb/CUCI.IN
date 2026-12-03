@@ -132,9 +132,17 @@ class TransactionController extends Controller
             $paidSql = 'COALESCE((SELECT SUM(amount) FROM payments WHERE payments.transaction_id = transactions.id AND payments.verification_status IN (?, ?)), 0)';
 
             if ($statusPembayaran === 'Lunas') {
-                $query->whereRaw("{$paidSql} >= transactions.total_amount", Payment::PAID_STATUSES);
+                $query->where('status', '!=', TransactionStatus::Dibatalkan->value)
+                    ->whereRaw("{$paidSql} >= transactions.total_amount", Payment::PAID_STATUSES);
             } elseif ($statusPembayaran === 'Belum Lunas') {
-                $query->whereRaw("{$paidSql} < transactions.total_amount", Payment::PAID_STATUSES);
+                $query->where('status', '!=', TransactionStatus::Dibatalkan->value)
+                    ->whereRaw("{$paidSql} < transactions.total_amount", Payment::PAID_STATUSES);
+            } elseif ($statusPembayaran === 'Perlu Refund') {
+                $query->where('status', TransactionStatus::Dibatalkan->value)
+                    ->whereRaw("{$paidSql} > 0", Payment::PAID_STATUSES);
+            } elseif ($statusPembayaran === 'Dibatalkan') {
+                $query->where('status', TransactionStatus::Dibatalkan->value)
+                    ->whereRaw("{$paidSql} = 0", Payment::PAID_STATUSES);
             }
         }
 

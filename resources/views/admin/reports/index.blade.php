@@ -230,6 +230,8 @@
                                 <option value="Lunas" @selected($filters['payment_status'] === 'Lunas')>Lunas</option>
                                 <option value="DP" @selected($filters['payment_status'] === 'DP')>DP (Sebagian)</option>
                                 <option value="Belum Bayar" @selected($filters['payment_status'] === 'Belum Bayar')>Belum Bayar</option>
+                                <option value="Perlu Refund" @selected($filters['payment_status'] === 'Perlu Refund')>Perlu Refund</option>
+                                <option value="Dibatalkan" @selected($filters['payment_status'] === 'Dibatalkan')>Dibatalkan</option>
                             </select>
                         </div>
 

@@ -125,14 +125,24 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Outlet Contact Configuration
+    | Outlet Contact & SEO Canonical Configuration
     |--------------------------------------------------------------------------
     |
     | Nomor WhatsApp resmi kasir/outlet untuk tautan bantuan pelanggan
-    | pada halaman pelacakan publik (wa.me format internasional tanpa '+').
+    | pada halaman pelacakan publik (wa.me format internasional tanpa '+'),
+    | serta domain kanonik & data alamat mitra opsional untuk SEO/Schema.
     |
     */
 
+    'canonical_url' => rtrim((string) env('APP_CANONICAL_URL', 'https://portal-cuciin.web.id'), '/'),
+
     'outlet_whatsapp' => env('OUTLET_WHATSAPP_NUMBER', '6282140800577'),
+
+    // TODO: Isi OUTLET_ADDRESS, OUTLET_CITY, OUTLET_PROVINCE, OUTLET_POSTAL_CODE
+    // di .env saat mitra outlet fisik tersedia untuk mengaktifkan schema LaundryOrDryCleaner.
+    'outlet_address' => env('OUTLET_ADDRESS'),
+    'outlet_city' => env('OUTLET_CITY'),
+    'outlet_province' => env('OUTLET_PROVINCE'),
+    'outlet_postal_code' => env('OUTLET_POSTAL_CODE'),
 
 ];

@@ -4,6 +4,7 @@ namespace App\Services\Reports;
 
 use App\Enums\TransactionStatus;
 use App\Models\Transaction;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 
 class ServiceTurnaroundEvaluation
@@ -11,6 +12,7 @@ class ServiceTurnaroundEvaluation
     /**
      * Hitung evaluasi durasi penyelesaian cucian per jenis layanan (FR-31).
      *
+     * @param  Builder<Transaction>|null  $baseQuery
      * @return array{
      *     evaluations: array<int, array{
      *         service_id: int,
@@ -26,17 +28,20 @@ class ServiceTurnaroundEvaluation
      *     overall_on_time_percentage: float
      * }
      */
-    public function evaluate(Carbon $startDate, Carbon $endDate): array
+    public function evaluate(Carbon $startDate, Carbon $endDate, ?Builder $baseQuery = null): array
     {
         $completedStatuses = [
             TransactionStatus::Selesai,
             TransactionStatus::Diambil,
         ];
 
-        $transactions = Transaction::query()
+        $query = $baseQuery !== null
+            ? (clone $baseQuery)
+            : Transaction::query()->whereBetween('created_at', [$startDate, $endDate]);
+
+        $transactions = $query
             ->with(['details.service', 'statusHistories'])
             ->whereIn('status', $completedStatuses)
-            ->whereBetween('created_at', [$startDate, $endDate])
             ->get();
 
         $grouped = [];

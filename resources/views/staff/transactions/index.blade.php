@@ -248,12 +248,26 @@
                     const updated = data.transaction;
                     this.selectedTrx.status = updated.status;
                     this.selectedTrx.notes = updated.notes;
+                    if (updated.payment_status !== undefined) {
+                        this.selectedTrx.payment_status = updated.payment_status;
+                    }
+                    if (updated.remaining_amount !== undefined) {
+                        this.selectedTrx.remaining_amount = updated.remaining_amount;
+                        this.selectedTrx.remaining_formatted = 'Rp ' + Number(updated.remaining_amount).toLocaleString('id-ID');
+                    }
                     this.newStatus = updated.status;
                     this.statusNotes = updated.notes || '';
 
                     if (this.trxMap[this.selectedTrx.id]) {
                         this.trxMap[this.selectedTrx.id].status = updated.status;
                         this.trxMap[this.selectedTrx.id].notes = updated.notes;
+                        if (updated.payment_status !== undefined) {
+                            this.trxMap[this.selectedTrx.id].payment_status = updated.payment_status;
+                        }
+                        if (updated.remaining_amount !== undefined) {
+                            this.trxMap[this.selectedTrx.id].remaining_amount = updated.remaining_amount;
+                            this.trxMap[this.selectedTrx.id].remaining_formatted = 'Rp ' + Number(updated.remaining_amount).toLocaleString('id-ID');
+                        }
                     }
 
                     this.showAdvancedStatus = false;
@@ -755,7 +769,8 @@
                                             class="inline-flex shrink-0 items-center whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-semibold ring-1 ring-inset transition-colors duration-200"
                                             :class="{
                                                 'bg-emerald-50 text-emerald-700 ring-emerald-600/20': (trxMap[{{ $transaction->id }}]?.payment_status ?? '{{ $paymentStatusValue }}') === 'Lunas',
-                                                'bg-amber-50 text-amber-800 ring-amber-600/25': (trxMap[{{ $transaction->id }}]?.payment_status ?? '{{ $paymentStatusValue }}') === 'DP',
+                                                'bg-amber-50 text-amber-800 ring-amber-600/25': ['DP', 'Perlu Refund'].includes(trxMap[{{ $transaction->id }}]?.payment_status ?? '{{ $paymentStatusValue }}'),
+                                                'bg-slate-100 text-slate-700 ring-slate-500/20': (trxMap[{{ $transaction->id }}]?.payment_status ?? '{{ $paymentStatusValue }}') === 'Dibatalkan',
                                                 'bg-rose-50 text-rose-700 ring-rose-600/20': (trxMap[{{ $transaction->id }}]?.payment_status ?? '{{ $paymentStatusValue }}') === 'Belum Bayar'
                                             }"
                                             x-text="trxMap[{{ $transaction->id }}]?.payment_status ?? '{{ $paymentStatusValue }}'"
@@ -970,7 +985,8 @@
                                         class="inline-flex shrink-0 items-center whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-semibold ring-1 ring-inset"
                                         :class="{
                                             'bg-emerald-50 text-emerald-700 ring-emerald-600/20': (trxMap[{{ $transaction->id }}]?.payment_status ?? '{{ $paymentStatusValue }}') === 'Lunas',
-                                            'bg-amber-50 text-amber-800 ring-amber-600/25': (trxMap[{{ $transaction->id }}]?.payment_status ?? '{{ $paymentStatusValue }}') === 'DP',
+                                            'bg-amber-50 text-amber-800 ring-amber-600/25': ['DP', 'Perlu Refund'].includes(trxMap[{{ $transaction->id }}]?.payment_status ?? '{{ $paymentStatusValue }}'),
+                                            'bg-slate-100 text-slate-700 ring-slate-500/20': (trxMap[{{ $transaction->id }}]?.payment_status ?? '{{ $paymentStatusValue }}') === 'Dibatalkan',
                                             'bg-rose-50 text-rose-700 ring-rose-600/20': (trxMap[{{ $transaction->id }}]?.payment_status ?? '{{ $paymentStatusValue }}') === 'Belum Bayar'
                                         }"
                                         x-text="trxMap[{{ $transaction->id }}]?.payment_status ?? '{{ $paymentStatusValue }}'"
@@ -1067,7 +1083,8 @@
                                 class="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-semibold ring-1 ring-inset"
                                 :class="{
                                     'bg-emerald-50 text-emerald-700 ring-emerald-600/20': selectedTrx?.payment_status === 'Lunas',
-                                    'bg-amber-50 text-amber-800 ring-amber-600/25': selectedTrx?.payment_status === 'DP',
+                                    'bg-amber-50 text-amber-800 ring-amber-600/25': ['DP', 'Perlu Refund'].includes(selectedTrx?.payment_status),
+                                    'bg-slate-100 text-slate-700 ring-slate-500/20': selectedTrx?.payment_status === 'Dibatalkan',
                                     'bg-rose-50 text-rose-700 ring-rose-600/20': selectedTrx?.payment_status === 'Belum Bayar'
                                 }"
                                 x-text="selectedTrx?.payment_status"
@@ -1375,7 +1392,8 @@
                             class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ring-inset"
                             :class="{
                                 'bg-emerald-50 text-emerald-700 ring-emerald-600/20': selectedTrx?.payment_status === 'Lunas',
-                                'bg-amber-50 text-amber-800 ring-amber-600/25': selectedTrx?.payment_status === 'DP',
+                                'bg-amber-50 text-amber-800 ring-amber-600/25': ['DP', 'Perlu Refund'].includes(selectedTrx?.payment_status),
+                                'bg-slate-100 text-slate-700 ring-slate-500/20': selectedTrx?.payment_status === 'Dibatalkan',
                                 'bg-rose-50 text-rose-700 ring-rose-600/20': selectedTrx?.payment_status === 'Belum Bayar'
                             }"
                             x-text="selectedTrx?.payment_status"
