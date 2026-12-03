@@ -360,7 +360,7 @@
                                 <ul class="divide-y divide-slate-100 text-xs text-slate-700">
                                     @foreach ($trx->details as $detail)
                                         <li class="flex items-center justify-between py-1.5">
-                                            <span>{{ $detail->service?->name ?? 'Layanan' }} ({{ number_format((float) $detail->weight, 1) }} kg)</span>
+                                            <span>{{ $detail->service?->name ?? 'Layanan' }} ({{ number_format((float) $detail->weight, 2, ',', '.') }} kg)</span>
                                             <span class="font-semibold font-mono tabular-nums text-slate-900">Rp {{ number_format($detail->subtotal, 0, ',', '.') }}</span>
                                         </li>
                                     @endforeach

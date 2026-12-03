@@ -169,7 +169,7 @@ class CustomerTransactionTest extends TestCase
         $responseModal->assertSee('Rincian Layanan');
         $responseModal->assertSee('Cuci Komplit Reguler');
         $responseModal->assertSee('Cuci + Kering + Setrika Rapi');
-        $responseModal->assertSee('6.5 kg');
+        $responseModal->assertSee('6,50 kg');
         $responseModal->assertSee('Total Tagihan:');
         $responseModal->assertSee('Rp 52.000');
         $responseModal->assertSee('Tutup detail (Esc)');
@@ -224,7 +224,7 @@ class CustomerTransactionTest extends TestCase
         $response->assertSee('Cucian Sedang Berjalan');
         $response->assertSee('TRK-20261025-099');
         $response->assertSee('Sedang Dicuci / Disetrika');
-        $response->assertSee('Cuci Kilat 1 Hari (3 kg)');
+        $response->assertSee('Cuci Kilat 1 Hari (3,00 kg)');
         $response->assertSee('Diterima');
         $response->assertSee('Diproses');
         $response->assertSee('Selesai');
@@ -275,5 +275,80 @@ class CustomerTransactionTest extends TestCase
 
         // Staf berhak melihat transaksi operasional
         $this->assertTrue($staff->can('view', $transactionA));
+    }
+
+    public function test_customer_dashboard_and_transactions_preserve_two_decimal_weights_without_rounding(): void
+    {
+        $this->withoutVite();
+
+        $user = User::factory()->customer()->create([
+            'google_id' => 'google-oauth-weight-test',
+        ]);
+        $customer = Customer::factory()->create([
+            'user_id' => $user->id,
+            'name' => 'Ayin Finance',
+        ]);
+
+        $express = Service::create([
+            'name' => 'Cuci Express',
+            'price' => 15000,
+            'estimated_duration' => 24,
+            'is_active' => true,
+        ]);
+
+        $kering = Service::create([
+            'name' => 'Cuci Kering',
+            'price' => 7000,
+            'estimated_duration' => 48,
+            'is_active' => true,
+        ]);
+
+        $trxExpress = Transaction::create([
+            'customer_id' => $customer->id,
+            'transaction_code' => 'TRX-0028',
+            'total_amount' => 29850,
+            'status' => 'Diproses',
+        ]);
+        TransactionDetail::create([
+            'transaction_id' => $trxExpress->id,
+            'service_id' => $express->id,
+            'weight' => 1.99,
+            'unit_price' => 15000,
+            'subtotal' => 29850,
+        ]);
+
+        $trxKering = Transaction::create([
+            'customer_id' => $customer->id,
+            'transaction_code' => 'TRX-0027',
+            'total_amount' => 17430,
+            'status' => 'Diterima',
+        ]);
+        TransactionDetail::create([
+            'transaction_id' => $trxKering->id,
+            'service_id' => $kering->id,
+            'weight' => 2.49,
+            'unit_price' => 7000,
+            'subtotal' => 17430,
+        ]);
+
+        // 1. Dashboard customer menampilkan 1,99 kg & 2,49 kg tanpa pembulatan ke atas
+        $dashboardResponse = $this->actingAs($user)->get(route('customer.dashboard'));
+        $dashboardResponse->assertOk()
+            ->assertSee('Cuci Express (1,99 kg)')
+            ->assertSee('Cuci Kering (2,49 kg)')
+            ->assertDontSee('2.0 kg')
+            ->assertDontSee('2,0 kg')
+            ->assertDontSee('2.5 kg')
+            ->assertDontSee('2,5 kg');
+
+        // 2. Riwayat transaksi & detail sheet menampilkan 1,99 kg & 2,49 kg tanpa pembulatan ke atas
+        $indexResponse = $this->actingAs($user)->get(route('customer.transactions.index', ['selected' => 'TRX-0028']));
+        $indexResponse->assertOk()
+            ->assertSee('1,99 kg')
+            ->assertSee('2,49 kg')
+            ->assertDontSee('Berat 2.0 kg')
+            ->assertDontSee('Berat 2.5 kg')
+            ->assertDontSee('2,0 kg')
+            ->assertDontSee('2,5 kg');
     }
 }
