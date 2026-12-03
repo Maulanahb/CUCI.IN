@@ -310,7 +310,7 @@
             <div class="flex flex-col gap-3 border-b border-slate-100 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
                 <div>
                     <h2 id="duration-eval-heading" class="text-base font-bold tracking-tight text-slate-900 sm:text-lg">
-                        Evaluasi Durasi Operasional per Layanan (FR-31)
+                        Evaluasi Durasi Operasional per Layanan
                     </h2>
                     <p class="mt-0.5 text-xs text-slate-500 sm:text-sm">
                         Rerata durasi penyelesaian aktual dibandingkan estimasi durasi (Reguler vs Kilat).
