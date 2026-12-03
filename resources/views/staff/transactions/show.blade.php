@@ -148,7 +148,7 @@
                 </ol>
             </nav>
 
-            <h1 class="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Detail transaksi</h1>
+            <h1 class="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Detail Transaksi</h1>
             <p class="mt-1.5 text-sm text-slate-600">Rincian layanan, pembayaran, dan perjalanan cucian dalam satu nota.</p>
         </div>
 

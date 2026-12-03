@@ -19,7 +19,7 @@
         {{-- Header --}}
         <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
-                <h1 class="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Meja kasir</h1>
+                <h1 class="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Meja Kasir</h1>
                 <p class="mt-1.5 text-sm text-slate-600">
                     {{ now()->locale('id')->translatedFormat('l, d F Y') }}
                     <span class="mx-1 text-slate-500" aria-hidden="true">/</span>
