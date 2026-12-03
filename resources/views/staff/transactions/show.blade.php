@@ -192,7 +192,7 @@
                         <p class="flex items-center gap-1.5">
                             <x-lucide-clock class="size-3.5 text-slate-400" />
                             <span class="text-slate-500">Estimasi selesai:</span>
-                            <span class="font-semibold text-slate-800 tabular-nums">{{ $transaction->estimated_completed_at?->format('d M Y, H:i') ?? '-' }}</span>
+                            <span class="font-semibold text-slate-800 tabular-nums">{{ $transaction->estimated_completed_at ? $transaction->estimated_completed_at->timezone(config('app.timezone'))->format('d M Y, H:i').' WIB' : '-' }}</span>
                         </p>
 
                         @if ($transaction->customer?->email)
