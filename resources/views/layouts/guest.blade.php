@@ -4,8 +4,15 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
         <meta name="csrf-token" content="{{ csrf_token() }}">
+        <meta name="robots" content="{{ $robots ?? 'noindex, follow' }}">
 
-        <title>{{ isset($title) ? $title.' — ' : '' }}{{ config('app.name', 'CUCI.IN') }}</title>
+        @php
+            $brandName = config('app.name', 'CUCI.IN');
+            if ($brandName === 'Laravel' || blank($brandName)) {
+                $brandName = 'CUCI.IN';
+            }
+        @endphp
+        <title>{{ isset($title) ? $title.' — ' : '' }}{{ $brandName }}</title>
 
         @fonts
         @vite(['resources/css/app.css', 'resources/js/app.js'])

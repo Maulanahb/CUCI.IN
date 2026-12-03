@@ -90,13 +90,7 @@
             </p>
         </div>
 
-        {{-- Alert Status & Validasi --}}
-        @if (session('status'))
-            <x-ui.alert variant="success" dismissible>
-                {{ session('status') }}
-            </x-ui.alert>
-        @endif
-
+        {{-- Alert Validasi --}}
         @if ($errors->any())
             <x-ui.alert variant="destructive" title="Pembaruan pengaduan tidak dapat diproses:" dismissible>
                 <ul class="list-inside list-disc space-y-0.5 pl-1 text-sm font-normal">

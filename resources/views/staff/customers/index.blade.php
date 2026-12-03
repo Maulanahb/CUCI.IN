@@ -24,13 +24,7 @@
             </x-ui.button>
         </div>
 
-        {{-- Pesan Status & Error Alert --}}
-        @if (session('status'))
-            <x-ui.alert variant="success" dismissible>
-                {{ session('status') }}
-            </x-ui.alert>
-        @endif
-
+        {{-- Pesan Error Validasi --}}
         @if ($errors->any())
             <x-ui.alert variant="destructive" title="Terjadi kendala saat memproses data pelanggan:" dismissible>
                 <ul class="list-inside list-disc space-y-0.5 pl-1 text-sm font-normal">
@@ -614,7 +608,12 @@
                                 <div class="mt-2.5 flex items-center justify-between border-t border-slate-100 pt-2">
                                     <span
                                         class="inline-flex items-center rounded-md px-1.5 py-0.5 text-xs font-bold"
-                                        :class="trx.payment_status === 'Lunas' ? 'bg-emerald-50 text-emerald-700' : (trx.payment_status === 'DP' ? 'bg-amber-50 text-amber-800' : 'bg-rose-50 text-rose-700')"
+                                        :class="{
+                                            'bg-emerald-50 text-emerald-700': trx.payment_status === 'Lunas',
+                                            'bg-amber-50 text-amber-800': trx.payment_status === 'DP' || trx.payment_status === 'Perlu Refund',
+                                            'bg-slate-100 text-slate-600': trx.payment_status === 'Dibatalkan',
+                                            'bg-rose-50 text-rose-700': trx.payment_status === 'Belum Bayar'
+                                        }"
                                         x-text="trx.payment_status"
                                     ></span>
 

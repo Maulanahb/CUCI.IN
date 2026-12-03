@@ -1,5 +1,10 @@
+@php
+    $canonicalBase = rtrim((string) config('app.canonical_url', 'https://portal-cuciin.web.id'), '/');
+    $lookupCanonical = $canonicalBase.'/lookup';
+    $lookupDescription = 'Lacak status cucianmu di CUCI.IN secara real-time. Masukkan nomor nota untuk melihat progres pengerjaan dan estimasi selesai.';
+@endphp
 @if (auth()->check())
-    <x-layouts::app title="Lacak Nota Fisik">
+    <x-layouts::app title="Lacak Nota Fisik" robots="index, follow" :canonical="$lookupCanonical" :description="$lookupDescription">
         <div class="space-y-6">
             {{-- Header Halaman --}}
             <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between print:hidden">
@@ -48,7 +53,10 @@
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
-        <title>Cek Transaksi — {{ config('app.name', 'CUCI.IN') }}</title>
+        <title>Cek Status Cucian — CUCI.IN</title>
+        <meta name="description" content="{{ $lookupDescription }}">
+        <link rel="canonical" href="{{ $lookupCanonical }}">
+        <meta name="robots" content="index, follow">
 
         @fonts
         @vite(['resources/css/app.css', 'resources/js/app.js'])

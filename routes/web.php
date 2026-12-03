@@ -20,6 +20,30 @@ use App\Http\Controllers\TransactionLookupController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
+// Rute SEO Publik: robots.txt & sitemap.xml (Domain Kanonik non-www)
+Route::get('/robots.txt', function () {
+    $canonicalBase = config('app.canonical_url', 'https://portal-cuciin.web.id');
+    $content = implode("\n", [
+        'User-agent: *',
+        'Allow: /',
+        '',
+        "Sitemap: {$canonicalBase}/sitemap.xml",
+        '',
+    ]);
+
+    return response($content, 200, [
+        'Content-Type' => 'text/plain; charset=UTF-8',
+    ]);
+})->name('seo.robots');
+
+Route::get('/sitemap.xml', function () {
+    $canonicalBase = config('app.canonical_url', 'https://portal-cuciin.web.id');
+
+    return response()
+        ->view('seo.sitemap', ['canonicalBase' => $canonicalBase], 200)
+        ->header('Content-Type', 'application/xml; charset=UTF-8');
+})->name('seo.sitemap');
+
 // Rute Publik: Lacak Cucian / Cek Transaksi Menggunakan Kode Nota (Tanpa Login)
 Route::get('/lookup', [TransactionLookupController::class, 'index'])
     ->middleware('throttle:20,1')
