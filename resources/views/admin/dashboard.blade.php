@@ -882,7 +882,7 @@
                                 <div class="flex items-center justify-between gap-2">
                                     <p class="truncate text-xs font-semibold text-slate-900">{{ $service->service_name }}</p>
                                     <p class="shrink-0 font-mono text-xs font-bold tabular-nums text-slate-700">
-                                        {{ number_format($service->quantity, 1, ',', '.') }} kg
+                                        {{ number_format((float) $service->quantity, 2, ',', '.') }} kg
                                     </p>
                                 </div>
                                 <div class="mt-1.5 h-2 overflow-hidden rounded-full bg-slate-100">
