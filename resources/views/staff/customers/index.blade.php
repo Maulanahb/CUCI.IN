@@ -10,7 +10,7 @@
         {{-- Sub-deskripsi & Aksi Utama Halaman --}}
         <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
-                <h1 class="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Data pelanggan</h1>
+                <h1 class="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Data Pelanggan</h1>
                 <p class="mt-2 text-sm text-slate-600">Kontak pelanggan dan riwayat cucian dalam satu daftar.</p>
             </div>
 

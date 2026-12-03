@@ -501,7 +501,7 @@
     }" x-init="initShortcuts()">
 
         <div>
-            <h1 class="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Transaksi cucian</h1>
+            <h1 class="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Transaksi Cucian</h1>
             <p class="mt-2 text-sm text-slate-600">Cari nota, perbarui status cucian, dan catat pembayaran pelanggan.</p>
         </div>
 

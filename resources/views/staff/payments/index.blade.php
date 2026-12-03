@@ -65,7 +65,7 @@
         }"
     >
         <div>
-            <h1 class="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Verifikasi pembayaran</h1>
+            <h1 class="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Verifikasi Pembayaran</h1>
             <p class="mt-2 text-sm text-slate-600">Cocokkan bukti transfer dan QRIS sebelum menyetujui pembayaran.</p>
         </div>
 

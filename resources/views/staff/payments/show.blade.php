@@ -68,7 +68,7 @@
                     </a>
                     <div class="min-w-0">
                         <div class="flex flex-wrap items-center gap-2.5">
-                            <h1 class="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Tinjau pembayaran</h1>
+                            <h1 class="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Tinjau Pembayaran</h1>
                             <x-ui.verification-badge :status="$payment->verification_status" size="md" />
                         </div>
                         <div class="mt-1 flex flex-wrap items-center gap-2">

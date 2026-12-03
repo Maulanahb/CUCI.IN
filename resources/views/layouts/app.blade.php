@@ -56,6 +56,25 @@
 
     $bottomNavItems = $navItems->where('bottom', true)->values();
     $isOverflowActive = $navItems->where('bottom', false)->contains('is_active', true);
+
+    [$areaLabel, $areaShort] = match ($role) {
+        'admin' => ['Panel Admin', 'Admin'],
+        'staff' => ['Panel Staf', 'Staf'],
+        'customer' => ['Portal Pelanggan', 'Pelanggan'],
+        default => ['CUCI.IN', 'CUCI.IN'],
+    };
+
+    $moduleGroup = match (true) {
+        request()->routeIs('*.dashboard', 'dashboard') => 'Ringkasan',
+        request()->routeIs('*.payments.*') => 'Keuangan',
+        request()->routeIs('admin.reports.*') => 'Analitik',
+        request()->routeIs('admin.users.*') => 'Pengaturan',
+        request()->routeIs('customer.transactions.*') => 'Aktivitas',
+        request()->routeIs('customer.complaints.*') => 'Bantuan',
+        request()->routeIs('transactions.lookup') => 'Pelacakan',
+        request()->routeIs('*.transactions.*', '*.customers.*', '*.services.*', '*.complaints.*') => 'Operasional',
+        default => 'Umum',
+    };
 @endphp
 
 <!DOCTYPE html>
@@ -157,14 +176,28 @@
 
         {{-- Konten utama --}}
         <div class="flex min-h-dvh flex-col lg:pl-64">
-            <header class="sticky top-0 z-20 border-b border-slate-200 bg-white/80 backdrop-blur">
-                <div class="mx-auto flex h-16 w-full max-w-7xl items-center gap-3 px-4 sm:px-6">
-                    <x-app-logo class="size-8 shrink-0 lg:hidden" />
+            <header class="sticky top-0 z-20 border-b border-slate-200 bg-white/90 backdrop-blur print:hidden">
+                <div class="mx-auto flex h-14 w-full max-w-7xl items-center gap-3 px-4 sm:px-6">
+                    {{-- Identitas & konteks area untuk mobile/tablet --}}
+                    <div class="flex min-w-0 items-center gap-2 lg:hidden">
+                        <x-app-logo class="size-7 shrink-0" />
+                        <span class="text-base font-bold tracking-tight text-slate-900">
+                            CUCI<span class="text-brand-700">.IN</span>
+                        </span>
+                        <span class="rounded-md border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-xs font-semibold text-slate-600">
+                            {{ $areaShort }}
+                        </span>
+                    </div>
 
-                    <p class="min-w-0 truncate text-base font-semibold text-slate-900 sm:text-lg">{{ $title ?? $brandName }}</p>
+                    {{-- Konteks modul non-redundan untuk desktop --}}
+                    <p class="hidden min-w-0 items-center gap-2 text-xs font-medium text-slate-500 lg:flex">
+                        <span class="font-semibold text-slate-700">{{ $areaLabel }}</span>
+                        <span aria-hidden="true">/</span>
+                        <span class="truncate">{{ $moduleGroup }}</span>
+                    </p>
 
                     @isset($actions)
-                        <div class="ml-auto flex items-center gap-2">{{ $actions }}</div>
+                        <div class="ml-auto flex shrink-0 items-center gap-2">{{ $actions }}</div>
                     @endisset
                 </div>
             </header>
