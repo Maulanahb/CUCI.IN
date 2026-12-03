@@ -11,6 +11,7 @@ use App\Models\TransactionDetail;
 use App\Models\User;
 use App\Services\CreateTransaction;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Tests\TestCase;
 
 class TransactionStatusHistoryAndPrintTest extends TestCase
@@ -244,5 +245,52 @@ class TransactionStatusHistoryAndPrintTest extends TestCase
         $responseStaff = $this->actingAs($admin)->get(route('staff.transactions.print', $transaction));
         $responseStaff->assertOk()
             ->assertSee('href="'.route('staff.transactions.show', $transaction).'"', false);
+    }
+
+    /**
+     * Test BUG-28 (TC-POS-006): Zona waktu aplikasi menggunakan Asia/Jakarta (UTC+7)
+     * sehingga nota thermal, detail transaksi, dan halaman /lookup menampilkan jam WIB yang akurat.
+     */
+    public function test_application_timezone_is_asia_jakarta_and_receipt_views_display_wib_time(): void
+    {
+        $this->withoutVite();
+
+        $this->assertSame('Asia/Jakarta', config('app.timezone'));
+        $this->assertSame('Asia/Jakarta', date_default_timezone_get());
+
+        $nowWib = Carbon::create(2026, 11, 30, 22, 40, 0, 'Asia/Jakarta');
+        Carbon::setTestNow($nowWib);
+
+        try {
+            $staff = User::factory()->staff()->create();
+            $customer = Customer::factory()->create();
+
+            $transaction = Transaction::create([
+                'customer_id' => $customer->id,
+                'created_by' => $staff->id,
+                'transaction_code' => 'TRK-20261130-WIB1',
+                'total_amount' => 30000.00,
+                'status' => TransactionStatus::Diterima,
+                'estimated_completed_at' => $nowWib->copy()->addDays(2),
+            ]);
+
+            $printResponse = $this->actingAs($staff)->get(route('staff.transactions.print', $transaction));
+            $printResponse->assertOk();
+            $printResponse->assertSee('30/11/2026 22:40 WIB');
+            $printResponse->assertSee('02/12/2026 22:40 WIB');
+            $printResponse->assertDontSee('15:40');
+
+            $showResponse = $this->actingAs($staff)->get(route('staff.transactions.show', $transaction));
+            $showResponse->assertOk();
+            $showResponse->assertSee('02 Dec 2026, 22:40 WIB');
+            $showResponse->assertDontSee('15:40');
+
+            $lookupResponse = $this->get(route('transactions.lookup', ['code' => 'TRK-20261130-WIB1']));
+            $lookupResponse->assertOk();
+            $lookupResponse->assertSee('22:40 WIB');
+            $lookupResponse->assertDontSee('15:40 WIB');
+        } finally {
+            Carbon::setTestNow();
+        }
     }
 }

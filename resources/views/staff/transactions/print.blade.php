@@ -476,7 +476,7 @@
             </div>
             <div class="meta-row">
                 <span class="meta-label">Tanggal:</span>
-                <span class="meta-value">{{ $transaction->created_at?->format('d/m/Y H:i') ?? '-' }}</span>
+                <span class="meta-value">{{ $transaction->created_at ? $transaction->created_at->timezone(config('app.timezone'))->format('d/m/Y H:i').' WIB' : '-' }}</span>
             </div>
             <div class="meta-row">
                 <span class="meta-label">Kasir:</span>
@@ -560,7 +560,7 @@
             @if ($transaction->estimated_completed_at)
                 <div class="meta-row" style="margin-top: 3px;">
                     <span class="meta-label">Estimasi Selesai:</span>
-                    <span class="meta-value">{{ $transaction->estimated_completed_at->format('d/m/Y H:i') }}</span>
+                    <span class="meta-value">{{ $transaction->estimated_completed_at->timezone(config('app.timezone'))->format('d/m/Y H:i').' WIB' }}</span>
                 </div>
             @endif
         </div>
