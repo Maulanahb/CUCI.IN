@@ -65,7 +65,7 @@
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="scroll-smooth">
     <head>
         <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
         <title>Laundry Kiloan &amp; Satuan Modern &amp; Real-Time — CUCI.IN</title>
         <meta name="description" content="CUCI.IN: laundry kiloan &amp; satuan modern dan real-time. 1 mesin 1 pelanggan, timbangan presisi, dan lacak status cucian pakai nomor nota. Buka setiap hari 07.00–21.00 WIB.">
         <link rel="canonical" href="{{ $canonicalUrl }}">
@@ -97,56 +97,63 @@
         @livewireStyles
     </head>
     <body class="bg-slate-50/60 font-sans text-slate-800 antialiased selection:bg-brand-500 selection:text-white" x-data="{ mobileMenuOpen: false }" @keydown.escape.window="mobileMenuOpen = false">
+        <a
+            href="#main-content"
+            class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:rounded-xl focus:border focus:border-brand-600 focus:bg-white focus:px-4 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-brand-700 focus:outline-2 focus:outline-offset-2 focus:outline-brand-600"
+        >
+            Lewati ke konten utama
+        </a>
+
         {{-- Sticky Glassmorphism Header --}}
-        <header class="sticky top-0 z-50 border-b border-slate-200/80 bg-white/85 backdrop-blur-md transition-all">
+        <header class="sticky top-0 z-50 border-b border-slate-200 bg-white/90 backdrop-blur-md transition-colors">
             <div class="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
                 {{-- Logo Brand --}}
-                <a href="{{ route('home') }}" class="flex items-center gap-2.5 transition hover:opacity-90">
-                    <x-app-logo class="size-9 drop-shadow-2xs" />
+                <a href="{{ route('home') }}" class="flex items-center gap-2.5 rounded-lg transition hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600">
+                    <x-app-logo class="size-9" />
                     <span class="text-xl font-extrabold tracking-tight text-slate-900">
-                        CUCI<span class="text-brand-600">.IN</span>
+                        CUCI<span class="text-brand-700">.IN</span>
                     </span>
                 </a>
 
                 {{-- Desktop Navigation Links --}}
-                <nav aria-label="Utama" class="hidden md:flex items-center gap-8 text-sm font-medium text-slate-600">
-                    <a href="#fitur" class="transition hover:text-brand-600">Fitur Layanan</a>
-                    <a href="#estimasi" class="transition hover:text-brand-600">Kalkulator Tarif</a>
-                    <a href="#keunggulan" class="transition hover:text-brand-600">Keunggulan</a>
-                    <a href="#alur" class="transition hover:text-brand-600">Cara Kerja</a>
+                <nav aria-label="Utama" class="hidden md:flex items-center gap-7 text-sm font-medium text-slate-600">
+                    <a href="#fitur" class="rounded py-1 transition hover:text-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600">Fitur Layanan</a>
+                    <a href="#estimasi" class="rounded py-1 transition hover:text-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600">Kalkulator Tarif</a>
+                    <a href="#keunggulan" class="rounded py-1 transition hover:text-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600">Keunggulan</a>
+                    <a href="#alur" class="rounded py-1 transition hover:text-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600">Cara Kerja</a>
                 </nav>
 
                 {{-- Action Buttons --}}
-                <div class="hidden sm:flex items-center gap-3">
+                <div class="hidden sm:flex items-center gap-2.5">
                     <a
                         href="{{ route('transactions.lookup') }}"
-                        class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-xs transition hover:border-brand-300 hover:bg-brand-50/40 hover:text-brand-700"
+                        class="inline-flex min-h-9 pointer-coarse:min-h-11 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:border-brand-300 hover:bg-brand-50/40 hover:text-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
                     >
-                        <x-lucide-search class="size-3.5 text-slate-500" />
+                        <x-lucide-search class="size-3.5 text-slate-500" aria-hidden="true" />
                         <span>Lacak Cucian</span>
                     </a>
 
                     @auth
                         <a
                             href="{{ route('dashboard') }}"
-                            class="inline-flex items-center gap-1.5 rounded-xl bg-brand-600 px-4 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+                            class="inline-flex min-h-9 pointer-coarse:min-h-11 items-center gap-1.5 rounded-xl bg-brand-700 px-4 py-2 text-xs font-semibold text-white transition hover:bg-brand-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
                         >
-                            <x-lucide-layout-dashboard class="size-3.5" />
+                            <x-lucide-layout-dashboard class="size-3.5" aria-hidden="true" />
                             <span>Buka Dashboard</span>
                         </a>
                     @else
                         <a
                             href="{{ route('login') }}"
-                            class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-xs transition hover:border-slate-300 hover:bg-slate-50"
+                            class="inline-flex min-h-9 pointer-coarse:min-h-11 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:border-slate-300 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
                         >
-                            <x-lucide-log-in class="size-3.5 text-slate-500" />
+                            <x-lucide-log-in class="size-3.5 text-slate-500" aria-hidden="true" />
                             <span>Masuk</span>
                         </a>
 
                         @if (Route::has('register'))
                             <a
                                 href="{{ route('register') }}"
-                                class="inline-flex items-center gap-1.5 rounded-xl bg-brand-600 px-4 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+                                class="inline-flex min-h-9 pointer-coarse:min-h-11 items-center gap-1.5 rounded-xl bg-brand-700 px-4 py-2 text-xs font-semibold text-white transition hover:bg-brand-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
                             >
                                 <span>Daftar</span>
                             </a>
@@ -157,14 +164,14 @@
                 {{-- Mobile Hamburger Button --}}
                 <button
                     type="button"
-                    class="flex size-9 cursor-pointer items-center justify-center rounded-lg border border-slate-200 text-slate-600 transition hover:bg-slate-50 hover:text-slate-900 md:hidden"
+                    class="flex size-10 pointer-coarse:size-11 cursor-pointer items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 transition hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 md:hidden"
                     @click="mobileMenuOpen = !mobileMenuOpen"
                     :aria-expanded="mobileMenuOpen ? 'true' : 'false'"
                     aria-controls="mobile-nav"
                     aria-label="Toggle Navigation Menu"
                 >
-                    <x-lucide-menu class="size-5" x-show="!mobileMenuOpen" />
-                    <x-lucide-x class="size-5" x-show="mobileMenuOpen" x-cloak />
+                    <x-lucide-menu class="size-5" x-show="!mobileMenuOpen" aria-hidden="true" />
+                    <x-lucide-x class="size-5" x-show="mobileMenuOpen" x-cloak aria-hidden="true" />
                 </button>
             </div>
 
@@ -179,42 +186,42 @@
                 x-transition:leave="transition ease-in duration-150"
                 x-transition:leave-start="opacity-100 translate-y-0"
                 x-transition:leave-end="opacity-0 -translate-y-2"
-                class="border-b border-slate-200 bg-white px-4 py-4 md:hidden space-y-3"
+                class="border-b border-slate-200 bg-white px-4 py-4 md:hidden space-y-1"
                 x-cloak
             >
-                <a href="#fitur" @click="mobileMenuOpen = false" class="block text-sm font-medium text-slate-700 hover:text-brand-600">Fitur Layanan</a>
-                <a href="#estimasi" @click="mobileMenuOpen = false" class="block text-sm font-medium text-slate-700 hover:text-brand-600">Kalkulator Tarif</a>
-                <a href="#keunggulan" @click="mobileMenuOpen = false" class="block text-sm font-medium text-slate-700 hover:text-brand-600">Keunggulan</a>
-                <a href="#alur" @click="mobileMenuOpen = false" class="block text-sm font-medium text-slate-700 hover:text-brand-600">Cara Kerja</a>
+                <a href="#fitur" @click="mobileMenuOpen = false" class="flex min-h-10 pointer-coarse:min-h-11 items-center rounded-lg px-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 hover:text-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600">Fitur Layanan</a>
+                <a href="#estimasi" @click="mobileMenuOpen = false" class="flex min-h-10 pointer-coarse:min-h-11 items-center rounded-lg px-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 hover:text-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600">Kalkulator Tarif</a>
+                <a href="#keunggulan" @click="mobileMenuOpen = false" class="flex min-h-10 pointer-coarse:min-h-11 items-center rounded-lg px-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 hover:text-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600">Keunggulan</a>
+                <a href="#alur" @click="mobileMenuOpen = false" class="flex min-h-10 pointer-coarse:min-h-11 items-center rounded-lg px-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 hover:text-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600">Cara Kerja</a>
 
-                <div class="pt-3 border-t border-slate-100 flex flex-col gap-2">
+                <div class="mt-2 pt-3 border-t border-slate-100 flex flex-col gap-2">
                     <a
                         href="{{ route('transactions.lookup') }}"
-                        class="flex items-center justify-center gap-2 rounded-xl border border-slate-200 py-2.5 text-xs font-semibold text-slate-700"
+                        class="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-slate-200 py-2.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
                     >
-                        <x-lucide-search class="size-4 text-slate-500" />
+                        <x-lucide-search class="size-4 text-slate-500" aria-hidden="true" />
                         <span>Lacak Status Nota</span>
                     </a>
 
                     @auth
                         <a
                             href="{{ route('dashboard') }}"
-                            class="flex items-center justify-center gap-2 rounded-xl bg-brand-600 py-2.5 text-xs font-semibold text-white"
+                            class="flex min-h-11 items-center justify-center gap-2 rounded-xl bg-brand-700 py-2.5 text-xs font-semibold text-white transition hover:bg-brand-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
                         >
-                            <x-lucide-layout-dashboard class="size-4" />
+                            <x-lucide-layout-dashboard class="size-4" aria-hidden="true" />
                             <span>Buka Dashboard</span>
                         </a>
                     @else
                         <div class="grid grid-cols-2 gap-2">
                             <a
                                 href="{{ route('login') }}"
-                                class="flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 py-2.5 text-xs font-semibold text-slate-700"
+                                class="flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-slate-200 py-2.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
                             >
                                 <span>Masuk</span>
                             </a>
                             <a
                                 href="{{ route('register') }}"
-                                class="flex items-center justify-center gap-1.5 rounded-xl bg-brand-600 py-2.5 text-xs font-semibold text-white"
+                                class="flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-brand-700 py-2.5 text-xs font-semibold text-white transition hover:bg-brand-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
                             >
                                 <span>Daftar Akun</span>
                             </a>
@@ -224,9 +231,9 @@
             </div>
         </header>
 
-        <main>
+        <main id="main-content" tabindex="-1" class="outline-none">
             {{-- Hero Section --}}
-            <section class="relative overflow-hidden bg-brand-50/40 pt-12 pb-16 sm:pt-20 sm:pb-24">
+            <section id="fitur" class="scroll-mt-16 relative overflow-hidden bg-brand-50/40 pt-12 pb-16 sm:pt-20 sm:pb-24">
 
                 <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                     <div class="mx-auto max-w-3xl text-center">
@@ -241,49 +248,53 @@
                         </p>
 
                         {{-- Quick Tracking Box Form --}}
-                        <div class="mt-8 mx-auto max-w-2xl rounded-2xl border border-slate-200/90 bg-white p-2.5 shadow-lg sm:p-3">
-                            <form action="{{ route('transactions.lookup') }}" method="GET" class="flex flex-col sm:flex-row items-center gap-2">
-                                <div class="relative w-full flex-1">
-                                    <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
-                                        <x-lucide-receipt class="size-4.5" />
+                        <div class="mt-8 mx-auto max-w-2xl rounded-2xl border border-slate-200 bg-white p-2.5 sm:p-3">
+                            <search aria-label="Lacak status cucian">
+                                <form action="{{ route('transactions.lookup') }}" method="GET" class="flex flex-col sm:flex-row items-center gap-2">
+                                    <div class="relative w-full flex-1">
+                                        <label for="landing-tracking-code" class="sr-only">Kode Nota Transaksi</label>
+                                        <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-500">
+                                            <x-lucide-receipt class="size-4.5" aria-hidden="true" />
+                                        </div>
+                                        <input
+                                            id="landing-tracking-code"
+                                            type="text"
+                                            name="code"
+                                            placeholder="Masukkan kode nota (contoh: TRX-20261024-0001)..."
+                                            required
+                                            class="min-h-11 w-full rounded-xl border border-slate-200/80 bg-slate-50/70 py-2.5 pl-10 pr-4 text-base sm:text-sm font-mono text-slate-900 placeholder:text-slate-500 placeholder:font-sans focus:border-brand-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20"
+                                        >
                                     </div>
-                                    <input
-                                        type="text"
-                                        name="code"
-                                        placeholder="Masukkan kode nota (contoh: TRX-20261024-0001)..."
-                                        required
-                                        class="w-full rounded-xl border border-transparent bg-slate-50/70 py-3 pl-10 pr-4 text-sm font-mono text-slate-900 placeholder:text-slate-400 placeholder:font-sans focus:border-brand-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20"
+                                    <button
+                                        type="submit"
+                                        class="w-full sm:w-auto inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-brand-700 px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 shrink-0 cursor-pointer"
                                     >
-                                </div>
-                                <button
-                                    type="submit"
-                                    class="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-brand-600 px-6 py-3 text-sm font-semibold text-white shadow-xs transition hover:bg-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 shrink-0 cursor-pointer"
-                                >
-                                    <span>Lacak Sekarang</span>
-                                    <x-lucide-arrow-right class="size-4" />
-                                </button>
-                            </form>
+                                        <span>Lacak Sekarang</span>
+                                        <x-lucide-arrow-right class="size-4" aria-hidden="true" />
+                                    </button>
+                                </form>
+                            </search>
                             <p class="mt-2.5 text-center text-xs text-slate-500">
                                 Tanpa perlu login. Cukup ketik kode transaksi yang tercetak pada struk thermal Anda.
                             </p>
                         </div>
 
                         {{-- Trust Value Badges --}}
-                        <div class="mt-10 flex flex-wrap items-center justify-center gap-4 text-xs font-medium text-slate-600">
-                            <span class="inline-flex items-center gap-1.5 rounded-full bg-slate-100/90 px-3 py-1">
-                                <x-lucide-shield-check class="size-3.5 text-emerald-600" />
+                        <div class="mt-10 flex flex-wrap items-center justify-center gap-3 text-xs font-medium text-slate-700">
+                            <span class="inline-flex items-center gap-1.5 rounded-full border border-slate-200/80 bg-white px-3 py-1.5">
+                                <x-lucide-shield-check class="size-3.5 text-emerald-600" aria-hidden="true" />
                                 1 Mesin 1 Pelanggan
                             </span>
-                            <span class="inline-flex items-center gap-1.5 rounded-full bg-slate-100/90 px-3 py-1">
-                                <x-lucide-scale class="size-3.5 text-brand-600" />
+                            <span class="inline-flex items-center gap-1.5 rounded-full border border-slate-200/80 bg-white px-3 py-1.5">
+                                <x-lucide-scale class="size-3.5 text-brand-700" aria-hidden="true" />
                                 Timbangan Akurat Desimal
                             </span>
-                            <span class="inline-flex items-center gap-1.5 rounded-full bg-slate-100/90 px-3 py-1">
-                                <x-lucide-clock class="size-3.5 text-sky-600" />
+                            <span class="inline-flex items-center gap-1.5 rounded-full border border-slate-200/80 bg-white px-3 py-1.5">
+                                <x-lucide-clock class="size-3.5 text-sky-700" aria-hidden="true" />
                                 Estimasi Selesai Tepat
                             </span>
-                            <span class="inline-flex items-center gap-1.5 rounded-full bg-slate-100/90 px-3 py-1">
-                                <x-lucide-printer class="size-3.5 text-slate-600" />
+                            <span class="inline-flex items-center gap-1.5 rounded-full border border-slate-200/80 bg-white px-3 py-1.5">
+                                <x-lucide-printer class="size-3.5 text-slate-600" aria-hidden="true" />
                                 Struk Thermal Resmi
                             </span>
                         </div>
@@ -292,11 +303,11 @@
             </section>
 
             {{-- Interactive Pricing & Duration Calculator --}}
-            <section id="estimasi" class="border-y border-slate-200/80 bg-white py-16 sm:py-20">
+            <section id="estimasi" class="scroll-mt-20 border-y border-slate-200 bg-white py-16 sm:py-20">
                 <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                     <div class="mx-auto max-w-2xl text-center">
                         <div class="inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-700">
-                            <x-lucide-calculator class="size-3.5" />
+                            <x-lucide-calculator class="size-3.5" aria-hidden="true" />
                             <span>Simulasi Biaya &amp; Durasi</span>
                         </div>
                         <h2 class="mt-3 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
@@ -309,7 +320,7 @@
 
                     {{-- Alpine.js Calculator Card --}}
                     <div
-                        class="mx-auto mt-10 max-w-3xl rounded-2xl border border-slate-200/90 bg-slate-50/40 p-5 shadow-xs sm:p-8"
+                        class="mx-auto mt-10 max-w-3xl rounded-2xl border border-slate-200 bg-slate-50/40 p-5 sm:p-8"
                         x-data="{
                             selectedService: 'reguler',
 
@@ -362,86 +373,92 @@
                     >
                         {{-- Step 1: Pilih Paket Layanan --}}
                         <div>
-                            <label class="text-xs font-bold text-slate-900 uppercase tracking-wider">
+                            <p class="text-xs font-bold uppercase tracking-wider text-slate-900">
                                 1. Pilih Paket Layanan
-                            </label>
-                            <div class="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                            </p>
+                            <div class="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2" role="group" aria-label="Pilihan paket layanan">
                                 <button
                                     type="button"
-                                    class="flex items-center justify-between rounded-xl border p-3.5 text-left transition"
-                                    :class="selectedService === 'reguler' ? 'border-brand-500 bg-white shadow-xs ring-2 ring-brand-500/20' : 'border-slate-200 bg-white hover:border-slate-300'"
+                                    :aria-pressed="selectedService === 'reguler' ? 'true' : 'false'"
+                                    class="flex min-h-14 items-center justify-between gap-3 rounded-xl border p-3.5 text-left transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 cursor-pointer"
+                                    :class="selectedService === 'reguler' ? 'border-brand-600 bg-white ring-2 ring-brand-500/20' : 'border-slate-200 bg-white hover:border-slate-300'"
                                     @click="selectedService = 'reguler'"
                                 >
                                     <div>
-                                        <p class="text-xs font-bold text-slate-900">Cuci Kering Setrika</p>
-                                        <p class="text-2xs text-slate-500">Estimasi 48 Jam (2 Hari)</p>
+                                        <p class="text-sm font-bold text-slate-900">Cuci Kering Setrika</p>
+                                        <p class="text-xs text-slate-500">Estimasi 48 Jam (2 Hari)</p>
                                     </div>
-                                    <span class="font-mono text-xs font-extrabold text-brand-700">Rp 6.000 /kg</span>
+                                    <span class="shrink-0 font-mono text-xs font-extrabold text-brand-700 tabular-nums">Rp 6.000 /kg</span>
                                 </button>
 
                                 <button
                                     type="button"
-                                    class="flex items-center justify-between rounded-xl border p-3.5 text-left transition"
-                                    :class="selectedService === 'express' ? 'border-brand-500 bg-white shadow-xs ring-2 ring-brand-500/20' : 'border-slate-200 bg-white hover:border-slate-300'"
+                                    :aria-pressed="selectedService === 'express' ? 'true' : 'false'"
+                                    class="flex min-h-14 items-center justify-between gap-3 rounded-xl border p-3.5 text-left transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 cursor-pointer"
+                                    :class="selectedService === 'express' ? 'border-brand-600 bg-white ring-2 ring-brand-500/20' : 'border-slate-200 bg-white hover:border-slate-300'"
                                     @click="selectedService = 'express'"
                                 >
                                     <div>
-                                        <p class="text-xs font-bold text-slate-900">Kilat Express 24 Jam</p>
-                                        <p class="text-2xs text-slate-500">Estimasi 1 Hari</p>
+                                        <p class="text-sm font-bold text-slate-900">Kilat Express 24 Jam</p>
+                                        <p class="text-xs text-slate-500">Estimasi 1 Hari</p>
                                     </div>
-                                    <span class="font-mono text-xs font-extrabold text-brand-700">Rp 10.000 /kg</span>
+                                    <span class="shrink-0 font-mono text-xs font-extrabold text-brand-700 tabular-nums">Rp 10.000 /kg</span>
                                 </button>
 
                                 <button
                                     type="button"
-                                    class="flex items-center justify-between rounded-xl border p-3.5 text-left transition"
-                                    :class="selectedService === 'super' ? 'border-brand-500 bg-white shadow-xs ring-2 ring-brand-500/20' : 'border-slate-200 bg-white hover:border-slate-300'"
+                                    :aria-pressed="selectedService === 'super' ? 'true' : 'false'"
+                                    class="flex min-h-14 items-center justify-between gap-3 rounded-xl border p-3.5 text-left transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 cursor-pointer"
+                                    :class="selectedService === 'super' ? 'border-brand-600 bg-white ring-2 ring-brand-500/20' : 'border-slate-200 bg-white hover:border-slate-300'"
                                     @click="selectedService = 'super'"
                                 >
                                     <div>
-                                        <p class="text-xs font-bold text-slate-900">Super Express 8 Jam</p>
-                                        <p class="text-2xs text-slate-500">Selesai di Hari yang Sama</p>
+                                        <p class="text-sm font-bold text-slate-900">Super Express 8 Jam</p>
+                                        <p class="text-xs text-slate-500">Selesai di Hari yang Sama</p>
                                     </div>
-                                    <span class="font-mono text-xs font-extrabold text-brand-700">Rp 15.000 /kg</span>
+                                    <span class="shrink-0 font-mono text-xs font-extrabold text-brand-700 tabular-nums">Rp 15.000 /kg</span>
                                 </button>
 
                                 <button
                                     type="button"
-                                    class="flex items-center justify-between rounded-xl border p-3.5 text-left transition"
-                                    :class="selectedService === 'setrika' ? 'border-brand-500 bg-white shadow-xs ring-2 ring-brand-500/20' : 'border-slate-200 bg-white hover:border-slate-300'"
+                                    :aria-pressed="selectedService === 'setrika' ? 'true' : 'false'"
+                                    class="flex min-h-14 items-center justify-between gap-3 rounded-xl border p-3.5 text-left transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 cursor-pointer"
+                                    :class="selectedService === 'setrika' ? 'border-brand-600 bg-white ring-2 ring-brand-500/20' : 'border-slate-200 bg-white hover:border-slate-300'"
                                     @click="selectedService = 'setrika'"
                                 >
                                     <div>
-                                        <p class="text-xs font-bold text-slate-900">Setrika Rapi Saja</p>
-                                        <p class="text-2xs text-slate-500">Estimasi 24 Jam</p>
+                                        <p class="text-sm font-bold text-slate-900">Setrika Rapi Saja</p>
+                                        <p class="text-xs text-slate-500">Estimasi 24 Jam</p>
                                     </div>
-                                    <span class="font-mono text-xs font-extrabold text-brand-700">Rp 4.000 /kg</span>
+                                    <span class="shrink-0 font-mono text-xs font-extrabold text-brand-700 tabular-nums">Rp 4.000 /kg</span>
                                 </button>
                             </div>
                         </div>
 
                         {{-- Step 2: Slider Berat Cucian --}}
                         <div class="mt-6 border-t border-slate-200/80 pt-6">
-                            <div class="flex items-center justify-between">
-                                <label class="text-xs font-bold text-slate-900 uppercase tracking-wider">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <label for="calc-weight" class="text-xs font-bold uppercase tracking-wider text-slate-900">
                                     2. Perkiraan Berat Pakaian
                                 </label>
 
-                                <span class="text-xs font-mono text-slate-500"
+                                <span class="font-mono text-xs font-semibold text-slate-600 tabular-nums"
                                     x-text="'(' + selectedWeight + ' kg × ' + formatMoney(current.price) + ')'">
                                 </span>
                             </div>
 
                             <div class="mt-3">
                                 <input
+                                    id="calc-weight"
                                     type="range"
                                     min="0"
                                     max="3"
                                     step="1"
                                     x-model="weight"
-                                    class="h-2 w-full cursor-pointer appearance-none rounded-lg bg-slate-200 accent-brand-600 focus:outline-none"
+                                    :aria-valuetext="selectedWeight + ' kg'"
+                                    class="h-6 w-full cursor-pointer rounded-lg bg-transparent accent-brand-700 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-600"
                                 >
-                                <div class="mt-1 flex justify-between text-2xs font-mono text-slate-600">
+                                <div class="mt-1 flex justify-between font-mono text-xs text-slate-600 tabular-nums">
                                     <span>1 Kg</span>
                                     <span>5 Kg</span>
                                     <span>10 Kg</span>
@@ -451,23 +468,23 @@
                         </div>
 
                         {{-- Output Panel: Estimasi Biaya & Waktu --}}
-                        <div class="mt-6 rounded-xl border border-brand-200/80 bg-brand-50/60 p-5">
+                        <div class="mt-6 rounded-xl border border-brand-200 bg-brand-50/70 p-5" role="status" aria-live="polite">
                             <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                                 <div>
-                                    <p class="text-xs font-medium text-slate-500" x-text="current.name"></p>
-                                    <div class="mt-1 flex items-baseline gap-2">
-                                        <span class="font-mono text-3xl font-extrabold text-slate-900" x-text="formatMoney(total)"></span>
-                                        <span class="text-xs font-mono text-slate-500" x-text="'(' + selectedWeight + ' kg × ' + formatMoney(current.price) + ')'"></span>
+                                    <p class="text-xs font-semibold text-slate-600" x-text="current.name"></p>
+                                    <div class="mt-1 flex flex-wrap items-baseline gap-2">
+                                        <span class="font-mono text-3xl font-extrabold text-slate-900 tabular-nums" x-text="formatMoney(total)"></span>
+                                        <span class="font-mono text-xs text-slate-600 tabular-nums" x-text="'(' + selectedWeight + ' kg × ' + formatMoney(current.price) + ')'"></span>
                                     </div>
                                     <p class="mt-1 text-xs text-slate-600" x-text="current.note"></p>
                                 </div>
 
-                                <div class="shrink-0 text-left sm:text-right border-t sm:border-t-0 border-slate-200/60 pt-3 sm:pt-0">
+                                <div class="shrink-0 border-t border-slate-200/80 pt-3 text-left sm:border-t-0 sm:pt-0 sm:text-right">
                                     <span class="inline-flex items-center gap-1 text-xs font-semibold text-sky-800">
-                                        <x-lucide-clock class="size-3.5" />
+                                        <x-lucide-clock class="size-3.5" aria-hidden="true" />
                                         Estimasi Selesai:
                                     </span>
-                                    <p class="font-mono text-lg font-bold text-slate-900" x-text="current.duration + ' Jam'"></p>
+                                    <p class="font-mono text-lg font-bold text-slate-900 tabular-nums" x-text="current.duration + ' Jam'"></p>
                                 </div>
                             </div>
                         </div>
@@ -476,11 +493,11 @@
             </section>
 
             {{-- 4 Pilar Keunggulan CUCI.IN --}}
-            <section id="keunggulan" class="py-16 sm:py-20">
+            <section id="keunggulan" class="scroll-mt-20 py-16 sm:py-20">
                 <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                     <div class="mx-auto max-w-2xl text-center">
                         <div class="inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-700">
-                            <x-lucide-award class="size-3.5" />
+                            <x-lucide-award class="size-3.5" aria-hidden="true" />
                             <span>Jaminan Kepuasan</span>
                         </div>
                         <h2 class="mt-3 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
@@ -493,45 +510,45 @@
 
                     <div class="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
                         {{-- Keunggulan 1 --}}
-                        <div class="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs transition hover:border-brand-300">
-                            <div class="flex size-11 items-center justify-center rounded-xl bg-brand-50 text-brand-700">
-                                <x-lucide-shield-check class="size-5.5" />
+                        <div class="rounded-2xl border border-slate-200 bg-white p-6 transition hover:border-brand-300">
+                            <div class="flex size-11 items-center justify-center rounded-xl border border-brand-200/70 bg-brand-50 text-brand-700">
+                                <x-lucide-shield-check class="size-5.5" aria-hidden="true" />
                             </div>
                             <h3 class="mt-4 text-base font-bold text-slate-900">1 Mesin 1 Pelanggan</h3>
-                            <p class="mt-2 text-xs leading-relaxed text-slate-600">
+                            <p class="mt-2 text-xs sm:text-sm leading-relaxed text-slate-600">
                                 Pakaian Anda tidak pernah dicampur dengan pakaian orang lain untuk menjamin kebersihan maksimal dan mencegah tertukar.
                             </p>
                         </div>
 
                         {{-- Keunggulan 2 --}}
-                        <div class="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs transition hover:border-brand-300">
-                            <div class="flex size-11 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700">
-                                <x-lucide-scale class="size-5.5" />
+                        <div class="rounded-2xl border border-slate-200 bg-white p-6 transition hover:border-brand-300">
+                            <div class="flex size-11 items-center justify-center rounded-xl border border-emerald-200/70 bg-emerald-50 text-emerald-700">
+                                <x-lucide-scale class="size-5.5" aria-hidden="true" />
                             </div>
                             <h3 class="mt-4 text-base font-bold text-slate-900">Timbangan Presisi Desimal</h3>
-                            <p class="mt-2 text-xs leading-relaxed text-slate-600">
+                            <p class="mt-2 text-xs sm:text-sm leading-relaxed text-slate-600">
                                 Penimbangan digital akurat hingga desimal 0,1 kg tanpa pembulatan sepihak yang merugikan pelanggan.
                             </p>
                         </div>
 
                         {{-- Keunggulan 3 --}}
-                        <div class="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs transition hover:border-brand-300">
-                            <div class="flex size-11 items-center justify-center rounded-xl bg-sky-50 text-sky-700">
-                                <x-lucide-activity class="size-5.5" />
+                        <div class="rounded-2xl border border-slate-200 bg-white p-6 transition hover:border-brand-300">
+                            <div class="flex size-11 items-center justify-center rounded-xl border border-sky-200/70 bg-sky-50 text-sky-700">
+                                <x-lucide-activity class="size-5.5" aria-hidden="true" />
                             </div>
                             <h3 class="mt-4 text-base font-bold text-slate-900">Pelacakan Real-Time</h3>
-                            <p class="mt-2 text-xs leading-relaxed text-slate-600">
+                            <p class="mt-2 text-xs sm:text-sm leading-relaxed text-slate-600">
                                 Ketahui posisi cucian Anda: Diterima, Diproses, Selesai, atau Diambil hanya dengan nomor nota tanpa harus menelepon outlet.
                             </p>
                         </div>
 
                         {{-- Keunggulan 4 --}}
-                        <div class="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs transition hover:border-brand-300">
-                            <div class="flex size-11 items-center justify-center rounded-xl bg-amber-50 text-amber-700">
-                                <x-lucide-printer class="size-5.5" />
+                        <div class="rounded-2xl border border-slate-200 bg-white p-6 transition hover:border-brand-300">
+                            <div class="flex size-11 items-center justify-center rounded-xl border border-amber-200/70 bg-amber-50 text-amber-700">
+                                <x-lucide-printer class="size-5.5" aria-hidden="true" />
                             </div>
                             <h3 class="mt-4 text-base font-bold text-slate-900">Struk Thermal &amp; QRIS</h3>
-                            <p class="mt-2 text-xs leading-relaxed text-slate-600">
+                            <p class="mt-2 text-xs sm:text-sm leading-relaxed text-slate-600">
                                 Menerima pembayaran fleksibel (Tunai, QRIS, Bank Transfer) dengan bukti struk thermal fisik dan riwayat digital sah.
                             </p>
                         </div>
@@ -540,11 +557,11 @@
             </section>
 
             {{-- Alur Layanan Mudah (Cara Kerja) --}}
-            <section id="alur" class="border-t border-slate-200/80 bg-slate-50/50 py-16 sm:py-20">
+            <section id="alur" class="scroll-mt-20 border-t border-slate-200 bg-slate-50/50 py-16 sm:py-20">
                 <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                     <div class="mx-auto max-w-2xl text-center">
                         <div class="inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-700">
-                            <x-lucide-route class="size-3.5" />
+                            <x-lucide-route class="size-3.5" aria-hidden="true" />
                             <span>Proses Cepat &amp; Praktis</span>
                         </div>
                         <h2 class="mt-3 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
@@ -555,36 +572,36 @@
                         </p>
                     </div>
 
-                    <div class="mt-12 grid grid-cols-1 gap-8 md:grid-cols-3">
+                    <div class="mt-12 grid grid-cols-1 gap-6 md:grid-cols-3 md:gap-8">
                         {{-- Step 1 --}}
-                        <div class="relative rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs text-center">
-                            <div class="mx-auto flex size-12 items-center justify-center rounded-2xl bg-brand-600 font-mono text-lg font-bold text-white shadow-xs">
+                        <div class="relative rounded-2xl border border-slate-200 bg-white p-6 text-center">
+                            <div class="mx-auto flex size-12 items-center justify-center rounded-2xl bg-brand-700 font-mono text-lg font-bold text-white">
                                 1
                             </div>
                             <h3 class="mt-4 text-base font-bold text-slate-900">Antar Pakaian ke Kasir</h3>
-                            <p class="mt-2 text-xs leading-relaxed text-slate-600">
+                            <p class="mt-2 text-xs sm:text-sm leading-relaxed text-slate-600">
                                 Kasir menimbang pakaian dengan timbangan digital, menginput rincian ke sistem POS, dan memberikan struk nota resmi.
                             </p>
                         </div>
 
                         {{-- Step 2 --}}
-                        <div class="relative rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs text-center">
-                            <div class="mx-auto flex size-12 items-center justify-center rounded-2xl bg-brand-600 font-mono text-lg font-bold text-white shadow-xs">
+                        <div class="relative rounded-2xl border border-slate-200 bg-white p-6 text-center">
+                            <div class="mx-auto flex size-12 items-center justify-center rounded-2xl bg-brand-700 font-mono text-lg font-bold text-white">
                                 2
                             </div>
                             <h3 class="mt-4 text-base font-bold text-slate-900">Pantau Progres dari Rumah</h3>
-                            <p class="mt-2 text-xs leading-relaxed text-slate-600">
+                            <p class="mt-2 text-xs sm:text-sm leading-relaxed text-slate-600">
                                 Masukkan kode transaksi pada menu Lacak Cucian di website untuk melihat tahapan cuci dan estimasi selesai secara langsung.
                             </p>
                         </div>
 
                         {{-- Step 3 --}}
-                        <div class="relative rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs text-center">
-                            <div class="mx-auto flex size-12 items-center justify-center rounded-2xl bg-brand-600 font-mono text-lg font-bold text-white shadow-xs">
+                        <div class="relative rounded-2xl border border-slate-200 bg-white p-6 text-center">
+                            <div class="mx-auto flex size-12 items-center justify-center rounded-2xl bg-brand-700 font-mono text-lg font-bold text-white">
                                 3
                             </div>
                             <h3 class="mt-4 text-base font-bold text-slate-900">Ambil &amp; Pakaian Siap Pakai</h3>
-                            <p class="mt-2 text-xs leading-relaxed text-slate-600">
+                            <p class="mt-2 text-xs sm:text-sm leading-relaxed text-slate-600">
                                 Begitu status berubah menjadi Selesai, ambil cucian Anda yang sudah wangi, bersih, dan rapi terbungkus plastik pelindung.
                             </p>
                         </div>
@@ -599,7 +616,7 @@
 
                         <div class="relative z-10 max-w-2xl">
                             <span class="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold">
-                                <x-lucide-sparkles class="size-3.5" />
+                                <x-lucide-sparkles class="size-3.5" aria-hidden="true" />
                                 Outlet Laundry Terpercaya
                             </span>
                             <h2 class="mt-4 text-2xl font-bold tracking-tight sm:text-4xl">
@@ -612,17 +629,17 @@
                             <div class="mt-6 flex flex-wrap items-center gap-3">
                                 <a
                                     href="{{ route('transactions.lookup') }}"
-                                    class="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-semibold text-brand-700 shadow-sm transition hover:bg-brand-50"
+                                    class="inline-flex min-h-11 items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-semibold text-brand-700 transition hover:bg-brand-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                                 >
-                                    <x-lucide-search class="size-4" />
+                                    <x-lucide-search class="size-4" aria-hidden="true" />
                                     <span>Lacak Status Nota Sekarang</span>
                                 </a>
                                 <a
                                     href="{{ route('login') }}"
-                                    class="inline-flex items-center gap-2 rounded-xl border border-white/30 bg-white/10 px-5 py-3 text-sm font-semibold text-white transition hover:bg-white/20"
+                                    class="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/30 bg-white/10 px-5 py-3 text-sm font-semibold text-white transition hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                                 >
                                     <span>Masuk ke Akun</span>
-                                    <x-lucide-arrow-right class="size-4" />
+                                    <x-lucide-arrow-right class="size-4" aria-hidden="true" />
                                 </a>
                             </div>
                         </div>
@@ -639,9 +656,9 @@
                     {{-- Kolom 1: Profil Brand & Jam Operasional --}}
                     <div class="sm:col-span-2 lg:col-span-5">
                         <div class="flex items-center gap-2.5">
-                            <x-app-logo class="size-8 drop-shadow-2xs" />
+                            <x-app-logo class="size-8" />
                             <span class="text-lg font-extrabold tracking-tight text-slate-900">
-                                CUCI<span class="text-brand-600">.IN</span>
+                                CUCI<span class="text-brand-700">.IN</span>
                             </span>
                         </div>
                         <p class="mt-3 max-w-md text-sm leading-relaxed text-slate-600">
