@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Staff;
 
+use App\Enums\TransactionStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\CustomerRequest;
 use App\Models\Customer;
@@ -46,7 +47,10 @@ class CustomerController extends Controller
                 'user',
                 'transactions' => fn ($q) => $q->latest()->take(10)->with(['details.service', 'payments']),
             ])
-            ->withCount('transactions');
+            ->withCount('transactions')
+            ->withSum([
+                'transactions as total_spent' => fn (Builder $query): Builder => $query->where('status', '!=', TransactionStatus::Dibatalkan->value),
+            ], 'total_amount');
 
         // Pencarian case-insensitive berdasarkan Nama, No. Telepon, atau Alamat
         if ($search !== '') {
@@ -87,7 +91,7 @@ class CustomerController extends Controller
                 ->implode('');
 
             $activeTrx = $c->transactions->first(fn ($t) => in_array($t->status?->value ?? (string) $t->status, ['Diterima', 'Diproses', 'Selesai'], true));
-            $totalSpent = (float) $c->transactions->sum('total_amount');
+            $totalSpent = (float) ($c->total_spent ?? 0);
 
             return [
                 'id' => $c->id,

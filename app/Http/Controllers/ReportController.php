@@ -257,12 +257,14 @@ class ReportController extends Controller
         }
 
         if (! empty($filters['search'])) {
-            $search = $filters['search'];
-            $query->where(function (Builder $subQuery) use ($search): void {
-                $subQuery->where('transaction_code', 'like', "%{$search}%")
-                    ->orWhereHas('customer', function (Builder $customerQuery) use ($search): void {
-                        $customerQuery->where('name', 'like', "%{$search}%")
-                            ->orWhere('phone', 'like', "%{$search}%");
+            $searchLower = mb_strtolower($filters['search']);
+            $likePattern = "%{$searchLower}%";
+
+            $query->where(function (Builder $subQuery) use ($likePattern): void {
+                $subQuery->whereRaw('LOWER(transaction_code) LIKE ?', [$likePattern])
+                    ->orWhereHas('customer', function (Builder $customerQuery) use ($likePattern): void {
+                        $customerQuery->whereRaw('LOWER(name) LIKE ?', [$likePattern])
+                            ->orWhereRaw('LOWER(phone) LIKE ?', [$likePattern]);
                     });
             });
         }
@@ -284,15 +286,26 @@ class ReportController extends Controller
             ->whereColumn('transaction_id', 'transactions.id')
             ->whereIn('verification_status', Payment::PAID_STATUSES);
 
+        $activeStatusCondition = fn (Builder $q): Builder => $q->where('status', '!=', TransactionStatus::Dibatalkan->value);
+
         if ($paymentStatus === 'Lunas') {
-            $query->whereRaw("transactions.total_amount <= ({$paidSubquery->toSql()})", $paidSubquery->getBindings());
+            $query->where($activeStatusCondition)
+                ->whereRaw("transactions.total_amount <= ({$paidSubquery->toSql()})", $paidSubquery->getBindings());
         } elseif ($paymentStatus === 'DP') {
-            $query->whereRaw("({$paidSubquery->toSql()}) > 0 AND ({$paidSubquery->toSql()}) < transactions.total_amount", [
-                ...$paidSubquery->getBindings(),
-                ...$paidSubquery->getBindings(),
-            ]);
+            $query->where($activeStatusCondition)
+                ->whereRaw("({$paidSubquery->toSql()}) > 0 AND ({$paidSubquery->toSql()}) < transactions.total_amount", [
+                    ...$paidSubquery->getBindings(),
+                    ...$paidSubquery->getBindings(),
+                ]);
         } elseif ($paymentStatus === 'Belum Bayar') {
-            $query->whereRaw("({$paidSubquery->toSql()}) = 0", $paidSubquery->getBindings());
+            $query->where($activeStatusCondition)
+                ->whereRaw("({$paidSubquery->toSql()}) = 0", $paidSubquery->getBindings());
+        } elseif ($paymentStatus === 'Perlu Refund') {
+            $query->where('status', TransactionStatus::Dibatalkan->value)
+                ->whereRaw("({$paidSubquery->toSql()}) > 0", $paidSubquery->getBindings());
+        } elseif ($paymentStatus === 'Dibatalkan') {
+            $query->where('status', TransactionStatus::Dibatalkan->value)
+                ->whereRaw("({$paidSubquery->toSql()}) = 0", $paidSubquery->getBindings());
         }
     }
 
@@ -305,28 +318,41 @@ class ReportController extends Controller
     protected function calculateSummary(array $filters): array
     {
         $baseQuery = $this->buildReportQuery($filters);
+        $isFilteringCancelled = ($filters['status'] ?? null) === TransactionStatus::Dibatalkan->value
+            || in_array($filters['payment_status'] ?? null, ['Perlu Refund', 'Dibatalkan'], true);
 
-        // Agregasi SQL transaksi di rentang filter
-        $transactionStats = (clone $baseQuery)
-            ->selectRaw('COUNT(*) as total_count, COALESCE(SUM(total_amount), 0) as total_billed')
-            ->first();
+        // Total transaksi yang cocok filter, namun omzet/tagihan mengecualikan status Dibatalkan
+        $totalTransactions = (int) (clone $baseQuery)->count();
+        $activeTransactionQuery = (clone $baseQuery)
+            ->where('status', '!=', TransactionStatus::Dibatalkan->value);
 
-        $totalTransactions = (int) ($transactionStats->total_count ?? 0);
-        $totalBilled = (float) ($transactionStats->total_billed ?? 0);
+        $activeStats = $isFilteringCancelled
+            ? null
+            : (clone $activeTransactionQuery)
+                ->selectRaw('COUNT(*) as active_count, COALESCE(SUM(total_amount), 0) as total_billed')
+                ->first();
 
-        // Agregasi pembayaran yang berhasil diverifikasi pada rentang tanggal
-        $paidQuery = Payment::query()
-            ->whereIn('verification_status', Payment::PAID_STATUSES)
-            ->whereBetween('paid_at', [$filters['start_date'], $filters['end_date']]);
+        $activeTransactions = (int) ($activeStats->active_count ?? 0);
+        $totalBilled = (float) ($activeStats->total_billed ?? 0);
 
-        $totalPaidRevenue = (float) (clone $paidQuery)->sum('amount');
+        if ($isFilteringCancelled) {
+            $totalPaidRevenue = 0.0;
+            $paymentMethods = [];
+        } else {
+            // Agregasi pembayaran terverifikasi yang terkait transaksi hasil filter aktif
+            $paidQuery = Payment::query()
+                ->whereIn('verification_status', Payment::PAID_STATUSES)
+                ->whereIn('transaction_id', (clone $activeTransactionQuery)->select('id'));
 
-        // Rincian omset per metode bayar
-        $paymentMethods = (clone $paidQuery)
-            ->selectRaw('method, COUNT(*) as count, COALESCE(SUM(amount), 0) as total')
-            ->groupBy('method')
-            ->pluck('total', 'method')
-            ->toArray();
+            $totalPaidRevenue = (float) (clone $paidQuery)->sum('amount');
+
+            // Rincian omset per metode bayar
+            $paymentMethods = (clone $paidQuery)
+                ->selectRaw('method, COUNT(*) as count, COALESCE(SUM(amount), 0) as total')
+                ->groupBy('method')
+                ->pluck('total', 'method')
+                ->toArray();
+        }
 
         // Rincian jumlah transaksi per status cucian
         $statusBreakdown = (clone $baseQuery)
@@ -338,14 +364,14 @@ class ReportController extends Controller
         $receivables = max(0.0, $totalBilled - $totalPaidRevenue);
 
         $turnaroundEvaluator = app(ServiceTurnaroundEvaluation::class);
-        $turnaround = $turnaroundEvaluator->evaluate($filters['start_date'], $filters['end_date']);
+        $turnaround = $turnaroundEvaluator->evaluate($filters['start_date'], $filters['end_date'], $baseQuery);
 
         return [
             'total_transactions' => $totalTransactions,
             'total_billed' => $totalBilled,
             'total_revenue' => $totalPaidRevenue,
             'total_receivables' => $receivables,
-            'average_ticket' => $totalTransactions > 0 ? $totalBilled / $totalTransactions : 0.0,
+            'average_ticket' => $activeTransactions > 0 ? $totalBilled / $activeTransactions : 0.0,
             'payment_methods' => [
                 'Tunai' => (float) ($paymentMethods['Tunai'] ?? 0),
                 'Transfer' => (float) ($paymentMethods['Transfer'] ?? 0),

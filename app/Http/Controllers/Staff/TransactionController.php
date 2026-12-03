@@ -209,6 +209,7 @@ class TransactionController extends Controller
 
         if ($request->expectsJson()) {
             $transaction->refresh();
+            $transaction->load('payments');
             $latestNotes = $transaction->statusHistories()->latest('id')->value('notes') ?? '';
 
             return response()->json([
@@ -217,6 +218,8 @@ class TransactionController extends Controller
                 'transaction' => [
                     'id' => $transaction->id,
                     'status' => $transaction->status instanceof TransactionStatus ? $transaction->status->value : (string) $transaction->status,
+                    'payment_status' => $transaction->payment_status,
+                    'remaining_amount' => (float) $transaction->remaining_amount,
                     'notes' => $latestNotes,
                 ],
             ]);

@@ -142,10 +142,26 @@ class Transaction extends Model
     }
 
     /**
+     * Cek apakah transaksi berstatus Dibatalkan.
+     */
+    public function isCancelled(): bool
+    {
+        $status = $this->status instanceof TransactionStatus
+            ? $this->status
+            : TransactionStatus::tryFrom((string) $this->status);
+
+        return $status === TransactionStatus::Dibatalkan;
+    }
+
+    /**
      * Hitung sisa tagihan yang belum dibayar.
      */
     public function getRemainingAmountAttribute(): float
     {
+        if ($this->isCancelled()) {
+            return 0.0;
+        }
+
         return max(0.0, (float) $this->total_amount - $this->total_paid);
     }
 
@@ -170,11 +186,16 @@ class Transaction extends Model
     }
 
     /**
-     * Status pembayaran dinamis: 'Lunas', 'DP', atau 'Belum Bayar'.
+     * Status pembayaran dinamis: 'Lunas', 'DP', 'Belum Bayar', 'Perlu Refund', atau 'Dibatalkan'.
      */
     public function getPaymentStatusAttribute(): string
     {
         $totalPaid = $this->total_paid;
+
+        if ($this->isCancelled()) {
+            return $totalPaid > 0 ? 'Perlu Refund' : 'Dibatalkan';
+        }
+
         $totalAmount = (float) $this->total_amount;
 
         if ($totalPaid >= $totalAmount && $totalAmount > 0) {

@@ -224,6 +224,8 @@
                                 <option value="Lunas" @selected($filters['payment_status'] === 'Lunas')>Lunas</option>
                                 <option value="DP" @selected($filters['payment_status'] === 'DP')>DP (Sebagian)</option>
                                 <option value="Belum Bayar" @selected($filters['payment_status'] === 'Belum Bayar')>Belum Bayar</option>
+                                <option value="Perlu Refund" @selected($filters['payment_status'] === 'Perlu Refund')>Perlu Refund</option>
+                                <option value="Dibatalkan" @selected($filters['payment_status'] === 'Dibatalkan')>Dibatalkan</option>
                             </select>
                         </div>
 
@@ -453,7 +455,8 @@
                                     @php
                                         $payClass = match ($tx->payment_status) {
                                             'Lunas' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
-                                            'DP' => 'bg-amber-50 text-amber-700 border-amber-200',
+                                            'DP', 'Perlu Refund' => 'bg-amber-50 text-amber-700 border-amber-200',
+                                            'Dibatalkan' => 'bg-slate-100 text-slate-600 border-slate-200',
                                             default => 'bg-rose-50 text-rose-700 border-rose-200',
                                         };
                                     @endphp

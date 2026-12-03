@@ -45,16 +45,10 @@ class TransactionLookupController extends Controller
 
             if ($transaction) {
                 $totalPaid = $transaction->total_paid;
-                $totalAmount = (float) $transaction->total_amount;
-                $remainingAmount = max(0.0, $totalAmount - $totalPaid);
+                $remainingAmount = $transaction->remaining_amount;
                 $pendingAmount = $transaction->pending_verification_amount;
                 $submittableAmount = $transaction->submittable_amount;
-
-                $paymentStatus = match (true) {
-                    $totalPaid >= $totalAmount && $totalAmount > 0 => 'Lunas',
-                    $totalPaid > 0 => 'DP',
-                    default => 'Belum Bayar',
-                };
+                $paymentStatus = $transaction->payment_status;
 
                 $paymentSummary = [
                     'total_paid' => $totalPaid,

@@ -70,13 +70,6 @@
             </div>
         </div>
 
-        {{-- Alert Notifikasi Status --}}
-        @if (session('status'))
-            <x-ui.alert variant="success" dismissible>
-                {{ session('status') }}
-            </x-ui.alert>
-        @endif
-
         {{-- Alert Error Global --}}
         @if ($errors->any())
             <x-ui.alert variant="destructive" title="Terdapat kesalahan pada input transaksi:" dismissible>
@@ -424,7 +417,7 @@
                                                     :name="'items[' + index + '][service_id]'"
                                                     :aria-label="'Layanan item #' + (index + 1)"
                                                     x-model="item.service_id"
-                                                    required
+                                                    :required="items.length === 1 || Boolean(item.service_id) || parseWeight(item.weight) > 0"
                                                     class="min-h-11 w-full rounded-lg border border-slate-300 bg-white px-2.5 text-base text-slate-900 transition focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-500/20 sm:text-sm"
                                                 >
                                                     <option value="">-- Pilih Layanan --</option>
@@ -456,7 +449,7 @@
                                                         :name="'items[' + index + '][weight]'"
                                                         :aria-label="'Berat atau kuantitas item #' + (index + 1)"
                                                         x-model="item.weight"
-                                                        required
+                                                        :required="items.length === 1 || Boolean(item.service_id) || parseWeight(item.weight) > 0"
                                                         placeholder="0.00"
                                                         class="min-h-11 w-full border-0 p-1 text-center font-mono text-base font-bold tabular-nums text-slate-900 focus:outline-none sm:text-sm"
                                                     />
@@ -878,7 +871,7 @@
                 searchQuery: '',
                 isSubmitting: false,
                 quickCustomerModalOpen: false,
-                items: @json(old('items', [['service_id' => ($services->first()?->id ?? ''), 'weight' => '']])),
+                items: @json(old('items', [['service_id' => '', 'weight' => '']])),
                 servicesList: @json($services),
                 servicesMap: @json($services->keyBy('id')),
                 paymentChoice: @js(old('payment_choice', old('pay_now') ? (old('payment_amount') ? 'dp' : 'full') : 'unpaid')),
@@ -1110,9 +1103,10 @@
                         let currentWeight = this.parseWeight(this.items[existingIndex].weight);
                         this.items[existingIndex].weight = (Math.round((currentWeight + 1) * 100) / 100).toFixed(2);
                     } else {
-                        if (this.items.length === 1 && (!this.items[0].service_id || this.items[0].service_id === '') && (!this.items[0].weight || this.items[0].weight === '')) {
-                            this.items[0].service_id = service.id;
-                            this.items[0].weight = '1.00';
+                        const emptyIndex = this.items.findIndex(i => (!i.service_id || i.service_id === '') && this.parseWeight(i.weight) <= 0);
+                        if (emptyIndex !== -1) {
+                            this.items[emptyIndex].service_id = service.id;
+                            this.items[emptyIndex].weight = '1.00';
                         } else {
                             this.items.push({ service_id: service.id, weight: '1.00' });
                         }
