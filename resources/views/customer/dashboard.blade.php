@@ -280,7 +280,7 @@
                                 <div class="text-slate-600">
                                     <span class="font-medium text-slate-800">Layanan:</span>
                                     <span class="font-semibold text-slate-900">
-                                        {{ $trx->details->map(fn($d) => ($d->service->name ?? 'Layanan').' ('.(($d->weight ?? 0) + 0).' kg)')->implode(', ') ?: 'Layanan Laundry' }}
+                                        {{ $trx->details->map(fn($d) => ($d->service->name ?? 'Layanan').' ('.number_format((float) ($d->weight ?? 0), 2, ',', '.').' kg)')->implode(', ') ?: 'Layanan Laundry' }}
                                     </span>
                                 </div>
 

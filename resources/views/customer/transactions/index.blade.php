@@ -248,7 +248,7 @@
                                                 </p>
                                                 @if ($totalWeight > 0)
                                                     <p class="text-xs font-mono text-slate-500">
-                                                        Berat {{ number_format($totalWeight, 1) }} kg
+                                                        Berat {{ number_format((float) $totalWeight, 2, ',', '.') }} kg
                                                     </p>
                                                 @endif
                                             </div>
@@ -331,7 +331,7 @@
                                             {{ $servicesText ?: 'Layanan Laundry' }}
                                         </p>
                                         <p class="text-xs font-mono text-slate-500">
-                                            {{ number_format((float) $totalWeight, 1, ',', '.') }} kg &middot; {{ $trx->details->count() }} layanan
+                                            {{ number_format((float) $totalWeight, 2, ',', '.') }} kg &middot; {{ $trx->details->count() }} layanan
                                         </p>
                                     </div>
 
@@ -518,7 +518,7 @@
                                                 @endif
                                             </td>
                                             <td class="py-2.5 px-3 text-center whitespace-nowrap font-mono tabular-nums">
-                                                {{ number_format($item->weight, 1) }} kg
+                                                {{ number_format((float) $item->weight, 2, ',', '.') }} kg
                                             </td>
                                             <td class="py-2.5 px-3 text-right whitespace-nowrap font-mono tabular-nums">
                                                 Rp {{ number_format($item->unit_price, 0, ',', '.') }}

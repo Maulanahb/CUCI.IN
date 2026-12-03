@@ -350,6 +350,26 @@ class AdminDashboardTest extends TestCase
         $this->assertSame(0, $response->viewData('paymentTotal'));
     }
 
+    public function test_top_services_on_admin_dashboard_preserves_two_decimal_weights_without_rounding(): void
+    {
+        $express = Service::factory()->create(['name' => 'Cuci Express']);
+        $kering = Service::factory()->create(['name' => 'Cuci Kering']);
+
+        $trx1 = $this->transaction(29850);
+        $this->detail($trx1, $express, 1.99, 15000);
+
+        $trx2 = $this->transaction(17430);
+        $this->detail($trx2, $kering, 2.49, 7000);
+
+        $response = $this->actingAs($this->admin)->get(route('admin.dashboard'));
+
+        $response->assertOk()
+            ->assertSee('1,99 kg')
+            ->assertSee('2,49 kg')
+            ->assertDontSee('2,0 kg')
+            ->assertDontSee('2,5 kg');
+    }
+
     private function transaction(float $totalAmount, TransactionStatus $status = TransactionStatus::Diterima): Transaction
     {
         return Transaction::factory()->create([

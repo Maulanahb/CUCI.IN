@@ -498,4 +498,117 @@ class TransactionLookupTest extends TestCase
         $localPrefixResponse->assertOk();
         $localPrefixResponse->assertSee('https://wa.me/6282140800577?text=', false);
     }
+
+    /**
+     * Test BUG-18: Tombol "Ajukan Pengaduan" di /lookup hanya muncul bagi customer pemilik nota berprofil lengkap.
+     */
+    public function test_lookup_complaint_button_visible_only_for_owning_customer_with_profile(): void
+    {
+        $this->withoutVite();
+
+        $ownerUser = User::factory()->customer()->create();
+        $ownerCustomer = Customer::factory()->create(['user_id' => $ownerUser->id]);
+
+        $otherUser = User::factory()->customer()->create();
+        Customer::factory()->create(['user_id' => $otherUser->id]);
+
+        $transaction = Transaction::create([
+            'customer_id' => $ownerCustomer->id,
+            'transaction_code' => 'TRX-20261202-CMP1',
+            'total_amount' => 30000,
+            'status' => TransactionStatus::Diproses,
+        ]);
+
+        $expectedComplaintUrl = route('customer.complaints.create', ['transaction_code' => $transaction->transaction_code]);
+
+        $ownerResponse = $this->actingAs($ownerUser)
+            ->get(route('transactions.lookup', ['code' => $transaction->transaction_code]));
+
+        $ownerResponse->assertOk();
+        $ownerResponse->assertSee($expectedComplaintUrl, false);
+        $ownerResponse->assertSee('Ajukan Pengaduan');
+
+        $otherResponse = $this->actingAs($otherUser)
+            ->get(route('transactions.lookup', ['code' => $transaction->transaction_code]));
+
+        $otherResponse->assertOk();
+        $otherResponse->assertDontSee($expectedComplaintUrl, false);
+        $otherResponse->assertDontSee('Ajukan Pengaduan');
+    }
+
+    /**
+     * Test BUG-18: Guest, customer tanpa profil, staff, dan admin tidak mendapat tautan langsung ke route pengaduan (anti-403).
+     */
+    public function test_lookup_hides_direct_complaint_route_for_guest_incomplete_customer_staff_and_admin(): void
+    {
+        $this->withoutVite();
+
+        $ownerUser = User::factory()->customer()->create();
+        $ownerCustomer = Customer::factory()->create(['user_id' => $ownerUser->id]);
+
+        $transaction = Transaction::create([
+            'customer_id' => $ownerCustomer->id,
+            'transaction_code' => 'TRX-20261202-CMP2',
+            'total_amount' => 45000,
+            'status' => TransactionStatus::Selesai,
+        ]);
+
+        $directComplaintUrl = route('customer.complaints.create', ['transaction_code' => $transaction->transaction_code]);
+
+        // 1. Guest diarahkan masuk terlebih dahulu alih-alih klik langsung rute customer.complaints.create
+        $guestResponse = $this->get(route('transactions.lookup', ['code' => $transaction->transaction_code]));
+        $guestResponse->assertOk();
+        $guestResponse->assertDontSee($directComplaintUrl, false);
+        $guestResponse->assertDontSee('>Ajukan Pengaduan<', false);
+        $guestResponse->assertSee('Masuk untuk Ajukan Pengaduan');
+        $guestResponse->assertSee(route('login'), false);
+
+        // 2. Customer tanpa profil (mis. Google OAuth baru) diarahkan melengkapi profil alih-alih 403
+        $incompleteCustomerUser = User::factory()->customer()->create();
+        $incompleteResponse = $this->actingAs($incompleteCustomerUser)
+            ->get(route('transactions.lookup', ['code' => $transaction->transaction_code]));
+        $incompleteResponse->assertOk();
+        $incompleteResponse->assertDontSee($directComplaintUrl, false);
+        $incompleteResponse->assertSee('Lengkapi Profil untuk Pengaduan');
+        $incompleteResponse->assertSee(route('auth.google.complete-profile'), false);
+
+        // 3. Staff dan Admin tidak menampilkan tombol pengaduan maupun ajakan login
+        foreach ([User::factory()->staff()->create(), User::factory()->admin()->create()] as $internalUser) {
+            $internalResponse = $this->actingAs($internalUser)
+                ->get(route('transactions.lookup', ['code' => $transaction->transaction_code]));
+
+            $internalResponse->assertOk();
+            $internalResponse->assertDontSee($directComplaintUrl, false);
+            $internalResponse->assertDontSee('Ajukan Pengaduan');
+            $internalResponse->assertDontSee('Lengkapi Profil untuk Pengaduan');
+        }
+    }
+
+    /**
+     * Test BUG-18: Nota berstatus Dibatalkan menyembunyikan seluruh opsi pengaduan di /lookup.
+     */
+    public function test_lookup_hides_all_complaint_actions_when_transaction_is_canceled(): void
+    {
+        $this->withoutVite();
+
+        $ownerUser = User::factory()->customer()->create();
+        $ownerCustomer = Customer::factory()->create(['user_id' => $ownerUser->id]);
+        $incompleteUser = User::factory()->customer()->create();
+
+        $canceledTransaction = Transaction::create([
+            'customer_id' => $ownerCustomer->id,
+            'transaction_code' => 'TRX-20261202-CMP3',
+            'total_amount' => 20000,
+            'status' => TransactionStatus::Dibatalkan,
+        ]);
+
+        foreach ([null, $ownerUser, $incompleteUser] as $actor) {
+            $request = $actor ? $this->actingAs($actor) : $this;
+            $response = $request->get(route('transactions.lookup', ['code' => $canceledTransaction->transaction_code]));
+
+            $response->assertOk();
+            $response->assertDontSee('Ajukan Pengaduan');
+            $response->assertDontSee('Lengkapi Profil untuk Pengaduan');
+        }
+    }
 }
