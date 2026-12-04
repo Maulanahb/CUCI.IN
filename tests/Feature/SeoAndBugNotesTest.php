@@ -85,6 +85,7 @@ class SeoAndBugNotesTest extends TestCase
         $response->assertDontSee('[KOTA]');
         $response->assertDontSee('TODO:');
         $this->assertSame(1, substr_count(strtolower($html), '<h1'));
+        $response->assertSee('<section id="fitur"', false);
     }
 
     public function test_homepage_switches_to_laundry_or_dry_cleaner_schema_when_outlet_address_is_configured(): void
