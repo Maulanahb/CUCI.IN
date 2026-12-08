@@ -492,7 +492,7 @@
                         <div class="space-y-2 rounded-xl border border-brand-200/80 bg-brand-50/40 p-4">
                             <div class="flex items-center justify-between text-sm text-slate-600">
                                 <span>Total Berat / Kuantitas:</span>
-                                <span class="font-mono font-bold tabular-nums text-slate-900" x-text="formatWeight(getTotalWeight()) + ' unit'">0,00 unit</span>
+                                <span class="font-mono font-bold tabular-nums text-slate-900" x-text="getWeightSummary()">0,00 Kg</span>
                             </div>
                             <div class="flex items-center justify-between text-sm text-slate-600">
                                 <span>Estimasi Pengerjaan:</span>
@@ -732,7 +732,7 @@
                     <div class="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-slate-500">
                         <span class="whitespace-nowrap font-medium text-slate-700" x-text="items.filter(i => i.service_id).length + ' Layanan'"></span>
                         <span aria-hidden="true">&middot;</span>
-                        <span class="whitespace-nowrap font-mono font-semibold tabular-nums" x-text="getTotalWeight().toFixed(2) + ' unit'"></span>
+                        <span class="whitespace-nowrap font-mono font-semibold tabular-nums" x-text="getWeightSummary()"></span>
                     </div>
                     <p class="truncate font-mono text-base font-bold tracking-tight tabular-nums text-brand-700" x-text="formatRupiah(getTotalAmount())"></p>
                 </div>
@@ -1154,6 +1154,18 @@
 
                 getTotalWeight() {
                     return Math.round(this.items.reduce((sum, item) => sum + this.parseWeight(item.weight), 0) * 100) / 100;
+                },
+
+                getWeightSummary() {
+                    const totals = {};
+                    for (const item of this.items) {
+                        const w = this.parseWeight(item.weight);
+                        if (w <= 0) continue;
+                        const label = this.getItemUnitLabel(item.service_id);
+                        totals[label] = Math.round(((totals[label] || 0) + w) * 100) / 100;
+                    }
+                    const parts = Object.entries(totals).map(([label, total]) => this.formatWeight(total) + ' ' + label);
+                    return parts.length ? parts.join(' + ') : this.formatWeight(0) + ' Kg';
                 },
 
                 getMaxDuration() {
