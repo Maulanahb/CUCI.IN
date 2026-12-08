@@ -30,32 +30,33 @@ Setiap temuan baru wajib dicatat mengikuti matriks tingkat keparahan standar, di
 
 | ID | Tanggal | Modul / Area | Deskripsi Singkat Masalah | Tingkat | Penemu | PIC Perbaikan | Status | Cabang Git |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **BUG-01** | 2026-11-10 | Staf / Navigasi | Tautan rute panduan kasir mengarah ke URL lama (HTTP 404) | Minor (P3) | Internal QA | Muh. Zaky Dawamul B. | **Fixed** | `fix/backend-bug-log-resolution`(dumyy) |
+| **BUG-01** | 2026-11-10 | Staf / Navigasi | *(Dihapus — entri dummy awal; tidak ada fitur Panduan Kasir di aplikasi)* | Minor (P3) | Internal QA | - | **Invalid (Dummy)** | - |
 | **BUG-02** | 2026-11-14 | Keamanan / Tracking | Endpoint pencarian nota publik `/lookup` belum diproteksi rate limiter | Major (P1) | Internal QA | Maulana Ahmad Bukhori | **Fixed** | `fix/tracking-lookup-security` |
 | **BUG-03** | 2026-11-15 | Privasi / Pengaduan | Berkas foto komplain tersimpan di disk publik tanpa otorisasi (IDOR) | Critical (P0) | Internal QA | Daysyani Sophi M. | **Fixed** | `fix/complaint-photo-privacy` |
-| **BUG-04** | 2026-11-19 | Landing Page / Mobile | Ikon hamburger menu navigasi mobile tidak bisa diklik | Medium (P2) | Esha | Esha | **Fixed** | `fix/mobile-hamburger-navigation` |
-| **BUG-05** | 2026-11-19 | Workflow / Kasir | Status cucian bisa langsung melompat ke `Diambil` tanpa lewat `Selesai` (tombol header, dropdown, drawer, & backend) | Major (P1) | Esha & Nayla Annora Nobel W. | Maulana Ahmad Bukhori | **Fixed** | `fix/ui-auth-polish` |
-| **BUG-06** | 2026-11-19 | Autentikasi / Akun | Registrasi customer menerima nomor telepon 4 digit (`0681`) | Major (P1) | Esha | Muh. Zaky Dawamul B. | **Fixed** | `fix/proxy-trust-and-auth-hardening` |
+| **BUG-04** | 2026-11-19 | Landing Page / Mobile | Ikon hamburger menu navigasi mobile tidak bisa diklik | Medium (P2) | Tim QA | Nayla Annora Nobel W. | **Fixed** | `fix/mobile-hamburger-navigation` |
+| **BUG-05** | 2026-11-19 | Workflow / Kasir | Status cucian bisa langsung melompat ke `Diambil` tanpa lewat `Selesai` (tombol header, dropdown, drawer, & backend) | Major (P1) | Nayla Annora Nobel W. | Maulana Ahmad Bukhori | **Fixed** | `fix/ui-auth-polish` |
+| **BUG-06** | 2026-11-19 | Autentikasi / Akun | Registrasi customer menerima nomor telepon 4 digit (`0681`) | Major (P1) | Daysyani Sophi M. | Muh. Zaky Dawamul B. | **Fixed** | `fix/proxy-trust-and-auth-hardening` |
 | **BUG-07** | 2026-11-19 | Master Layanan | Tombol simpan modal ubah layanan macet akibat step mismatch (`10001` vs `10000`) | Major (P1) | Ayin | Gargarina Nanda Iswati | **Fixed** | `fix/service-modal-step-validation` |
 | **BUG-08** | 2026-11-19 | POS / Kalkulasi | Batas `minimum_order` (mis. `Cuci + Setrika` min 2 kg) diabaikan pada POS, validasi request, & kalkulator | Major (P1) | Gargarina Nanda I. (Ayin) | Muh. Zaky Dawamul B. | **Open** | `fix/workflow-status-and-minimum-order` |
 | **BUG-09** | 2026-11-19 | Pelacakan / Landing | Input kode nota di landing page tidak diteruskan ke halaman `/lookup` (wajib ketik ulang) | Medium (P2) | Nayla Annora Nobel W. | Nayla Annora Nobel W. | **Fixed** | `fix/tracking-lookup-security` |
 | **BUG-10** | 2026-11-19 | Autentikasi / UI | Duplikasi ikon mata (show/hide password) pada input kata sandi di browser Chromium/Edge | Minor (P3) | Nayla Annora Nobel W. | Nayla Annora Nobel W. | **Fixed** | `fix/password-reveal-edge` |
 | **BUG-11** | 2026-11-19 | Verifikasi Pembayaran | Pembayaran non-tunai di kasir POS otomatis terverifikasi sepihak sehingga tombol Setujui tidak muncul di panel kasir | Medium (P2) | Nayla Annora Nobel W. | Nayla Annora Nobel W. | **Fixed** | `fix/cashier-payment-verification-flow` |
-| **BUG-12** | 2026-11-19 | Landing Page / Kalkulator | Tarif paket pada kalkulator estimasi di landing page di-hardcode statis sehingga tidak sinkron dengan database | Medium (P2) | Nayla Annora Nobel W. | Esha | **Open** | `fix/landing-calculator-pricing-sync` |
+| **BUG-12** | 2026-11-19 | Landing Page / Kalkulator | Tarif paket pada kalkulator estimasi di landing page di-hardcode statis sehingga tidak sinkron dengan database | Medium (P2) | Nayla Annora Nobel W. | Nayla Annora Nobel W. | **Open** | `fix/landing-calculator-pricing-sync` |
 | **BUG-13** | 2026-11-29 | Autentikasi / Login | Validasi checkbox Remember Me pada form login gagal jika input tidak ternormalisasi | Medium (P2) | Internal QA | Maulana Ahmad Bukhori | **Fixed** | `develop` (`65efd5e`) |
-| **BUG-14** | 2026-11-30 | Landing Page / Navigasi | Menu "Fitur Layanan" (`#fitur`) pada header desktop, menu mobile, dan footer tidak menuju ke section mana pun | Medium (P2) | Nayla Annora Nobel W. | Nayla Annora Nobel W. | **Open** | `fix/landing-fitur-and-pos-unit` |
+| **BUG-14** | 2026-11-30 | Landing Page / Navigasi | Menu "Fitur Layanan" (`#fitur`) pada header desktop, menu mobile, dan footer tidak menuju ke section mana pun | Medium (P2) | Nayla Annora Nobel W. | Nayla Annora Nobel W. | **Fixed** | `develop` (`welcome.blade.php` `#fitur`) |
 | **BUG-15** | 2026-11-30 | Dashboard Admin / Grafik | Grafik pemasukan 7 hari di dashboard admin error akibat `<template x-if>` dalam `<svg>` dan SVG `objectBoundingBox` | Major (P1) | Nayla Annora Nobel W. | Maulana Ahmad Bukhori | **Fixed** | `fix/ui-auth-polish` |
 | **BUG-16** | 2026-11-30 | Pembayaran / Verifikasi | Bukti bayar non-tunai masih berstatus `Menunggu Verifikasi` padahal nota transaksi sudah berstatus `Lunas` | Major (P1) | Nayla Annora Nobel W. | Maulana Ahmad Bukhori | **Fixed** | `fix/ui-auth-polish` |
 | **BUG-17** | 2026-11-30 | POS / Transaksi | Format dan pembulatan desimal berat (`Kg`) tidak konsisten (`2,55` tampil `2.6`, `2.5`, atau `2,5` antar tampilan) | Major (P1) | Nayla Annora Nobel W. | Maulana Ahmad Bukhori | **Fixed** | `fix/ui-auth-polish` |
 | **BUG-18** | 2026-11-30 | Pelacakan / Pengaduan | Tombol `Ajukan Pengaduan` di `/lookup` muncul bagi non-customer/guest dan menghasilkan HTTP `403 Forbidden` | Medium (P2) | Nayla Annora Nobel W. | Daysyani Sophi M. | **Fixed** | `fix/lookup-complaint-button-access` |
 | **BUG-19** | 2026-11-30 | Pelacakan / WhatsApp | Tombol `Tanya Kasir` di `/lookup` belum menyertakan nomor WhatsApp kasir/outlet (`https://wa.me/?text=...`) | Medium (P2) | Nayla Annora Nobel W. | Muh. Zaky Dawamul B. | **Fixed** | `fix/bug-27-lookup-whatsapp` |
-| **BUG-20** | 2026-11-30 | Nota / Zona Waktu | Jam pada nota thermal, detail transaksi, dan pelacakan masih memakai `UTC` (selisih -7 jam dari `UTC+7` / `Asia/Jakarta` WIB) | Medium (P2) | Nayla Annora Nobel W. | - | **Open** | - |
+| **BUG-20** | 2026-11-30 | Nota / Zona Waktu | Jam pada nota thermal, detail transaksi, dan pelacakan masih memakai `UTC` (selisih -7 jam dari `UTC+7` / `Asia/Jakarta` WIB) | Medium (P2) | Nayla Annora Nobel W. | Muh. Zaky Dawamul B. | **Fixed** | `fix/bug-28-app-timezone-wib` (`PR #42`) |
 | **BUG-21** | 2026-11-30 | POS / Ringkasan | Label `Total Berat / Kuantitas` pada kasir POS di-hardcode `'unit'` (`3.00 unit`) alih-alih satuan layanan (`kg`/`pcs`/`m²`) | Minor (P3) | Nayla Annora Nobel W. | Nayla Annora Nobel W. | **Open** | `fix/landing-fitur-and-pos-unit` |
 | **BUG-29** | 2026-12-03 | Keuangan / Transaksi | Nota berstatus `Dibatalkan` tetap berstatus bayar `Lunas`, masuk `Total Belanja` pelanggan, dan terhitung di laporan | Major (P1) | Audit / Testing | Maulana Ahmad Bukhori | **Fixed** | `fix/seo-and-bug-notes` |
 | **BUG-30** | 2026-12-03 | UI / Notifikasi | Notifikasi sukses (`session('status')`) ter-render ganda di header layout dan halaman anak (pelanggan, layanan, dll.) | Minor (P3) | Audit / Testing | Maulana Ahmad Bukhori | **Fixed** | `fix/seo-and-bug-notes` |
 | **BUG-31** | 2026-12-03 | Kasir POS / Item | Baris item awal `0.00 Kg` tertinggal saat memilih layanan lain dari katalog POS | Medium (P2) | Audit / Testing | Maulana Ahmad Bukhori | **Fixed** | `fix/seo-and-bug-notes` |
 | **BUG-32** | 2026-12-03 | SEO / Aksesibilitas | Heading `<h1>` ganda di seluruh halaman ber-layout `app.blade.php`, serta belum ada `sitemap.xml`, meta `robots`/`canonical`, & schema | Medium (P2) | Audit SEO | Maulana Ahmad Bukhori | **Fixed** | `fix/seo-and-bug-notes` |
 | **BUG-33** | 2026-12-03 | Laporan Admin / Ringkasan | Kartu ringkasan laporan (`Omzet Masuk`, `Piutang Berjalan`, metode bayar, & durasi `FR-31`) mengabaikan filter pencarian/status | Major (P1) | QA / Testing (2026-12-03) | Maulana Ahmad Bukhori | **Fixed** | `fix/seo-and-bug-notes` |
+| **BUG-34** | 2026-11-20 | Alur Status & Pembatalan | Transaksi berstatus `Diproses` masih dapat dibatalkan via `PATCH` status jika `notes` diisi (melanggar `FR-17`) | Major (P1) | Muh. Zaky Dawamul B. | Muh. Zaky Dawamul B. | **Open** | `fix/workflow-status-and-minimum-order` |
 
 ---
 
@@ -276,7 +277,7 @@ Setiap temuan baru wajib dicatat mengikuti matriks tingkat keparahan standar, di
 ---
 
 ### BUG-14: Menu "Fitur Layanan" di Landing Page Tidak Menuju ke Mana-mana (`#fitur` Hilang)
-- **Status:** **Open**
+- **Status:** **Fixed** *(Tergabung di `develop`; `id="fitur"` sudah terpasang pada `<section id="fitur">` di `welcome.blade.php` L236)*
 - **Tingkat Keparahan:** **Medium (P2)**
 - **Pelapor (Penemu):** Nayla Annora Nobel Widyonarko (Nora)
 - **Penanggung Jawab (PIC):** Nayla Annora Nobel Widyonarko (Nora)
@@ -412,11 +413,11 @@ Setiap temuan baru wajib dicatat mengikuti matriks tingkat keparahan standar, di
 ---
 
 ### BUG-20: Zona Waktu Jam di Nota & Transaksi Masih Menggunakan UTC (Belum UTC+7 / WIB)
-- **Status:** **Open**
+- **Status:** **Fixed** *(Tergabung di `develop` via PR #42 `f096302` / `fix/bug-28-app-timezone-wib`)*
 - **Tingkat Keparahan:** **Medium (P2)**
 - **Pelapor (Penemu):** Nayla Annora Nobel Widyonarko (Nora)
-- **Penanggung Jawab (PIC):** - *(Terbuka untuk diambil anggota tim)*
-- **Cabang Git:** -
+- **Penanggung Jawab (PIC):** Muh. Zaky Dawamul Busro (Dawamul)
+- **Cabang Git:** `fix/bug-28-app-timezone-wib`
 - **Gejala Masalah:**
   Jam transaksi dan estimasi selesai yang tercetak pada struk nota thermal, detail transaksi, daftar transaksi, riwayat pembayaran, serta halaman pelacakan `/lookup` lebih lambat 7 jam dari waktu Indonesia Barat (WIB / UTC+7). Pada `/lookup`, tampilan bahkan menuliskan akhiran `"WIB"` padahal jam yang ditampilkan masih `UTC`.
 - **Langkah Reproduksi:**

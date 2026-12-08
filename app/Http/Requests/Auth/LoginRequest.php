@@ -2,6 +2,8 @@
 
 namespace App\Http\Requests\Auth;
 
+use App\Rules\ValidTurnstileToken;
+use App\Services\TurnstileVerifier;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -39,11 +41,23 @@ class LoginRequest extends FormRequest
      */
     public function rules(): array
     {
-        return [
+        $rules = [
             'email' => ['required', 'string', 'email'],
             'password' => ['required', 'string'],
             'remember' => ['nullable', 'boolean'],
         ];
+
+        if (app(TurnstileVerifier::class)->isEnabled()) {
+            $rules['cf-turnstile-response'] = [
+                'bail',
+                'required',
+                'string',
+                'max:2048',
+                new ValidTurnstileToken($this->ip(), 'login'),
+            ];
+        }
+
+        return $rules;
     }
 
     /**
@@ -57,6 +71,7 @@ class LoginRequest extends FormRequest
             'email.required' => 'Email wajib diisi.',
             'email.email' => 'Format email tidak valid.',
             'password.required' => 'Password wajib diisi.',
+            'cf-turnstile-response.required' => 'Mohon selesaikan verifikasi keamanan terlebih dahulu.',
         ];
     }
 

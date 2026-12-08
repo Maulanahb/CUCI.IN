@@ -1,4 +1,11 @@
-<x-layouts::guest title="Masuk">
+@php
+    $loginCanonical = rtrim((string) config('app.canonical_url', 'https://portal-cuciin.web.id'), '/').'/login';
+@endphp
+<x-layouts::guest
+    title="Masuk"
+    description="Masuk ke akun CUCI.IN untuk memantau status cucian secara real-time, melihat riwayat nota, atau mengelola transaksi laundry."
+    :canonical="$loginCanonical"
+>
     <div class="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs sm:p-8">
         {{-- Header & Logo Brand --}}
         <div class="flex flex-col items-center text-center">
@@ -133,12 +140,15 @@
                 </a>
             </div>
 
+            {{-- Proteksi Anti-Bot Cloudflare Turnstile --}}
+            <x-ui.turnstile action="login" />
+
             {{-- Tombol Submit --}}
             <button
                 type="submit"
                 id="login-submit-button"
                 :disabled="submitting"
-                class="mt-2 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-brand-600 py-2.5 text-center text-sm font-semibold text-white shadow-xs transition hover:bg-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 disabled:cursor-not-allowed disabled:opacity-70 cursor-pointer"
+                class="mt-2 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-brand-700 py-2.5 text-center text-sm font-semibold text-white shadow-xs transition hover:bg-brand-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 disabled:cursor-not-allowed disabled:opacity-70 cursor-pointer"
             >
                 <x-lucide-log-in class="size-4" aria-hidden="true" />
                 <span>Masuk</span>

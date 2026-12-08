@@ -86,6 +86,10 @@ class SeoAndBugNotesTest extends TestCase
         $response->assertDontSee('TODO:');
         $this->assertSame(1, substr_count(strtolower($html), '<h1'));
         $response->assertSee('<section id="fitur"', false);
+        $response->assertSee('bg-brand-950/30', false);
+        $response->assertDontSee('bg-white/15', false);
+        $response->assertDontSee('bg-white/10', false);
+        $response->assertDontSee('<address', false);
     }
 
     public function test_homepage_switches_to_laundry_or_dry_cleaner_schema_when_outlet_address_is_configured(): void
@@ -103,6 +107,8 @@ class SeoAndBugNotesTest extends TestCase
         $response->assertSee('"@type":"LaundryOrDryCleaner"', false);
         $response->assertSee('"streetAddress":"Jl. Soekarno Hatta No. 9"', false);
         $response->assertSee('"addressLocality":"Malang"', false);
+        $response->assertSee('<address', false);
+        $response->assertSee('Jl. Soekarno Hatta No. 9, Malang, Jawa Timur 65141');
     }
 
     public function test_lookup_login_register_and_private_routes_enforce_robots_and_single_h1(): void
@@ -117,13 +123,19 @@ class SeoAndBugNotesTest extends TestCase
         $login = $this->get('/login');
         $login->assertOk();
         $login->assertSee('<title>Masuk — CUCI.IN</title>', false);
+        $login->assertSee('<meta name="description" content="Masuk ke akun CUCI.IN untuk memantau status cucian secara real-time, melihat riwayat nota, atau mengelola transaksi laundry.">', false);
+        $login->assertSee('<link rel="canonical" href="https://portal-cuciin.web.id/login">', false);
         $login->assertSee('<meta name="robots" content="noindex, follow">', false);
+        $login->assertSee('rounded-xl bg-brand-700', false);
         $this->assertSame(1, substr_count(strtolower($login->getContent()), '<h1'));
 
         $register = $this->get('/register');
         $register->assertOk();
         $register->assertSee('<title>Daftar Akun Pelanggan — CUCI.IN</title>', false);
+        $register->assertSee('<meta name="description" content="Daftar akun pelanggan CUCI.IN untuk memantau progres cucian secara real-time, menyimpan riwayat nota, dan mengelola pengaduan laundry.">', false);
+        $register->assertSee('<link rel="canonical" href="https://portal-cuciin.web.id/register">', false);
         $register->assertSee('<meta name="robots" content="noindex, follow">', false);
+        $register->assertSee('rounded-xl bg-brand-700', false);
         $this->assertSame(1, substr_count(strtolower($register->getContent()), '<h1'));
 
         // Akses /customer/* saat logout diarahkan ke /login
