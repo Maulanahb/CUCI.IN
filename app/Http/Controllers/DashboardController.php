@@ -497,7 +497,10 @@ class DashboardController extends Controller
         if (! $customer) {
             return view('customer.dashboard', [
                 'customer' => null,
-                'activeTransactions' => collect(),
+                'activeTransactions' => new LengthAwarePaginator([], 0, 3, 1, [
+                    'path' => request()->url(),
+                    'pageName' => 'active_page',
+                ]),
                 'recentTransactions' => collect(),
                 'activeComplaints' => collect(),
                 'stats' => [
@@ -509,17 +512,30 @@ class DashboardController extends Controller
             ]);
         }
 
+        // 1. Cucian Aktif (Prioritas Selesai/Siap Diambil -> Diproses -> Diterima, terbaru lebih dulu, 3 per halaman)
+        $activeTransactions = $customer->transactions()
+            ->with(['payments', 'details.service'])
+            ->whereIn('status', [
+                TransactionStatus::Selesai->value,
+                TransactionStatus::Diproses->value,
+                TransactionStatus::Diterima->value,
+            ])
+            ->orderByRaw(
+                'case when status = ? then 0 when status = ? then 1 else 2 end',
+                [
+                    TransactionStatus::Selesai->value,
+                    TransactionStatus::Diproses->value,
+                ]
+            )
+            ->orderByDesc('id')
+            ->paginate(3, ['*'], 'active_page')
+            ->withQueryString()
+            ->fragment('cucian-aktif');
+
         $allTransactions = $customer->transactions()
-            ->with(['payments', 'details.service', 'statusHistories.changedBy'])
+            ->with('payments')
             ->latest('id')
             ->get();
-
-        // 1. Cucian Aktif (Status Diterima, Diproses, Selesai)
-        $activeTransactions = $allTransactions->filter(function (Transaction $trx): bool {
-            $status = $trx->status instanceof TransactionStatus ? $trx->status->value : (string) $trx->status;
-
-            return in_array($status, ['Diterima', 'Diproses', 'Selesai'], true);
-        })->values();
 
         // 2. Transaksi Terakhir (5 transaksi terbaru)
         $recentTransactions = $allTransactions->take(5);
@@ -551,7 +567,7 @@ class DashboardController extends Controller
         $activeComplaints = $customerComplaints->whereIn('status', ['Menunggu', 'Diproses'])->values();
 
         $stats = [
-            'active_count' => $activeTransactions->count(),
+            'active_count' => $activeTransactions->total(),
             'unpaid_amount' => $unpaidAmount,
             'total_count' => $allTransactions->count(),
             'active_complaints_count' => $activeComplaints->count(),
