@@ -130,21 +130,21 @@
         @endif
 
         {{-- Section Utama: Cucian Aktif & Status Pelacakan (FR-27) --}}
-        <section class="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
+        <section id="cucian-aktif" class="scroll-mt-6 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
             <div class="flex flex-col gap-2 border-b border-slate-100 pb-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                     <div class="flex flex-wrap items-center gap-2">
                         <x-lucide-activity class="size-4.5 text-brand-700" aria-hidden="true" />
                         <h2 class="text-lg font-semibold tracking-tight text-slate-900">Cucian Sedang Berjalan</h2>
                         <x-ui.badge tone="brand" size="xs">
-                            {{ $activeTransactions->count() }} Aktif
+                            {{ $stats['active_count'] }} Aktif
                         </x-ui.badge>
                     </div>
                     <p class="mt-1 text-sm text-slate-500">
                         Pantau proses pengerjaan cucian aktif Anda dari tahap Diterima hingga Selesai siap diambil.
                     </p>
                 </div>
-                @if ($activeTransactions->isNotEmpty())
+                @if ($stats['active_count'] > 0)
                     <a
                         href="{{ route('customer.transactions.index') }}"
                         class="inline-flex min-h-9 pointer-coarse:min-h-11 shrink-0 items-center gap-1 self-start whitespace-nowrap rounded py-1 text-sm font-semibold text-brand-700 transition hover:text-brand-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 sm:self-auto"
@@ -155,7 +155,7 @@
                 @endif
             </div>
 
-            @if ($activeTransactions->isEmpty())
+            @if ($stats['active_count'] === 0)
                 {{-- State ketika tidak ada cucian yang sedang diproses --}}
                 <div class="py-12 text-center">
                     <div class="mx-auto flex size-12 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600">
@@ -171,6 +171,11 @@
                             <x-lucide-arrow-right class="size-3.5" aria-hidden="true" />
                         </x-ui.button>
                     </div>
+                </div>
+            @elseif ($activeTransactions->isEmpty())
+                <div class="py-10 text-center">
+                    <p class="text-sm font-semibold text-slate-900">Tidak ada nota aktif di halaman ini</p>
+                    <p class="mt-1 text-xs text-slate-500">Pilih halaman sebelumnya pada navigasi di bawah untuk melihat cucian aktif Anda.</p>
                 </div>
             @else
                 {{-- Daftar Card Cucian Aktif dengan Stepper Visual Lifecycle --}}
@@ -309,6 +314,12 @@
                             </div>
                         </div>
                     @endforeach
+                </div>
+            @endif
+
+            @if ($stats['active_count'] > 0 && method_exists($activeTransactions, 'hasPages') && $activeTransactions->hasPages())
+                <div class="mt-5 border-t border-slate-100 pt-4">
+                    {{ $activeTransactions->links() }}
                 </div>
             @endif
         </section>

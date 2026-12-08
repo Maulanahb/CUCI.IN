@@ -355,4 +355,92 @@ class CustomerTransactionTest extends TestCase
             ->assertDontSee('2,0 kg')
             ->assertDontSee('2,5 kg');
     }
+
+    public function test_customer_dashboard_paginates_active_orders_and_prioritizes_ready_for_pickup_status(): void
+    {
+        $this->withoutVite();
+
+        $customer = Customer::factory()->withAccount()->create([
+            'name' => 'Rina Wulandari',
+        ]);
+        /** @var User $user */
+        $user = $customer->user;
+
+        $service = Service::create([
+            'name' => 'Cuci Kering',
+            'price' => 7000,
+            'estimated_duration' => 48,
+            'is_active' => true,
+        ]);
+
+        // Buat 5 transaksi aktif dengan urutan ID menaik: Diterima, Diproses, Selesai, Diproses, Diterima
+        // Plus 1 transaksi Diambil (non-aktif) yang tidak boleh masuk daftar Cucian Sedang Berjalan
+        $fixtures = [
+            ['code' => 'TRX-ACT-01', 'status' => 'Diterima', 'amount' => 14000],
+            ['code' => 'TRX-ACT-02', 'status' => 'Diproses', 'amount' => 21000],
+            ['code' => 'TRX-ACT-03', 'status' => 'Selesai', 'amount' => 28000],
+            ['code' => 'TRX-ACT-04', 'status' => 'Diproses', 'amount' => 35000],
+            ['code' => 'TRX-ACT-05', 'status' => 'Diterima', 'amount' => 42000],
+            ['code' => 'TRX-DONE-06', 'status' => 'Diambil', 'amount' => 10000],
+        ];
+
+        foreach ($fixtures as $fixture) {
+            $trx = Transaction::create([
+                'customer_id' => $customer->id,
+                'transaction_code' => $fixture['code'],
+                'total_amount' => $fixture['amount'],
+                'status' => $fixture['status'],
+            ]);
+
+            TransactionDetail::create([
+                'transaction_id' => $trx->id,
+                'service_id' => $service->id,
+                'weight' => 2.00,
+                'unit_price' => 7000,
+                'subtotal' => $fixture['amount'],
+            ]);
+        }
+
+        // Halaman 1: menampilkan 3 kartu prioritas (Selesai -> Diproses terbaru -> Diproses lama),
+        // badge tetap menunjukkan total 5 Aktif, dan link active_page=2#cucian-aktif tersedia
+        $page1 = $this->actingAs($user)->get(route('customer.dashboard'));
+        $page1->assertOk()
+            ->assertSee('5 Aktif')
+            ->assertSee('active_page=2#cucian-aktif', false)
+            ->assertViewHas('stats', fn (array $stats): bool => $stats['active_count'] === 5 && $stats['total_count'] === 6)
+            ->assertViewHas('activeTransactions', function ($paginator): bool {
+                $codes = $paginator->getCollection()->pluck('transaction_code')->all();
+
+                return $paginator->count() === 3
+                    && $paginator->total() === 5
+                    && $codes === ['TRX-ACT-03', 'TRX-ACT-04', 'TRX-ACT-02'];
+            });
+
+        // Halaman 2: menampilkan sisa 2 kartu Diterima (terbaru ke terlama), total badge tetap 5 Aktif
+        $page2 = $this->actingAs($user)->get(route('customer.dashboard', ['active_page' => 2]));
+        $page2->assertOk()
+            ->assertSee('5 Aktif')
+            ->assertViewHas('activeTransactions', function ($paginator): bool {
+                $codes = $paginator->getCollection()->pluck('transaction_code')->all();
+
+                return $paginator->count() === 2
+                    && $paginator->total() === 5
+                    && $codes === ['TRX-ACT-05', 'TRX-ACT-01'];
+            });
+    }
+
+    public function test_customer_dashboard_renders_safely_without_linked_customer_profile(): void
+    {
+        $this->withoutVite();
+
+        $user = User::factory()->customer()->create([
+            'google_id' => 'google-oauth-no-customer-profile',
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('customer.dashboard'))
+            ->assertOk()
+            ->assertSee('0 Aktif')
+            ->assertSee('Tidak Ada Cucian Aktif');
+    }
 }
