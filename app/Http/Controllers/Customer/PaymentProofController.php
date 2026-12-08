@@ -41,10 +41,24 @@ class PaymentProofController extends Controller
         }
 
         $formattedAmount = number_format((float) $payment->amount, 0, ',', '.');
+        $statusMessage = "Bukti pembayaran Rp {$formattedAmount} sudah terkirim. Kasir akan mengeceknya secepatnya, ya!";
+
+        if ($request->input('return_to') === 'dashboard') {
+            $params = ['selected' => $transaction->transaction_code];
+            $returnActivePage = $request->integer('return_active_page');
+
+            if ($returnActivePage > 1) {
+                $params['active_page'] = $returnActivePage;
+            }
+
+            return redirect()
+                ->route('customer.dashboard', $params)
+                ->with('status', $statusMessage);
+        }
 
         return redirect()
             ->route('customer.transactions.index', ['selected' => $transaction->transaction_code])
-            ->with('status', "Bukti pembayaran Rp {$formattedAmount} sudah terkirim. Kasir akan mengeceknya secepatnya, ya!");
+            ->with('status', $statusMessage);
     }
 
     /**

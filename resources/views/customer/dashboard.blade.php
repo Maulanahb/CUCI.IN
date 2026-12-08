@@ -304,7 +304,7 @@
                                     </div>
 
                                     <a
-                                        href="{{ route('customer.transactions.index', ['selected' => $trx->transaction_code]) }}"
+                                        href="{{ request()->fullUrlWithQuery(['selected' => $trx->transaction_code]) }}"
                                         class="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 transition hover:border-brand-300 hover:bg-slate-50 hover:text-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
                                     >
                                         <span>Rincian Nota</span>
@@ -380,7 +380,7 @@
 
                             <div class="col-span-2 flex justify-end sm:col-span-1">
                                 <a
-                                    href="{{ route('customer.transactions.index', ['selected' => $transaction->transaction_code]) }}"
+                                    href="{{ request()->fullUrlWithQuery(['selected' => $transaction->transaction_code]) }}"
                                     class="inline-flex min-h-11 items-center gap-1 rounded-lg px-3 py-2 text-sm font-semibold text-brand-700 transition hover:bg-brand-50 hover:text-brand-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
                                     aria-label="Lihat detail nota {{ $transaction->transaction_code }}"
                                 >
@@ -393,5 +393,10 @@
                 </div>
             @endif
         </section>
+
+        @include('customer.transactions._detail-sheet', [
+            'selectedTransaction' => $selectedTransaction ?? null,
+            'returnTo' => 'dashboard',
+        ])
     </div>
 </x-layouts::app>
