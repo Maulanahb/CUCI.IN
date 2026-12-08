@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Str;
 
 class Transaction extends Model
 {
@@ -23,6 +24,7 @@ class Transaction extends Model
         'customer_id',
         'created_by',
         'transaction_code',
+        'public_token',
         'total_amount',
         'status',
         'estimated_completed_at',
@@ -60,7 +62,31 @@ class Transaction extends Model
             if (empty($transaction->transaction_code)) {
                 $transaction->transaction_code = TransactionCodeGenerator::generate();
             }
+
+            if (empty($transaction->public_token)) {
+                $transaction->public_token = self::generateUniquePublicToken();
+            }
         });
+    }
+
+    /**
+     * Hasilkan token acak kriptografis 24 karakter unik untuk pelacakan publik anti-enumerasi.
+     */
+    public static function generateUniquePublicToken(): string
+    {
+        do {
+            $token = Str::random(24);
+        } while (self::query()->where('public_token', $token)->exists());
+
+        return $token;
+    }
+
+    /**
+     * URL pelacakan publik berbasis public_token untuk QR struk thermal & tautan WhatsApp.
+     */
+    public function getPublicLookupUrlAttribute(): string
+    {
+        return route('transactions.lookup', ['t' => $this->public_token]);
     }
 
     /**
@@ -250,7 +276,7 @@ class Transaction extends Model
         $paymentStatus = $this->payment_status;
         $totalAmount = number_format((float) $this->total_amount, 0, ',', '.');
         $remainingAmount = (float) $this->remaining_amount;
-        $lookupUrl = route('transactions.lookup', ['code' => $this->transaction_code]);
+        $lookupUrl = $this->public_lookup_url;
 
         $lines = [
             '*CUCI.IN - NOTIFIKASI LAUNDRY*',

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\AddSecurityHeaders;
 use App\Http\Middleware\EnsureIdempotency;
 use App\Http\Middleware\EnsureUserHasRole;
 use App\Http\Middleware\EnsureUserIsActive;
@@ -20,20 +21,16 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $trustedProxies = env('TRUSTED_PROXIES');
-        $proxies = $trustedProxies === '*'
-            ? '*'
-            : ($trustedProxies !== null && $trustedProxies !== ''
-                ? array_filter(array_map('trim', explode(',', (string) $trustedProxies)))
-                : ['127.0.0.1', '::1']);
-
+        // Daftar IP proxy dibaca dari config/trustedproxy.php agar tetap aktif setelah config:cache.
+        // Header X-Forwarded-Host sengaja dikecualikan untuk mencegah Host Header Injection.
         $middleware->trustProxies(
-            at: $proxies,
             headers: Request::HEADER_X_FORWARDED_FOR |
                 Request::HEADER_X_FORWARDED_PORT |
                 Request::HEADER_X_FORWARDED_PROTO |
                 Request::HEADER_X_FORWARDED_AWS_ELB
         );
+
+        $middleware->append(AddSecurityHeaders::class);
 
         $middleware->throttleApi();
 
@@ -72,6 +69,14 @@ return Application::configure(basePath: dirname(__DIR__))
             $email = Str::transliterate(Str::lower($request->string('email')));
 
             return Limit::perMinute(5)->by($email.'|'.$request->ip());
+        });
+
+        /**
+         * Rate limiter khusus pelacakan nota publik (/lookup & /api/v1/track/*)
+         * untuk mencegah enumerasi dan brute-force 4 digit terakhir nomor HP.
+         */
+        RateLimiter::for('lookup', function (Request $request): Limit {
+            return Limit::perMinute(10)->by($request->ip());
         });
 
         /**

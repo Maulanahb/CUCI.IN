@@ -46,7 +46,7 @@ Route::get('/sitemap.xml', function () {
 
 // Rute Publik: Lacak Cucian / Cek Transaksi Menggunakan Kode Nota (Tanpa Login)
 Route::get('/lookup', [TransactionLookupController::class, 'index'])
-    ->middleware('throttle:20,1')
+    ->middleware('throttle:lookup')
     ->name('transactions.lookup');
 Route::post('/lookup/payment-proof', [TransactionLookupController::class, 'storePaymentProof'])
     ->middleware('throttle:10,1')

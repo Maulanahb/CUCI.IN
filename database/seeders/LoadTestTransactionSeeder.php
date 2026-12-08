@@ -10,6 +10,7 @@ use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class LoadTestTransactionSeeder extends Seeder
 {
@@ -112,6 +113,7 @@ class LoadTestTransactionSeeder extends Seeder
                 'customer_id' => $customerIds[array_rand($customerIds)],
                 'created_by' => $staffId,
                 'transaction_code' => $code,
+                'public_token' => Str::random(24),
                 'total_amount' => $total,
                 'status' => $status,
                 'estimated_completed_at' => $createdAt->copy()->addHours($maxDuration),

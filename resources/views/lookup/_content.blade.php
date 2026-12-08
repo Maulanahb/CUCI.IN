@@ -1,5 +1,8 @@
 @php
     $inApp = $isAppLayout ?? auth()->check();
+    $isStaffOrAdmin = in_array(auth()->user()?->role, ['admin', 'staff'], true);
+    $requiresPhoneVerification = $requiresPhoneVerification ?? false;
+    $phoneLast4 = $phoneLast4 ?? '';
     $searchContainerClass = $inApp ? 'w-full' : 'mx-auto max-w-2xl';
     $resultContainerClass = $inApp ? 'w-full' : 'mx-auto max-w-3xl';
 @endphp
@@ -7,31 +10,77 @@
 {{-- Form Pencarian Nota --}}
 <search class="block {{ $searchContainerClass }} rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 print:hidden">
     <form method="GET" action="{{ route('transactions.lookup') }}" class="space-y-3.5">
-        <label for="code" class="block text-xs font-bold text-slate-700">
-            Masukkan Kode Transaksi / Nomor Nota
-        </label>
-        <div class="flex flex-col gap-2.5 sm:flex-row">
-            <div class="relative flex-1">
-                <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-500">
-                    <x-lucide-receipt class="size-4" aria-hidden="true" />
+        <div class="grid grid-cols-1 gap-3 {{ $isStaffOrAdmin ? '' : 'sm:grid-cols-12' }}">
+            <div class="{{ $isStaffOrAdmin ? '' : 'sm:col-span-7' }}">
+                <label for="code" class="mb-1.5 block text-xs font-bold text-slate-700">
+                    Masukkan Kode Transaksi / Nomor Nota
+                </label>
+                <div class="relative">
+                    <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-500">
+                        <x-lucide-receipt class="size-4" aria-hidden="true" />
+                    </div>
+                    <input
+                        type="text"
+                        id="code"
+                        name="code"
+                        value="{{ $code }}"
+                        required
+                        @if (! $searched && ! $requiresPhoneVerification) autofocus @endif
+                        spellcheck="false"
+                        autocomplete="off"
+                        autocapitalize="characters"
+                        enterkeyhint="{{ $isStaffOrAdmin ? 'search' : 'next' }}"
+                        aria-describedby="lookup-code-help"
+                        placeholder="Contoh: TRX-0001"
+                        class="min-h-11 w-full rounded-xl border border-slate-200 bg-slate-50/70 py-2.5 pl-10 pr-4 font-mono text-base font-semibold uppercase tracking-wider text-slate-900 placeholder:font-sans placeholder:font-normal placeholder:normal-case placeholder:tracking-normal placeholder:text-slate-500 transition focus:border-brand-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 sm:text-sm"
+                    >
                 </div>
-                <input
-                    type="text"
-                    id="code"
-                    name="code"
-                    value="{{ $code }}"
-                    required
-                    @if (! $searched) autofocus @endif
-                    spellcheck="false"
-                    autocomplete="off"
-                    autocapitalize="characters"
-                    enterkeyhint="search"
-                    aria-describedby="lookup-code-help"
-                    placeholder="Contoh: TRX-0001 atau TRK-20261025-046"
-                    class="min-h-11 w-full rounded-xl border border-slate-200 bg-slate-50/70 py-2.5 pl-10 pr-4 font-mono text-base font-semibold uppercase tracking-wider text-slate-900 placeholder:font-sans placeholder:font-normal placeholder:normal-case placeholder:tracking-normal placeholder:text-slate-500 transition focus:border-brand-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 sm:text-sm"
-                >
             </div>
-            <div class="flex w-full items-center gap-2 sm:w-auto">
+
+            @if (! $isStaffOrAdmin)
+                <div class="sm:col-span-5">
+                    <label for="lookup-phone-last-4" class="mb-1.5 block text-xs font-bold text-slate-700">
+                        4 Digit Terakhir No. HP
+                        @guest
+                            <span class="text-rose-600" aria-hidden="true">*</span>
+                        @else
+                            <span class="font-normal text-slate-500">(bila bukan nota sendiri)</span>
+                        @endguest
+                    </label>
+                    <div class="relative">
+                        <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-500">
+                            <x-lucide-phone class="size-4" aria-hidden="true" />
+                        </div>
+                        <input
+                            type="text"
+                            id="lookup-phone-last-4"
+                            name="phone_last_4"
+                            value="{{ $phoneLast4 }}"
+                            maxlength="4"
+                            pattern="\d{4}"
+                            inputmode="numeric"
+                            autocomplete="off"
+                            enterkeyhint="search"
+                            @guest required @endguest
+                            @if ($requiresPhoneVerification) autofocus @endif
+                            aria-describedby="lookup-code-help"
+                            placeholder="Contoh: 7890"
+                            class="min-h-11 w-full rounded-xl border border-slate-200 bg-slate-50/70 py-2.5 pl-10 pr-4 font-mono text-base font-semibold tracking-widest text-slate-900 placeholder:font-sans placeholder:font-normal placeholder:tracking-normal placeholder:text-slate-500 transition focus:border-brand-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 sm:text-sm"
+                        >
+                    </div>
+                </div>
+            @endif
+        </div>
+
+        <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <p id="lookup-code-help" class="text-xs text-slate-500">
+                @if ($isStaffOrAdmin)
+                    *Nomor nota tercantum di bagian atas struk fisik atau pesan WhatsApp konfirmasi.
+                @else
+                    *Masukkan kode nota + 4 digit terakhir HP terdaftar, atau pindai QR Code pada struk fisik untuk akses instan.
+                @endif
+            </p>
+            <div class="flex w-full shrink-0 items-center gap-2 sm:w-auto">
                 <button
                     type="button"
                     id="btn-scan-qr"
@@ -51,9 +100,6 @@
                 </x-ui.button>
             </div>
         </div>
-        <p id="lookup-code-help" class="text-xs text-slate-500">
-            *Nomor nota tercantum di bagian atas struk fisik atau pesan WhatsApp konfirmasi saat penyerahan pakaian.
-        </p>
 
         {{-- Riwayat Pencarian Terakhir (LocalStorage) --}}
         <div id="recent-searches-box" class="hidden border-t border-slate-100 pt-3 text-xs">
@@ -143,6 +189,19 @@
         </div>
     </div>
 </dialog>
+
+{{-- Prompt Verifikasi 4 Digit HP (Zero Oracle) --}}
+@if ($requiresPhoneVerification && ! $transaction)
+    <div role="status" class="{{ $searchContainerClass }} space-y-2 rounded-2xl border border-brand-200 bg-brand-50/70 p-5 text-center print:hidden">
+        <div class="mx-auto flex size-11 items-center justify-center rounded-2xl bg-brand-100 text-brand-700">
+            <x-lucide-shield-check class="size-5" aria-hidden="true" />
+        </div>
+        <h2 class="text-sm font-bold text-slate-900">Verifikasi 4 Digit Terakhir Nomor HP</h2>
+        <p class="mx-auto max-w-md text-xs leading-relaxed text-slate-600">
+            Untuk melindungi privasi pesanan <strong class="font-mono font-bold text-slate-900">{{ $code }}</strong>, masukkan 4 digit terakhir nomor WhatsApp/HP yang didaftarkan di kasir pada kolom di atas, atau pindai QR Code pada struk fisik.
+        </p>
+    </div>
+@endif
 
 {{-- Hasil Pencarian: Data Tidak Ditemukan --}}
 @if ($searched && ! $transaction)
@@ -286,7 +345,7 @@
                             type="button"
                             id="btn-copy-link"
                             onclick="copyTrackingLink()"
-                            data-url="{{ route('transactions.lookup', ['code' => $transaction->transaction_code]) }}"
+                            data-url="{{ $transaction->public_lookup_url }}"
                             class="inline-flex min-h-8 pointer-coarse:min-h-11 items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-semibold text-slate-700 transition hover:border-slate-300 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 cursor-pointer print:hidden"
                         >
                             <x-lucide-copy id="icon-copy" class="size-3.5 text-slate-500" aria-hidden="true" />
@@ -592,7 +651,7 @@
                                     type="text"
                                     id="guest-phone-last-4"
                                     name="phone_last_4"
-                                    value="{{ old('phone_last_4') }}"
+                                    value="{{ old('phone_last_4', $phoneLast4 ?? '') }}"
                                     maxlength="4"
                                     pattern="\d{4}"
                                     inputmode="numeric"
@@ -794,24 +853,42 @@
     }
 
     const RECENT_KEY = 'cuciin_recent_lookups';
+    const LOOKUP_BASE_URL = @js(route('transactions.lookup'));
+    const IS_STAFF_OR_ADMIN = @js($isStaffOrAdmin);
 
     function getRecentSearches() {
         try {
             const data = localStorage.getItem(RECENT_KEY);
-            return data ? JSON.parse(data) : [];
+            const parsed = data ? JSON.parse(data) : [];
+            if (!Array.isArray(parsed)) return [];
+            return parsed
+                .map(item => {
+                    if (typeof item === 'string') {
+                        const cleaned = item.trim().toUpperCase();
+                        return cleaned ? { code: cleaned, token: '' } : null;
+                    }
+                    if (item && typeof item === 'object' && typeof item.code === 'string') {
+                        const cleaned = item.code.trim().toUpperCase();
+                        const token = typeof item.token === 'string' ? item.token.trim() : '';
+                        return cleaned ? { code: cleaned, token } : null;
+                    }
+                    return null;
+                })
+                .filter(Boolean);
         } catch (e) {
             return [];
         }
     }
 
-    function saveRecentSearch(code) {
+    function saveRecentSearch(code, token = '') {
         if (!code || typeof code !== 'string') return;
         code = code.trim().toUpperCase();
+        token = typeof token === 'string' ? token.trim() : '';
         if (!code) return;
         try {
             let recents = getRecentSearches();
-            recents = recents.filter(item => item !== code);
-            recents.unshift(code);
+            recents = recents.filter(item => item.code !== code);
+            recents.unshift({ code, token });
             if (recents.length > 4) recents = recents.slice(0, 4);
             localStorage.setItem(RECENT_KEY, JSON.stringify(recents));
         } catch (e) {}
@@ -825,11 +902,22 @@
         } catch (e) {}
     }
 
-    function selectRecentCode(code) {
+    function selectRecentEntry(entry) {
+        if (entry && entry.token) {
+            window.location.href = LOOKUP_BASE_URL + '?t=' + encodeURIComponent(entry.token);
+            return;
+        }
         const input = document.getElementById('code');
-        if (input) {
-            input.value = code;
-            input.form?.submit();
+        const phoneInput = document.getElementById('lookup-phone-last-4');
+        if (input && entry && entry.code) {
+            input.value = entry.code;
+            if (IS_STAFF_OR_ADMIN || (phoneInput && /^\d{4}$/.test(phoneInput.value.trim()))) {
+                input.form?.submit();
+            } else if (phoneInput) {
+                phoneInput.focus();
+            } else {
+                input.form?.submit();
+            }
         }
     }
 
@@ -845,7 +933,7 @@
         }
 
         chips.innerHTML = '';
-        recents.forEach(code => {
+        recents.forEach(entry => {
             const btn = document.createElement('button');
             btn.type = 'button';
             btn.className = 'inline-flex min-h-8 pointer-coarse:min-h-11 items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-mono font-medium text-slate-700 hover:border-brand-500 hover:bg-brand-50 hover:text-brand-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 transition cursor-pointer';
@@ -853,10 +941,10 @@
             dot.className = 'size-1.5 rounded-full bg-brand-500';
             dot.setAttribute('aria-hidden', 'true');
             const label = document.createElement('span');
-            label.textContent = code;
+            label.textContent = entry.code;
             btn.appendChild(dot);
             btn.appendChild(label);
-            btn.onclick = () => selectRecentCode(code);
+            btn.onclick = () => selectRecentEntry(entry);
             chips.appendChild(btn);
         });
 
@@ -888,29 +976,42 @@
         });
     }
 
-    function extractTransactionCode(rawText) {
-        if (!rawText) return '';
-        let code = String(rawText).trim();
+    function extractLookupTarget(rawText) {
+        if (!rawText) return { token: '', code: '' };
+        const raw = String(rawText).trim();
 
         try {
-            if (code.includes('code=')) {
-                const queryPart = code.includes('?') ? code.slice(code.indexOf('?')) : ('?' + code);
+            if (raw.includes('t=') || raw.includes('code=')) {
+                const queryPart = raw.includes('?') ? raw.slice(raw.indexOf('?')) : ('?' + raw);
                 const parsedUrl = new URL(queryPart, 'http://localhost');
+                const queryToken = parsedUrl.searchParams.get('t');
+                if (queryToken && /^[A-Za-z0-9]{16,32}$/.test(queryToken.trim())) {
+                    return { token: queryToken.trim(), code: '' };
+                }
                 const queryCode = parsedUrl.searchParams.get('code');
                 if (queryCode) {
-                    return queryCode.trim().toUpperCase();
+                    return { token: '', code: queryCode.trim().toUpperCase() };
                 }
             }
         } catch (e) {
             // URL parse fallback
         }
 
-        const match = code.match(/(?:^|[?&])code=([^&#]+)/i);
-        if (match && match[1]) {
-            return decodeURIComponent(match[1]).trim().toUpperCase();
+        const tokenMatch = raw.match(/(?:^|[?&])t=([A-Za-z0-9]{16,32})(?:&|#|$)/);
+        if (tokenMatch && tokenMatch[1]) {
+            return { token: tokenMatch[1].trim(), code: '' };
         }
 
-        return code.toUpperCase();
+        const codeMatch = raw.match(/(?:^|[?&])code=([^&#]+)/i);
+        if (codeMatch && codeMatch[1]) {
+            return { token: '', code: decodeURIComponent(codeMatch[1]).trim().toUpperCase() };
+        }
+
+        if (/^[A-Za-z0-9]{16,32}$/.test(raw) && !raw.includes('-')) {
+            return { token: raw, code: '' };
+        }
+
+        return { token: '', code: raw.toUpperCase() };
     }
 
     async function stopQrScanner() {
@@ -1056,14 +1157,26 @@
             try { navigator.vibrate(80); } catch (e) {}
         }
 
-        const extractedCode = extractTransactionCode(decodedText);
+        const target = extractLookupTarget(decodedText);
 
         await closeQrScannerModal();
 
+        if (target.token) {
+            window.location.href = LOOKUP_BASE_URL + '?t=' + encodeURIComponent(target.token);
+            return;
+        }
+
         const input = document.getElementById('code');
-        if (input) {
-            input.value = extractedCode;
-            input.form?.submit();
+        const phoneInput = document.getElementById('lookup-phone-last-4');
+        if (input && target.code) {
+            input.value = target.code;
+            if (IS_STAFF_OR_ADMIN || (phoneInput && /^\d{4}$/.test(phoneInput.value.trim()))) {
+                input.form?.submit();
+            } else if (phoneInput) {
+                phoneInput.focus();
+            } else {
+                input.form?.submit();
+            }
         }
     }
 
@@ -1082,7 +1195,7 @@
     document.addEventListener('DOMContentLoaded', () => {
         renderRecentSearches();
         @if ($transaction)
-            saveRecentSearch(@js($transaction->transaction_code));
+            saveRecentSearch(@js($transaction->transaction_code), @js($transaction->public_token));
             renderRecentSearches();
         @endif
 

@@ -182,7 +182,7 @@ class TransactionWhatsAppNotificationTest extends TestCase
         $this->assertStringContainsString('60.000', $message);
         $this->assertStringContainsString('Diproses', $message);
 
-        $expectedLookupUrl = route('transactions.lookup', ['code' => 'TRK-20261102-MSG01']);
+        $expectedLookupUrl = $transaction->public_lookup_url;
         $this->assertStringContainsString($expectedLookupUrl, $message);
     }
 
@@ -294,7 +294,7 @@ class TransactionWhatsAppNotificationTest extends TestCase
         $this->assertNotNull($url);
 
         $message = $this->parseWhatsAppUrl($url)['text'];
-        $expectedLookupUrl = route('transactions.lookup', ['code' => 'TRK-20261102-MATCH']);
+        $expectedLookupUrl = $transaction->public_lookup_url;
 
         $this->assertStringContainsString($expectedLookupUrl, $message);
     }

@@ -128,7 +128,10 @@ class AdversarialTransactionLookupTest extends TestCase
     {
         $this->withoutVite();
 
-        $response = $this->get(route('transactions.lookup', ['code' => 'TRX-99999999']));
+        $response = $this->get(route('transactions.lookup', [
+            'code' => 'TRX-99999999',
+            'phone_last_4' => '0000',
+        ]));
 
         $response->assertOk();
         $response->assertSee('Transaksi Tidak Ditemukan');
@@ -171,19 +174,19 @@ class AdversarialTransactionLookupTest extends TestCase
         $this->withoutVite();
 
         // 1. Lowercase lookup
-        $respLower = $this->get(route('transactions.lookup', ['code' => 'trx-0001']));
+        $respLower = $this->get(route('transactions.lookup', ['code' => 'trx-0001', 'phone_last_4' => '7890']));
         $respLower->assertOk();
         $respLower->assertSee('TRX-0001');
         $respLower->assertSee('B*** S***');
 
         // 2. Uppercase lookup
-        $respUpper = $this->get(route('transactions.lookup', ['code' => 'TRX-0001']));
+        $respUpper = $this->get(route('transactions.lookup', ['code' => 'TRX-0001', 'phone_last_4' => '7890']));
         $respUpper->assertOk();
         $respUpper->assertSee('TRX-0001');
         $respUpper->assertSee('B*** S***');
 
         // 3. Mixed case lookup
-        $respMixed = $this->get(route('transactions.lookup', ['code' => 'tRx-0001']));
+        $respMixed = $this->get(route('transactions.lookup', ['code' => 'tRx-0001', 'phone_last_4' => '7890']));
         $respMixed->assertOk();
         $respMixed->assertSee('TRX-0001');
         $respMixed->assertSee('B*** S***');
@@ -197,7 +200,7 @@ class AdversarialTransactionLookupTest extends TestCase
             'status' => TransactionStatus::Diterima,
         ]);
 
-        $respFromLower = $this->get(route('transactions.lookup', ['code' => 'TRK-LOWERCASE-99']));
+        $respFromLower = $this->get(route('transactions.lookup', ['code' => 'TRK-LOWERCASE-99', 'phone_last_4' => '3210']));
         $respFromLower->assertOk();
         $respFromLower->assertSee('trk-lowercase-99');
         $respFromLower->assertSee('M***');
@@ -210,7 +213,7 @@ class AdversarialTransactionLookupTest extends TestCase
     {
         $this->withoutVite();
 
-        $response = $this->get(route('transactions.lookup', ['code' => 'TRX-0001']));
+        $response = $this->get($this->transaction->public_lookup_url);
 
         $response->assertOk();
         $response->assertSee('B*** S***');
@@ -229,7 +232,7 @@ class AdversarialTransactionLookupTest extends TestCase
             'status' => TransactionStatus::Diproses,
         ]);
 
-        $response = $this->get(route('transactions.lookup', ['code' => 'TRX-SINGLE']));
+        $response = $this->get($trx->public_lookup_url);
 
         $response->assertOk();
         $response->assertSee('M***');
@@ -248,7 +251,7 @@ class AdversarialTransactionLookupTest extends TestCase
             'status' => TransactionStatus::Diproses,
         ]);
 
-        $response = $this->get(route('transactions.lookup', ['code' => 'TRX-THREE']));
+        $response = $this->get($trx->public_lookup_url);
 
         $response->assertOk();
         $response->assertSee('N*** A*** N***');
@@ -272,7 +275,7 @@ class AdversarialTransactionLookupTest extends TestCase
             'status' => TransactionStatus::Diproses,
         ]);
 
-        $response = $this->get(route('transactions.lookup', ['code' => 'TRX-WHITESPACE']));
+        $response = $this->get($trx->public_lookup_url);
 
         $response->assertOk();
         $response->assertSee('D*** S***');
@@ -296,7 +299,7 @@ class AdversarialTransactionLookupTest extends TestCase
             'status' => TransactionStatus::Diproses,
         ]);
 
-        $response = $this->get(route('transactions.lookup', ['code' => 'TRX-EMPTYNAME']));
+        $response = $this->get($trx->public_lookup_url);
 
         $response->assertOk();
         $response->assertSee('Pelanggan Umum');
@@ -306,7 +309,7 @@ class AdversarialTransactionLookupTest extends TestCase
     {
         $this->withoutVite();
 
-        $response = $this->get(route('transactions.lookup', ['code' => 'TRX-0001']));
+        $response = $this->get($this->transaction->public_lookup_url);
 
         $response->assertOk();
         // Complete phone number must NOT be in public HTML

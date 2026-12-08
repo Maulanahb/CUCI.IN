@@ -134,7 +134,7 @@ class ThermalReceiptQrCodeTest extends TestCase
             'transaction_code' => 'TRK-20261102-QR009',
         ]);
 
-        $expectedUrl = route('transactions.lookup', ['code' => $transaction->transaction_code]);
+        $expectedUrl = $transaction->public_lookup_url;
         $expectedSvg = app(BarcodeService::class)->generateQrCodeSvg($expectedUrl, 96);
 
         $response = $this->actingAs($this->cashier)
@@ -256,12 +256,12 @@ class ThermalReceiptQrCodeTest extends TestCase
             'transaction_code' => 'TRK-20261102-RESOLV',
         ]);
 
-        $targetUrl = route('transactions.lookup', ['code' => $transaction->transaction_code]);
+        $targetUrl = $transaction->public_lookup_url;
         $parsedUrl = parse_url($targetUrl);
 
         $this->assertNotEmpty($parsedUrl['path']);
         $this->assertStringContainsString('lookup', $parsedUrl['path']);
-        $this->assertStringContainsString('code=TRK-20261102-RESOLV', $parsedUrl['query'] ?? '');
+        $this->assertStringContainsString('t='.$transaction->public_token, $parsedUrl['query'] ?? '');
     }
 
     /**

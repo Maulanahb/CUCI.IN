@@ -55,7 +55,7 @@ class GuestPaymentProofLookupTest extends TestCase
             'proof_file' => $file,
         ]);
 
-        $response->assertRedirect(route('transactions.lookup', ['code' => $this->transaction->transaction_code]));
+        $response->assertRedirect(route('transactions.lookup', ['t' => $this->transaction->public_token]));
         $response->assertSessionHas('payment_proof_success');
 
         $payment = Payment::query()->first();

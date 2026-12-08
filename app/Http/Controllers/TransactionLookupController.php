@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\GuestPaymentProofRequest;
 use App\Models\Transaction;
+use App\Services\PublicTransactionLookup;
 use App\Services\SubmitPaymentProof;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -16,11 +17,22 @@ class TransactionLookupController extends Controller
     /**
      * Tampilkan halaman pelacakan transaksi publik untuk customer atau guest.
      */
-    public function index(Request $request): View
+    public function index(Request $request, PublicTransactionLookup $lookup): View
     {
-        $code = trim((string) $request->input('code', ''));
-        $transaction = null;
-        $searched = false;
+        $rawQueryString = rawurldecode((string) $request->server('QUERY_STRING', ''));
+        $rawToken = $request->query('t');
+        $rawCode = $request->query('code');
+        $rawPhoneLast4 = $request->query('phone_last_4');
+
+        $result = $lookup->resolveForWeb(
+            rawToken: is_string($rawToken) ? $rawToken : null,
+            rawCode: is_string($rawCode) ? $rawCode : null,
+            rawPhoneLast4: is_string($rawPhoneLast4) ? $rawPhoneLast4 : null,
+            user: $request->user(),
+            hasRawNullByte: $lookup->containsNullByte($rawQueryString),
+        );
+
+        $transaction = $result['transaction'];
         $maskedCustomerName = 'Pelanggan Umum';
 
         $paymentSummary = [
@@ -30,47 +42,38 @@ class TransactionLookupController extends Controller
             'latest_payment' => null,
         ];
 
-        if ($code !== '') {
-            $searched = true;
+        if ($transaction !== null) {
+            $totalPaid = $transaction->total_paid;
+            $remainingAmount = $transaction->remaining_amount;
+            $pendingAmount = $transaction->pending_verification_amount;
+            $submittableAmount = $transaction->submittable_amount;
+            $paymentStatus = $transaction->payment_status;
 
-            $transaction = Transaction::query()
-                ->with([
-                    'customer',
-                    'details.service',
-                    'payments',
-                    'statusHistories.changedBy',
-                ])
-                ->whereRaw('UPPER(transaction_code) = ?', [mb_strtoupper($code)])
-                ->first();
+            $paymentSummary = [
+                'total_paid' => $totalPaid,
+                'remaining_amount' => $remainingAmount,
+                'pending_amount' => $pendingAmount,
+                'submittable_amount' => $submittableAmount,
+                'status' => $paymentStatus,
+                'latest_payment' => $transaction->payments
+                    ->filter(fn ($p) => $p->verification_status === 'Terverifikasi' || $p->method === 'Tunai')
+                    ->last(),
+            ];
 
-            if ($transaction) {
-                $totalPaid = $transaction->total_paid;
-                $remainingAmount = $transaction->remaining_amount;
-                $pendingAmount = $transaction->pending_verification_amount;
-                $submittableAmount = $transaction->submittable_amount;
-                $paymentStatus = $transaction->payment_status;
-
-                $paymentSummary = [
-                    'total_paid' => $totalPaid,
-                    'remaining_amount' => $remainingAmount,
-                    'pending_amount' => $pendingAmount,
-                    'submittable_amount' => $submittableAmount,
-                    'status' => $paymentStatus,
-                    'latest_payment' => $transaction->payments->filter(fn ($p) => $p->verification_status === 'Terverifikasi' || $p->method === 'Tunai')->last(),
-                ];
-
-                if ($transaction->customer?->name) {
-                    $maskedCustomerName = collect(preg_split('/\s+/', trim($transaction->customer->name)))
-                        ->filter()
-                        ->map(fn (string $part): string => mb_substr($part, 0, 1).'***')
-                        ->implode(' ');
-                }
+            if ($transaction->customer?->name) {
+                $maskedCustomerName = collect(preg_split('/\s+/', trim($transaction->customer->name)))
+                    ->filter()
+                    ->map(fn (string $part): string => mb_substr($part, 0, 1).'***')
+                    ->implode(' ');
             }
         }
 
         return view('lookup.index', [
-            'code' => $code,
-            'searched' => $searched,
+            'code' => $result['display_code'],
+            'token' => $result['token'],
+            'phoneLast4' => $result['phone_last_4'],
+            'searched' => $result['searched'],
+            'requiresPhoneVerification' => $result['requires_phone_verification'],
             'transaction' => $transaction,
             'paymentSummary' => $paymentSummary,
             'maskedCustomerName' => $maskedCustomerName,
@@ -82,20 +85,24 @@ class TransactionLookupController extends Controller
      *
      * @throws ValidationException
      */
-    public function storePaymentProof(GuestPaymentProofRequest $request): RedirectResponse
+    public function storePaymentProof(GuestPaymentProofRequest $request, PublicTransactionLookup $lookup): RedirectResponse
     {
         $validated = $request->validated();
+        $transactionCode = (string) $validated['transaction_code'];
+
+        if (! $lookup->isValidTransactionCode($transactionCode)) {
+            throw ValidationException::withMessages([
+                'transaction_code' => ['Format nomor nota tidak valid.'],
+            ]);
+        }
 
         $transaction = Transaction::query()
             ->with(['customer', 'payments'])
-            ->where('transaction_code', $validated['transaction_code'])
+            ->where('transaction_code', $transactionCode)
             ->firstOrFail();
 
-        // 1. Verifikasi 4 digit terakhir nomor telepon customer untuk keamanan
-        $customerPhone = preg_replace('/\D/', '', (string) ($transaction->customer?->phone ?? ''));
-        $last4 = substr($customerPhone, -4);
-
-        if ($customerPhone === '' || $last4 !== $validated['phone_last_4']) {
+        // 1. Verifikasi 4 digit terakhir nomor telepon customer secara constant-time
+        if (! $lookup->matchesCustomerPhoneLast4($transaction, (string) $validated['phone_last_4'])) {
             throw ValidationException::withMessages([
                 'phone_last_4' => ['4 digit terakhir nomor telepon tidak cocok dengan nomor yang terdaftar pada nota.'],
             ]);
@@ -121,7 +128,7 @@ class TransactionLookupController extends Controller
         $formattedAmount = number_format((float) $payment->amount, 0, ',', '.');
 
         return redirect()
-            ->route('transactions.lookup', ['code' => $transaction->transaction_code])
+            ->route('transactions.lookup', ['t' => $transaction->public_token])
             ->with('payment_proof_success', "Bukti transfer sebesar Rp {$formattedAmount} berhasil dikirim! Kasir kami akan segera memverifikasinya.");
     }
 }

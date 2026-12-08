@@ -448,7 +448,7 @@ class OmnichannelAdversarialStressTest extends TestCase
             ->get(route('staff.transactions.print', $trx));
 
         $printResponse->assertOk();
-        $expectedLookupUrl = route('transactions.lookup', ['code' => 'TRX-E2E-OMNI01']);
+        $expectedLookupUrl = $trx->public_lookup_url;
 
         // Assert SVG QR is present and encodes the lookup URL
         $printResponse->assertSee('<svg', false);
@@ -509,5 +509,3 @@ class OmnichannelAdversarialStressTest extends TestCase
         }
     }
 }
-
-
