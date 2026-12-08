@@ -8,6 +8,7 @@ use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\ResetPasswordController;
 use App\Http\Controllers\Customer\ComplaintController as CustomerComplaintController;
 use App\Http\Controllers\Customer\PaymentProofController as CustomerPaymentProofController;
+use App\Http\Controllers\Customer\ProfileController as CustomerProfileController;
 use App\Http\Controllers\Customer\TransactionController as CustomerTransactionController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ReportController;
@@ -369,5 +370,16 @@ Route::middleware(['auth', 'active'])->group(function () {
 
             Route::get('/complaints/{complaint}', [CustomerComplaintController::class, 'show'])
                 ->name('complaints.show');
+
+            // Profil & Keamanan Akun Customer
+            Route::get('/profile', [CustomerProfileController::class, 'edit'])
+                ->name('profile.edit');
+
+            Route::patch('/profile', [CustomerProfileController::class, 'update'])
+                ->name('profile.update');
+
+            Route::patch('/profile/password', [CustomerProfileController::class, 'updatePassword'])
+                ->middleware('throttle:6,1')
+                ->name('profile.password.update');
         });
 });

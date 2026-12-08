@@ -37,6 +37,11 @@ class RegisterRequest extends FormRequest
             $normalized['email'] = mb_strtolower(trim($this->input('email')));
         }
 
+        if ($this->has('address') && is_string($this->input('address'))) {
+            $trimmedAddress = trim($this->input('address'));
+            $normalized['address'] = $trimmedAddress !== '' ? $trimmedAddress : null;
+        }
+
         if ($normalized !== []) {
             $this->merge($normalized);
         }
@@ -59,6 +64,7 @@ class RegisterRequest extends FormRequest
                 'regex:/^(?:\+62|62|0)8[1-9][0-9]{7,11}$/',
             ],
             'email' => ['required', 'string', $emailRule, 'max:150', 'unique:users,email'],
+            'address' => ['nullable', 'string', 'max:500'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
             // Honeypot fields:
             '_hp_website' => ['nullable', 'string', 'max:0'],
@@ -93,6 +99,7 @@ class RegisterRequest extends FormRequest
             'email.required' => 'Email wajib diisi.',
             'email.email' => 'Format atau domain email tidak valid.',
             'email.unique' => 'Email ini sudah terdaftar.',
+            'address.max' => 'Alamat maksimal 500 karakter.',
             'password.required' => 'Password wajib diisi.',
             'password.min' => 'Password minimal terdiri dari 8 karakter.',
             'password.confirmed' => 'Konfirmasi password tidak cocok.',

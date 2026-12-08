@@ -22,10 +22,19 @@ class CompleteGoogleProfileRequest extends FormRequest
      */
     protected function prepareForValidation(): void
     {
-        if ($this->has('phone')) {
-            $this->merge([
-                'phone' => trim((string) $this->input('phone')),
-            ]);
+        $normalized = [];
+
+        if ($this->has('phone') && is_string($this->input('phone'))) {
+            $normalized['phone'] = trim($this->input('phone'));
+        }
+
+        if ($this->has('address') && is_string($this->input('address'))) {
+            $trimmedAddress = trim($this->input('address'));
+            $normalized['address'] = $trimmedAddress !== '' ? $trimmedAddress : null;
+        }
+
+        if ($normalized !== []) {
+            $this->merge($normalized);
         }
     }
 
@@ -53,6 +62,7 @@ class CompleteGoogleProfileRequest extends FormRequest
                     }
                 },
             ],
+            'address' => ['nullable', 'string', 'max:500'],
         ];
     }
 
@@ -66,6 +76,7 @@ class CompleteGoogleProfileRequest extends FormRequest
         return [
             'phone.required' => 'Nomor WhatsApp / HP wajib diisi.',
             'phone.regex' => 'Nomor WhatsApp / HP harus berupa nomor seluler Indonesia yang valid (contoh: 081234567890).',
+            'address.max' => 'Alamat maksimal 500 karakter.',
         ];
     }
 }

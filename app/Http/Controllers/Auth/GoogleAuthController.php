@@ -157,9 +157,10 @@ class GoogleAuthController extends Controller
         }
 
         $phone = trim((string) $request->validated('phone'));
+        $address = $request->validated('address');
         $linkedExisting = false;
 
-        DB::transaction(function () use ($user, $phone, &$linkedExisting): void {
+        DB::transaction(function () use ($user, $phone, $address, &$linkedExisting): void {
             $unclaimedCustomer = Customer::query()
                 ->where('phone', $phone)
                 ->whereNull('user_id')
@@ -167,9 +168,13 @@ class GoogleAuthController extends Controller
                 ->first();
 
             if ($unclaimedCustomer !== null) {
-                $unclaimedCustomer->update([
-                    'user_id' => $user->id,
-                ]);
+                $updateData = ['user_id' => $user->id];
+
+                if (is_string($address) && $address !== '') {
+                    $updateData['address'] = $address;
+                }
+
+                $unclaimedCustomer->update($updateData);
                 $linkedExisting = true;
 
                 return;
@@ -179,6 +184,7 @@ class GoogleAuthController extends Controller
                 'user_id' => $user->id,
                 'name' => $user->name,
                 'phone' => $phone,
+                'address' => $address,
             ]);
         });
 

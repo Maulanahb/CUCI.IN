@@ -85,6 +85,7 @@ class PrivatePageHeadingAndTopbarTest extends TestCase
             route('customer.complaints.index') => ['area' => 'Portal Pelanggan', 'group' => 'Bantuan', 'robots' => 'noindex, nofollow'],
             route('customer.complaints.create') => ['area' => 'Portal Pelanggan', 'group' => 'Bantuan', 'robots' => 'noindex, nofollow'],
             route('customer.complaints.show', $this->complaint) => ['area' => 'Portal Pelanggan', 'group' => 'Bantuan', 'robots' => 'noindex, nofollow'],
+            route('customer.profile.edit') => ['area' => 'Portal Pelanggan', 'group' => 'Akun', 'robots' => 'noindex, nofollow'],
             route('transactions.lookup') => ['area' => 'Portal Pelanggan', 'group' => 'Pelacakan', 'robots' => 'index, follow'],
         ];
 
