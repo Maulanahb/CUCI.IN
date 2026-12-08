@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Service;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -52,5 +53,38 @@ class LandingPageTest extends TestCase
 
         $this->assertStringContainsString('x-model="weight"', $content);
         $this->assertStringContainsString('x-text="formatMoney(total)"', $content);
+    }
+
+    public function test_landing_page_calculator_loads_active_services_dynamically_from_database(): void
+    {
+        $activeService = Service::factory()->create([
+            'name' => 'Paket Dinamis Reguler',
+            'price' => 11500,
+            'unit' => 'kg',
+            'minimum_order' => 3.00,
+            'estimated_duration' => 24,
+            'is_active' => true,
+        ]);
+
+        Service::factory()->inactive()->create([
+            'name' => 'Paket Nonaktif Tersembunyi',
+            'price' => 99000,
+        ]);
+
+        $response = $this->get(route('home'));
+
+        $response->assertOk();
+        $response->assertSee('Paket Dinamis Reguler');
+        $response->assertSee('Rp 11.500 /kg');
+        $response->assertSee('Min. 3 Kg');
+        $response->assertDontSee('Paket Nonaktif Tersembunyi');
+
+        // Pembaruan harga pada database langsung tercermin pada kalkulator landing page
+        $activeService->update(['price' => 13000]);
+
+        $updatedResponse = $this->get(route('home'));
+        $updatedResponse->assertOk();
+        $updatedResponse->assertSee('Rp 13.000 /kg');
+        $updatedResponse->assertDontSee('Rp 11.500 /kg');
     }
 }

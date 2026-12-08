@@ -386,56 +386,133 @@
                         </p>
                     </div>
 
+                    @php
+                        $dbServices = ($calculatorServices ?? collect());
+                        $calculatorPackages = $dbServices->isNotEmpty()
+                            ? $dbServices->map(fn ($service) => [
+                                'key' => 'svc_'.$service->id,
+                                'id' => (int) $service->id,
+                                'name' => (string) $service->name,
+                                'price' => (float) $service->price,
+                                'unit' => (string) ($service->unit ?? 'kg'),
+                                'unit_label' => (string) $service->unit_label,
+                                'duration' => (int) $service->estimated_duration,
+                                'duration_label' => (string) $service->duration_label,
+                                'minimum_order' => (float) ($service->minimum_order ?? 1),
+                                'is_express' => (bool) $service->is_express,
+                                'note' => filled($service->description)
+                                    ? (string) $service->description
+                                    : 'Layanan laundry higienis, rapi, dan dikemas bersih oleh tim CUCI.IN.',
+                            ])->values()->all()
+                            : [
+                                [
+                                    'key' => 'reguler',
+                                    'id' => 0,
+                                    'name' => 'Cuci + Setrika',
+                                    'price' => 10000.0,
+                                    'unit' => 'kg',
+                                    'unit_label' => 'Kg',
+                                    'duration' => 48,
+                                    'duration_label' => '48 Jam (2 Hari)',
+                                    'minimum_order' => 2.0,
+                                    'is_express' => false,
+                                    'note' => 'Cuci bersih, keringkan, dan setrika rapi siap pakai.',
+                                ],
+                                [
+                                    'key' => 'kering',
+                                    'id' => 0,
+                                    'name' => 'Cuci Kering',
+                                    'price' => 7000.0,
+                                    'unit' => 'kg',
+                                    'unit_label' => 'Kg',
+                                    'duration' => 48,
+                                    'duration_label' => '48 Jam (2 Hari)',
+                                    'minimum_order' => 2.0,
+                                    'is_express' => false,
+                                    'note' => 'Cuci dan keringkan higienis, tanpa setrika.',
+                                ],
+                                [
+                                    'key' => 'setrika',
+                                    'id' => 0,
+                                    'name' => 'Setrika',
+                                    'price' => 5000.0,
+                                    'unit' => 'kg',
+                                    'unit_label' => 'Kg',
+                                    'duration' => 24,
+                                    'duration_label' => '24 Jam (1 Hari)',
+                                    'minimum_order' => 1.0,
+                                    'is_express' => false,
+                                    'note' => 'Setrika uap rapi untuk pakaian bersih Anda.',
+                                ],
+                                [
+                                    'key' => 'express',
+                                    'id' => 0,
+                                    'name' => 'Cuci Express',
+                                    'price' => 15000.0,
+                                    'unit' => 'kg',
+                                    'unit_label' => 'Kg',
+                                    'duration' => 6,
+                                    'duration_label' => '6 Jam (Kilat)',
+                                    'minimum_order' => 2.0,
+                                    'is_express' => true,
+                                    'note' => 'Cuci + setrika prioritas selesai di hari yang sama.',
+                                ],
+                            ];
+                        $calculatorServicesMap = collect($calculatorPackages)->keyBy('key')->all();
+                        $defaultCalculatorKey = $calculatorPackages[0]['key'];
+                    @endphp
+
                     {{-- Alpine.js Calculator Card --}}
                     <div
                         class="mx-auto mt-10 max-w-3xl rounded-2xl border border-slate-200 bg-slate-50/40 p-5 sm:p-8"
                         x-data="{
-                            selectedService: 'reguler',
+                            selectedService: @js($defaultCalculatorKey),
 
                             weight: 1,
                             weightValues: [1, 5, 10, 20],
 
-                            services: {
-                                reguler: {
-                                    name: 'Cuci Kering Setrika Reguler',
-                                    price: 6000,
-                                    duration: 48,
-                                    note: 'Pakaian dicuci wangi, disetrika uap rapi, dan dikemas plastik higienis.'
-                                },
-                                express: {
-                                    name: 'Cuci Kilat Express 24 Jam',
-                                    price: 10000,
-                                    duration: 24,
-                                    note: 'Prioritas pengerjaan 1 hari, cocok untuk pakaian darurat bepergian.'
-                                },
-                                super: {
-                                    name: 'Super Express 8 Jam (Same Day)',
-                                    price: 15000,
-                                    duration: 8,
-                                    note: 'Masuk pagi, sore hari siap diambil dalam kondisi rapi.'
-                                },
-                                setrika: {
-                                    name: 'Setrika Rapi Saja',
-                                    price: 4000,
-                                    duration: 24,
-                                    note: 'Khusus pakaian yang sudah Anda cuci sendiri di rumah.'
-                                }
-                            },
+                            services: @js($calculatorServicesMap),
 
                             get current() {
-                                return this.services[this.selectedService];
+                                return this.services[this.selectedService] || Object.values(this.services)[0];
                             },
 
                             get selectedWeight() {
-                                return this.weightValues[this.weight];
+                                return this.weightValues[this.weight] ?? 1;
+                            },
+
+                            get minimumOrder() {
+                                const min = Number(this.current?.minimum_order);
+                                return Number.isFinite(min) && min > 0 ? min : 0;
+                            },
+
+                            get billableWeight() {
+                                return this.minimumOrder > 0
+                                    ? Math.max(this.selectedWeight, this.minimumOrder)
+                                    : this.selectedWeight;
+                            },
+
+                            get isMinimumApplied() {
+                                return this.minimumOrder > 0 && this.selectedWeight < this.minimumOrder;
+                            },
+
+                            get unitSuffix() {
+                                return this.current?.unit_label || 'Kg';
                             },
 
                             get total() {
-                                return this.selectedWeight * this.current.price;
+                                return Math.round(this.billableWeight * (Number(this.current?.price) || 0));
                             },
 
                             formatMoney(val) {
-                                return 'Rp ' + Number(val).toLocaleString('id-ID');
+                                return 'Rp ' + Number(val || 0).toLocaleString('id-ID');
+                            },
+
+                            formatQty(val) {
+                                const num = Number(val || 0);
+                                return Number.isInteger(num)
+                                    ? String(num)
+                                    : num.toLocaleString('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 2 });
                             }
                         }"
                     >
@@ -445,73 +522,37 @@
                                 1. Pilih Paket Layanan
                             </p>
                             <div class="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2" role="group" aria-label="Pilihan paket layanan">
-                                <button
-                                    type="button"
-                                    :aria-pressed="selectedService === 'reguler' ? 'true' : 'false'"
-                                    class="flex min-h-14 items-center justify-between gap-3 rounded-xl border p-3.5 text-left transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 cursor-pointer"
-                                    :class="selectedService === 'reguler' ? 'border-brand-600 bg-white ring-2 ring-brand-500/20' : 'border-slate-200 bg-white hover:border-slate-300'"
-                                    @click="selectedService = 'reguler'"
-                                >
-                                    <div>
-                                        <p class="text-sm font-bold text-slate-900">Cuci Kering Setrika</p>
-                                        <p class="text-xs text-slate-500">Estimasi 48 Jam (2 Hari)</p>
-                                    </div>
-                                    <span class="shrink-0 font-mono text-xs font-extrabold text-brand-700 tabular-nums">Rp 6.000 /kg</span>
-                                </button>
-
-                                <button
-                                    type="button"
-                                    :aria-pressed="selectedService === 'express' ? 'true' : 'false'"
-                                    class="flex min-h-14 items-center justify-between gap-3 rounded-xl border p-3.5 text-left transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 cursor-pointer"
-                                    :class="selectedService === 'express' ? 'border-brand-600 bg-white ring-2 ring-brand-500/20' : 'border-slate-200 bg-white hover:border-slate-300'"
-                                    @click="selectedService = 'express'"
-                                >
-                                    <div>
-                                        <p class="text-sm font-bold text-slate-900">Kilat Express 24 Jam</p>
-                                        <p class="text-xs text-slate-500">Estimasi 1 Hari</p>
-                                    </div>
-                                    <span class="shrink-0 font-mono text-xs font-extrabold text-brand-700 tabular-nums">Rp 10.000 /kg</span>
-                                </button>
-
-                                <button
-                                    type="button"
-                                    :aria-pressed="selectedService === 'super' ? 'true' : 'false'"
-                                    class="flex min-h-14 items-center justify-between gap-3 rounded-xl border p-3.5 text-left transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 cursor-pointer"
-                                    :class="selectedService === 'super' ? 'border-brand-600 bg-white ring-2 ring-brand-500/20' : 'border-slate-200 bg-white hover:border-slate-300'"
-                                    @click="selectedService = 'super'"
-                                >
-                                    <div>
-                                        <p class="text-sm font-bold text-slate-900">Super Express 8 Jam</p>
-                                        <p class="text-xs text-slate-500">Selesai di Hari yang Sama</p>
-                                    </div>
-                                    <span class="shrink-0 font-mono text-xs font-extrabold text-brand-700 tabular-nums">Rp 15.000 /kg</span>
-                                </button>
-
-                                <button
-                                    type="button"
-                                    :aria-pressed="selectedService === 'setrika' ? 'true' : 'false'"
-                                    class="flex min-h-14 items-center justify-between gap-3 rounded-xl border p-3.5 text-left transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 cursor-pointer"
-                                    :class="selectedService === 'setrika' ? 'border-brand-600 bg-white ring-2 ring-brand-500/20' : 'border-slate-200 bg-white hover:border-slate-300'"
-                                    @click="selectedService = 'setrika'"
-                                >
-                                    <div>
-                                        <p class="text-sm font-bold text-slate-900">Setrika Rapi Saja</p>
-                                        <p class="text-xs text-slate-500">Estimasi 24 Jam</p>
-                                    </div>
-                                    <span class="shrink-0 font-mono text-xs font-extrabold text-brand-700 tabular-nums">Rp 4.000 /kg</span>
-                                </button>
+                                @foreach ($calculatorPackages as $pkg)
+                                    <button
+                                        type="button"
+                                        :aria-pressed="selectedService === @js($pkg['key']) ? 'true' : 'false'"
+                                        class="flex min-h-14 items-center justify-between gap-3 rounded-xl border p-3.5 text-left transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 cursor-pointer"
+                                        :class="selectedService === @js($pkg['key']) ? 'border-brand-600 bg-white ring-2 ring-brand-500/20' : 'border-slate-200 bg-white hover:border-slate-300'"
+                                        @click="selectedService = @js($pkg['key'])"
+                                    >
+                                        <div class="min-w-0">
+                                            <p class="text-sm font-bold text-slate-900">{{ $pkg['name'] }}</p>
+                                            <p class="text-xs text-slate-500">
+                                                Estimasi {{ $pkg['duration_label'] }}@if ($pkg['minimum_order'] > 1) &middot; Min. {{ rtrim(rtrim(number_format($pkg['minimum_order'], 2, ',', '.'), '0'), ',') }} {{ $pkg['unit_label'] }}@endif
+                                            </p>
+                                        </div>
+                                        <span class="shrink-0 font-mono text-xs font-extrabold text-brand-700 tabular-nums">
+                                            Rp {{ number_format($pkg['price'], 0, ',', '.') }} /{{ strtolower($pkg['unit_label']) }}
+                                        </span>
+                                    </button>
+                                @endforeach
                             </div>
                         </div>
 
-                        {{-- Step 2: Slider Berat Cucian --}}
+                        {{-- Step 2: Slider Berat / Kuantitas Cucian --}}
                         <div class="mt-6 border-t border-slate-200/80 pt-6">
                             <div class="flex flex-wrap items-center justify-between gap-2">
                                 <label for="calc-weight" class="text-xs font-bold uppercase tracking-wider text-slate-900">
-                                    2. Perkiraan Berat Pakaian
+                                    2. Perkiraan Berat / Kuantitas
                                 </label>
 
                                 <span class="font-mono text-xs font-semibold text-slate-600 tabular-nums"
-                                    x-text="'(' + selectedWeight + ' kg × ' + formatMoney(current.price) + ')'">
+                                    x-text="'(' + formatQty(billableWeight) + ' ' + unitSuffix + ' × ' + formatMoney(current.price) + ')'">
                                 </span>
                             </div>
 
@@ -523,14 +564,14 @@
                                     max="3"
                                     step="1"
                                     x-model="weight"
-                                    :aria-valuetext="selectedWeight + ' kg'"
+                                    :aria-valuetext="selectedWeight + ' ' + unitSuffix"
                                     class="h-6 w-full cursor-pointer rounded-lg bg-transparent accent-brand-700 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-600"
                                 >
                                 <div class="mt-1 flex justify-between font-mono text-xs text-slate-600 tabular-nums">
-                                    <span>1 Kg</span>
-                                    <span>5 Kg</span>
-                                    <span>10 Kg</span>
-                                    <span>20 Kg</span>
+                                    <span x-text="'1 ' + unitSuffix">1 Kg</span>
+                                    <span x-text="'5 ' + unitSuffix">5 Kg</span>
+                                    <span x-text="'10 ' + unitSuffix">10 Kg</span>
+                                    <span x-text="'20 ' + unitSuffix">20 Kg</span>
                                 </div>
                             </div>
                         </div>
@@ -542,8 +583,14 @@
                                     <p class="text-xs font-semibold text-slate-600" x-text="current.name"></p>
                                     <div class="mt-1 flex flex-wrap items-baseline gap-2">
                                         <span class="font-mono text-3xl font-extrabold text-slate-900 tabular-nums" x-text="formatMoney(total)"></span>
-                                        <span class="font-mono text-xs text-slate-600 tabular-nums" x-text="'(' + selectedWeight + ' kg × ' + formatMoney(current.price) + ')'"></span>
+                                        <span class="font-mono text-xs text-slate-600 tabular-nums" x-text="'(' + formatQty(billableWeight) + ' ' + unitSuffix + ' × ' + formatMoney(current.price) + ')'"></span>
                                     </div>
+                                    <p
+                                        x-show="isMinimumApplied"
+                                        x-cloak
+                                        class="mt-1 text-xs font-semibold text-amber-800"
+                                        x-text="'Dikenai tagihan minimum ' + formatQty(minimumOrder) + ' ' + unitSuffix + ' (input ' + formatQty(selectedWeight) + ' ' + unitSuffix + ').'"
+                                    ></p>
                                     <p class="mt-1 text-xs text-slate-600" x-text="current.note"></p>
                                 </div>
 
@@ -552,7 +599,7 @@
                                         <x-lucide-clock class="size-3.5" aria-hidden="true" />
                                         Estimasi Selesai:
                                     </span>
-                                    <p class="font-mono text-lg font-bold text-slate-900 tabular-nums" x-text="current.duration + ' Jam'"></p>
+                                    <p class="font-mono text-lg font-bold text-slate-900 tabular-nums" x-text="current.duration_label || (current.duration + ' Jam')"></p>
                                 </div>
                             </div>
                         </div>

@@ -18,6 +18,7 @@ use App\Http\Controllers\Staff\CustomerController;
 use App\Http\Controllers\Staff\PaymentController;
 use App\Http\Controllers\Staff\TransactionController as StaffTransactionController;
 use App\Http\Controllers\TransactionLookupController;
+use App\Models\Service;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
@@ -71,7 +72,13 @@ Route::get('/', function () {
         }
     }
 
-    return view('welcome');
+    $calculatorServices = Service::active()
+        ->orderBy('is_express')
+        ->orderBy('price')
+        ->orderBy('name')
+        ->get();
+
+    return view('welcome', compact('calculatorServices'));
 })->name('home');
 
 // Rute Autentikasi Pengguna Tamu (Guest)
