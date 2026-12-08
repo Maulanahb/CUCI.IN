@@ -16,6 +16,10 @@
     $outletProvince = trim((string) config('app.outlet_province', ''));
     $outletPostalCode = trim((string) config('app.outlet_postal_code', ''));
     $hasPhysicalOutlet = $outletAddress !== '' && $outletCity !== '';
+    $outletLocalityLine = trim(implode(', ', array_filter([
+        $outletCity,
+        trim(implode(' ', array_filter([$outletProvince, $outletPostalCode]))),
+    ])));
 
     // TODO: Lengkapi OUTLET_ADDRESS, OUTLET_CITY, OUTLET_PROVINCE, dan OUTLET_POSTAL_CODE di .env
     // ketika outlet mitra fisik tersedia agar schema otomatis memakai LaundryOrDryCleaner + PostalAddress.
@@ -679,7 +683,7 @@
                     <div class="relative overflow-hidden rounded-3xl bg-brand-700 p-8 sm:p-12 text-white">
 
                         <div class="relative z-10 max-w-2xl">
-                            <span class="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold">
+                            <span class="inline-flex items-center gap-1.5 rounded-full bg-brand-950/30 px-3 py-1 text-xs font-semibold text-white">
                                 <x-lucide-sparkles class="size-3.5" aria-hidden="true" />
                                 Outlet Laundry Terpercaya
                             </span>
@@ -700,7 +704,7 @@
                                 </a>
                                 <a
                                     href="{{ route('login') }}"
-                                    class="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/30 bg-white/10 px-5 py-3 text-sm font-semibold text-white transition hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                                    class="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/30 bg-brand-950/30 px-5 py-3 text-sm font-semibold text-white transition hover:bg-brand-950/45 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                                 >
                                     <span>Masuk ke Akun</span>
                                     <x-lucide-arrow-right class="size-4" aria-hidden="true" />
@@ -728,6 +732,12 @@
                         <p class="mt-3 max-w-md text-sm leading-relaxed text-slate-600">
                             Layanan laundry kiloan dengan pencatatan nota digital, timbangan akurat, dan pelacakan status cucian langsung dari ponsel Anda.
                         </p>
+                        @if ($hasPhysicalOutlet)
+                            <address class="mt-4 flex max-w-md items-start gap-2 text-xs leading-relaxed text-slate-600 not-italic">
+                                <x-lucide-map-pin class="mt-0.5 size-4 shrink-0 text-brand-700" aria-hidden="true" />
+                                <span>{{ $outletAddress }}, {{ $outletLocalityLine }}</span>
+                            </address>
+                        @endif
                         <div class="mt-5 inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700">
                             <span class="inline-flex size-2 rounded-full bg-emerald-500" aria-hidden="true"></span>
                             <span>Buka Setiap Hari · 07.00 – 21.00 WIB</span>

@@ -1,4 +1,12 @@
-<x-layouts::guest title="Daftar Akun Pelanggan" maxWidth="max-w-lg">
+@php
+    $registerCanonical = rtrim((string) config('app.canonical_url', 'https://portal-cuciin.web.id'), '/').'/register';
+@endphp
+<x-layouts::guest
+    title="Daftar Akun Pelanggan"
+    maxWidth="max-w-lg"
+    description="Daftar akun pelanggan CUCI.IN untuk memantau progres cucian secara real-time, menyimpan riwayat nota, dan mengelola pengaduan laundry."
+    :canonical="$registerCanonical"
+>
     <div class="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs sm:p-8">
         {{-- Header & Logo Brand --}}
         <div class="flex flex-col items-center text-center">
@@ -234,7 +242,7 @@
                 type="submit"
                 id="register-submit-button"
                 :disabled="submitting"
-                class="mt-4 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-brand-600 py-2.5 text-center text-sm font-semibold text-white shadow-xs transition hover:bg-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 disabled:cursor-not-allowed disabled:opacity-70 cursor-pointer"
+                class="mt-4 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-brand-700 py-2.5 text-center text-sm font-semibold text-white shadow-xs transition hover:bg-brand-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 disabled:cursor-not-allowed disabled:opacity-70 cursor-pointer"
             >
                 <x-lucide-user-plus class="size-4" aria-hidden="true" />
                 <span>Daftar Sekarang</span>
