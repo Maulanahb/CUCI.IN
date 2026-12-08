@@ -18,7 +18,7 @@ class GuestPaymentProofRequest extends FormRequest
             'transaction_code' => [
                 'required',
                 'string',
-                'exists:transactions,transaction_code',
+                'max:50',
             ],
             'phone_last_4' => [
                 'required',
@@ -50,7 +50,6 @@ class GuestPaymentProofRequest extends FormRequest
     {
         return [
             'transaction_code.required' => 'Nomor nota harus diisi.',
-            'transaction_code.exists' => 'Nomor nota tidak ditemukan di sistem kami.',
             'phone_last_4.required' => '4 digit terakhir nomor telepon harus diisi sebagai verifikasi keamanan.',
             'phone_last_4.digits' => 'Masukkan tepat 4 digit terakhir nomor telepon yang terdaftar pada nota.',
             'method.required' => 'Silakan pilih metode pembayaran (Transfer Bank atau QRIS).',

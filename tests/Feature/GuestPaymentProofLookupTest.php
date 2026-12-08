@@ -137,4 +137,47 @@ class GuestPaymentProofLookupTest extends TestCase
         $response->assertSessionHasErrors('proof_file');
         $this->assertDatabaseCount('payments', 0);
     }
+
+    /**
+     * Test BUG-38 (Probe 4): kode transaksi tidak ada, kode valid + 4 digit HP salah, dan kode null-byte
+     * harus menghasilkan error validasi yang 100% identik (zero existence oracle).
+     */
+    public function test_guest_payment_proof_returns_identical_generic_error_for_nonexistent_code_and_wrong_phone(): void
+    {
+        $nonExistentResponse = $this->from(route('transactions.lookup'))
+            ->post(route('transactions.lookup.payment-proof'), [
+                'transaction_code' => 'TRX-9999',
+                'phone_last_4' => '1234',
+                'method' => 'Transfer',
+                'amount' => 50000,
+                'proof_file' => UploadedFile::fake()->image('probe_nonexistent.jpg', 600, 800),
+            ]);
+
+        $wrongPhoneResponse = $this->from(route('transactions.lookup'))
+            ->post(route('transactions.lookup.payment-proof'), [
+                'transaction_code' => $this->transaction->transaction_code,
+                'phone_last_4' => '1234',
+                'method' => 'Transfer',
+                'amount' => 50000,
+                'proof_file' => UploadedFile::fake()->image('probe_wrong_phone.jpg', 600, 800),
+            ]);
+
+        $nullByteResponse = $this->from(route('transactions.lookup'))
+            ->post(route('transactions.lookup.payment-proof'), [
+                'transaction_code' => $this->transaction->transaction_code."\0x",
+                'phone_last_4' => '7890',
+                'method' => 'Transfer',
+                'amount' => 50000,
+                'proof_file' => UploadedFile::fake()->image('probe_nullbyte.jpg', 600, 800),
+            ]);
+
+        $expectedMessage = 'Nomor nota atau 4 digit terakhir nomor telepon tidak sesuai.';
+
+        foreach ([$nonExistentResponse, $wrongPhoneResponse, $nullByteResponse] as $res) {
+            $res->assertSessionHasErrors(['phone_last_4' => $expectedMessage]);
+            $res->assertSessionDoesntHaveErrors('transaction_code');
+        }
+
+        $this->assertDatabaseCount('payments', 0);
+    }
 }

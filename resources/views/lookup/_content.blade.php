@@ -969,6 +969,8 @@
             const script = document.createElement('script');
             script.id = 'html5-qrcode-cdn-script';
             script.src = 'https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js';
+            script.integrity = 'sha384-c9d8RFSL+u3exBOJ4Yp3HUJXS4znl9f+z66d1y54ig+ea249SpqR+w1wyvXz/lk+';
+            script.crossOrigin = 'anonymous';
             script.async = true;
             script.onload = () => resolve(window.Html5Qrcode);
             script.onerror = () => reject(new Error('Gagal memuat pustaka scanner kamera.'));

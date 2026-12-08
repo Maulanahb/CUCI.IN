@@ -311,4 +311,19 @@ class TransactionLookupCameraTest extends TestCase
         $response->assertSee('name="proof_file"', false);
         $response->assertSee('name="phone_last_4"', false);
     }
+
+    /**
+     * Test BUG-20: pemuatan CDN html5-qrcode@2.3.8 pada /lookup wajib menyertakan SRI SHA-384 dan crossOrigin anonymous.
+     */
+    public function test_lookup_html5_qrcode_cdn_script_enforces_subresource_integrity(): void
+    {
+        $this->withoutVite();
+
+        $response = $this->get(route('transactions.lookup'));
+
+        $response->assertOk();
+        $response->assertSee("script.src = 'https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js';", false);
+        $response->assertSee("script.integrity = 'sha384-c9d8RFSL+u3exBOJ4Yp3HUJXS4znl9f+z66d1y54ig+ea249SpqR+w1wyvXz/lk+';", false);
+        $response->assertSee("script.crossOrigin = 'anonymous';", false);
+    }
 }

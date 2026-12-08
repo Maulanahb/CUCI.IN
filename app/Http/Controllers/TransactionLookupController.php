@@ -88,24 +88,27 @@ class TransactionLookupController extends Controller
     public function storePaymentProof(GuestPaymentProofRequest $request, PublicTransactionLookup $lookup): RedirectResponse
     {
         $validated = $request->validated();
-        $transactionCode = (string) $validated['transaction_code'];
+        $rawCode = (string) $request->input('transaction_code', '');
+        $transactionCode = trim((string) $validated['transaction_code']);
 
-        if (! $lookup->isValidTransactionCode($transactionCode)) {
-            throw ValidationException::withMessages([
-                'transaction_code' => ['Format nomor nota tidak valid.'],
-            ]);
+        // BUG-38 (Probe 4): gunakan satu pesan error generik identik untuk kode tidak ada,
+        // format tidak valid, atau 4 digit HP salah agar tidak menjadi existence oracle.
+        $genericVerificationError = [
+            'phone_last_4' => ['Nomor nota atau 4 digit terakhir nomor telepon tidak sesuai.'],
+        ];
+
+        if ($lookup->containsNullByte($rawCode) || ! $lookup->isValidTransactionCode($transactionCode)) {
+            throw ValidationException::withMessages($genericVerificationError);
         }
 
         $transaction = Transaction::query()
             ->with(['customer', 'payments'])
             ->where('transaction_code', $transactionCode)
-            ->firstOrFail();
+            ->first();
 
-        // 1. Verifikasi 4 digit terakhir nomor telepon customer secara constant-time
-        if (! $lookup->matchesCustomerPhoneLast4($transaction, (string) $validated['phone_last_4'])) {
-            throw ValidationException::withMessages([
-                'phone_last_4' => ['4 digit terakhir nomor telepon tidak cocok dengan nomor yang terdaftar pada nota.'],
-            ]);
+        // 1. Verifikasi keberadaan nota dan 4 digit terakhir nomor telepon secara constant-time
+        if ($transaction === null || ! $lookup->matchesCustomerPhoneLast4($transaction, (string) $validated['phone_last_4'])) {
+            throw ValidationException::withMessages($genericVerificationError);
         }
 
         // 2. Delegasikan ke service SubmitPaymentProof
