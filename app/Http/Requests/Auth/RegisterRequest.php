@@ -2,6 +2,8 @@
 
 namespace App\Http\Requests\Auth;
 
+use App\Rules\ValidTurnstileToken;
+use App\Services\TurnstileVerifier;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\ValidationException;
@@ -17,25 +19,63 @@ class RegisterRequest extends FormRequest
     }
 
     /**
+     * Normalisasi input teks dan huruf kecil email sebelum validasi unik.
+     */
+    protected function prepareForValidation(): void
+    {
+        $normalized = [];
+
+        if (is_string($this->input('name'))) {
+            $normalized['name'] = trim($this->input('name'));
+        }
+
+        if (is_string($this->input('phone'))) {
+            $normalized['phone'] = trim($this->input('phone'));
+        }
+
+        if (is_string($this->input('email'))) {
+            $normalized['email'] = mb_strtolower(trim($this->input('email')));
+        }
+
+        if ($normalized !== []) {
+            $this->merge($normalized);
+        }
+    }
+
+    /**
      * Get the validation rules that apply to the request.
      *
      * @return array<string, ValidationRule|array<mixed>|string>
      */
     public function rules(): array
     {
-        return [
+        $emailRule = app()->isProduction() ? 'email:rfc,dns' : 'email:rfc';
+
+        $rules = [
             'name' => ['required', 'string', 'max:100'],
             'phone' => [
                 'required',
                 'string',
                 'regex:/^(?:\+62|62|0)8[1-9][0-9]{7,11}$/',
             ],
-            'email' => ['required', 'string', 'email', 'max:150', 'unique:users,email'],
+            'email' => ['required', 'string', $emailRule, 'max:150', 'unique:users,email'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
             // Honeypot fields:
             '_hp_website' => ['nullable', 'string', 'max:0'],
             '_hp_timestamp' => ['nullable', 'integer'],
         ];
+
+        if (app(TurnstileVerifier::class)->isEnabled()) {
+            $rules['cf-turnstile-response'] = [
+                'bail',
+                'required',
+                'string',
+                'max:2048',
+                new ValidTurnstileToken($this->ip(), 'register'),
+            ];
+        }
+
+        return $rules;
     }
 
     /**
@@ -51,12 +91,13 @@ class RegisterRequest extends FormRequest
             'phone.required' => 'Nomor WhatsApp / telepon wajib diisi.',
             'phone.regex' => 'Nomor WhatsApp / HP harus berupa nomor seluler Indonesia yang valid (contoh: 081234567890).',
             'email.required' => 'Email wajib diisi.',
-            'email.email' => 'Format email tidak valid.',
+            'email.email' => 'Format atau domain email tidak valid.',
             'email.unique' => 'Email ini sudah terdaftar.',
             'password.required' => 'Password wajib diisi.',
             'password.min' => 'Password minimal terdiri dari 8 karakter.',
             'password.confirmed' => 'Konfirmasi password tidak cocok.',
             '_hp_website.max' => 'Spam terdeteksi.',
+            'cf-turnstile-response.required' => 'Mohon selesaikan verifikasi keamanan terlebih dahulu.',
         ];
     }
 
@@ -74,9 +115,18 @@ class RegisterRequest extends FormRequest
             ]);
         }
 
-        // 2. Proteksi kecepatan submit: manusia butuh minimal 2 detik untuk mengisi form
-        $timestamp = (int) $this->input('_hp_timestamp');
-        if ($timestamp > 0 && (time() - $timestamp) < 2) {
+        // 2. Proteksi timestamp wajib hadir & tidak dimanipulasi ke masa depan
+        $timestamp = (int) $this->input('_hp_timestamp', 0);
+        $now = time();
+
+        if ($timestamp <= 0 || $timestamp > ($now + 60)) {
+            throw ValidationException::withMessages([
+                'email' => 'Sesi formulir tidak valid. Silakan muat ulang halaman dan coba lagi.',
+            ]);
+        }
+
+        // 3. Proteksi kecepatan submit: manusia butuh minimal 2 detik untuk mengisi form
+        if (($now - $timestamp) < 2) {
             throw ValidationException::withMessages([
                 'email' => 'Formulir dikirim terlalu cepat. Mohon coba kembali.',
             ]);

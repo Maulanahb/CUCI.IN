@@ -140,6 +140,9 @@
                 </a>
             </div>
 
+            {{-- Proteksi Anti-Bot Cloudflare Turnstile --}}
+            <x-ui.turnstile action="login" />
+
             {{-- Tombol Submit --}}
             <button
                 type="submit"

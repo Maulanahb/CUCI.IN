@@ -237,6 +237,9 @@
                 </div>
             </div>
 
+            {{-- Proteksi Anti-Bot Cloudflare Turnstile --}}
+            <x-ui.turnstile action="register" />
+
             {{-- Tombol Submit --}}
             <button
                 type="submit"

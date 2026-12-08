@@ -23,6 +23,7 @@
         @fonts
         @vite(['resources/css/app.css', 'resources/js/app.js'])
         @livewireStyles
+        @stack('head')
     </head>
     <body class="relative flex min-h-dvh flex-col justify-between bg-slate-50 px-4 pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] font-sans text-slate-800 antialiased selection:bg-brand-500 selection:text-white sm:py-10">
 

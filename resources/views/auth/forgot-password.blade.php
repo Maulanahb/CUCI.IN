@@ -71,6 +71,9 @@
                 @enderror
             </div>
 
+            {{-- Proteksi Anti-Bot Cloudflare Turnstile --}}
+            <x-ui.turnstile action="forgot-password" />
+
             {{-- Tombol Submit --}}
             <button
                 type="submit"
