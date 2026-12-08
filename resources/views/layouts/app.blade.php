@@ -13,6 +13,7 @@
             ['label' => 'Riwayat Transaksi', 'short_label' => 'Riwayat', 'bottom' => true, 'route' => 'customer.transactions.index', 'active' => 'customer.transactions.*', 'icon' => 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01'],
             ['label' => 'Pengaduan', 'short_label' => 'Pengaduan', 'bottom' => true, 'route' => 'customer.complaints.index', 'active' => 'customer.complaints.*', 'icon' => 'M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z'],
             ['label' => 'Lacak Nota Fisik', 'short_label' => 'Lacak Nota', 'bottom' => true, 'route' => 'transactions.lookup', 'active' => 'transactions.lookup', 'icon' => 'M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z'],
+            ['label' => 'Profil Saya', 'short_label' => 'Profil', 'bottom' => false, 'route' => 'customer.profile.edit', 'active' => 'customer.profile.*', 'icon' => 'M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z'],
         ],
         'staff' => [
             ['label' => 'Dashboard', 'short_label' => 'Beranda', 'bottom' => true, 'route' => 'staff.dashboard', 'active' => 'staff.dashboard', 'icon' => 'M3 12l9-9 9 9M5 10v10h5v-6h4v6h5V10'],
@@ -71,6 +72,7 @@
         request()->routeIs('admin.users.*') => 'Pengaturan',
         request()->routeIs('customer.transactions.*') => 'Aktivitas',
         request()->routeIs('customer.complaints.*') => 'Bantuan',
+        request()->routeIs('customer.profile.*') => 'Akun',
         request()->routeIs('transactions.lookup') => 'Pelacakan',
         request()->routeIs('*.transactions.*', '*.customers.*', '*.services.*', '*.complaints.*') => 'Operasional',
         default => 'Umum',

@@ -80,6 +80,37 @@
                 @enderror
             </div>
 
+            <div>
+                <label for="address" class="block text-xs font-semibold text-slate-700">
+                    Alamat <span class="font-normal text-slate-500">(Opsional)</span>
+                </label>
+                <div class="relative mt-1.5">
+                    <div class="pointer-events-none absolute top-3 left-0 flex items-center pl-3.5 text-slate-500">
+                        <x-lucide-map-pin class="size-4" aria-hidden="true" />
+                    </div>
+                    <textarea
+                        id="address"
+                        name="address"
+                        rows="2"
+                        maxlength="500"
+                        autocomplete="street-address"
+                        @error('address') aria-describedby="address-error" aria-invalid="true" @enderror
+                        placeholder="Contoh: Jl. Soekarno Hatta No. 9, Malang"
+                        @class([
+                            'w-full rounded-xl border py-2.5 pl-10 pr-4 text-base text-slate-900 placeholder-slate-400 transition focus:outline-none focus:ring-2 sm:text-sm',
+                            'border-slate-300 focus:border-brand-600 focus:ring-brand-500/20' => ! $errors->has('address'),
+                            'border-rose-400 bg-rose-50/30 text-rose-900 focus:border-rose-500 focus:ring-rose-500/20' => $errors->has('address'),
+                        ])
+                    >{{ old('address') }}</textarea>
+                </div>
+                @error('address')
+                    <p id="address-error" role="alert" class="mt-1.5 flex items-center gap-1 text-xs text-rose-600">
+                        <x-lucide-alert-circle class="size-3.5 shrink-0" aria-hidden="true" />
+                        <span>{{ $message }}</span>
+                    </p>
+                @enderror
+            </div>
+
             <button
                 type="submit"
                 id="complete-profile-submit-button"

@@ -43,6 +43,7 @@ class RegisterController extends Controller
                 'user_id' => $user->id,
                 'name' => $user->name,
                 'phone' => $request->validated('phone'),
+                'address' => $request->validated('address'),
             ]);
 
             return $user;
