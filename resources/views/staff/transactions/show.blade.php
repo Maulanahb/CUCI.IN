@@ -482,6 +482,14 @@
 
                     <tbody class="divide-y divide-slate-100">
                         @forelse ($transaction->details as $detail)
+                            @php
+                                $detailMinOrder = (float) ($detail->service?->minimum_order ?? 0);
+                                $detailWeight = (float) $detail->weight;
+                                $isMinOrderCharged = $detailMinOrder > 0
+                                    && $detailWeight < $detailMinOrder
+                                    && (float) $detail->subtotal > round($detailWeight * (float) $detail->unit_price, 2);
+                                $detailUnit = $detail->service?->unit ?? 'kg';
+                            @endphp
                             <tr class="hover:bg-slate-50/60 transition-colors">
                                 <td class="px-5 py-4">
                                     <p class="font-bold text-slate-900">
@@ -490,7 +498,12 @@
                                 </td>
 
                                 <td class="px-5 py-4 text-slate-600">
-                                    <span class="tabular-nums font-mono font-medium">{{ number_format((float) $detail->weight, 2, ',', '.') }} {{ $detail->unit ?? 'kg' }}</span>
+                                    <span class="tabular-nums font-mono font-medium">{{ number_format($detailWeight, 2, ',', '.') }} {{ $detailUnit }}</span>
+                                    @if ($isMinOrderCharged)
+                                        <p class="mt-0.5 text-xs font-medium text-amber-800">
+                                            Tagihan min. {{ number_format($detailMinOrder, 2, ',', '.') }} {{ $detailUnit }}
+                                        </p>
+                                    @endif
                                 </td>
 
                                 <td class="px-5 py-4 text-slate-600">
@@ -530,15 +543,28 @@
             {{-- Kartu (mobile & tablet) --}}
             <div class="divide-y divide-slate-100 lg:hidden">
                 @forelse ($transaction->details as $detail)
+                    @php
+                        $detailMinOrder = (float) ($detail->service?->minimum_order ?? 0);
+                        $detailWeight = (float) $detail->weight;
+                        $isMinOrderCharged = $detailMinOrder > 0
+                            && $detailWeight < $detailMinOrder
+                            && (float) $detail->subtotal > round($detailWeight * (float) $detail->unit_price, 2);
+                        $detailUnit = $detail->service?->unit ?? 'kg';
+                    @endphp
                     <div class="flex items-start justify-between gap-3 px-5 py-4">
                         <div class="min-w-0">
                             <p class="font-bold text-slate-900">
                                 {{ $detail->service?->name ?? 'Layanan' }}
                             </p>
                             <p class="mt-0.5 text-sm text-slate-500">
-                                <span class="tabular-nums font-mono">{{ number_format((float) $detail->weight, 2, ',', '.') }} {{ $detail->unit ?? 'kg' }}</span>
+                                <span class="tabular-nums font-mono">{{ number_format($detailWeight, 2, ',', '.') }} {{ $detailUnit }}</span>
                                 &times; <x-ui.money :value="$detail->unit_price" class="tabular-nums" />
                             </p>
+                            @if ($isMinOrderCharged)
+                                <p class="mt-0.5 text-xs font-medium text-amber-800">
+                                    Tagihan min. {{ number_format($detailMinOrder, 2, ',', '.') }} {{ $detailUnit }}
+                                </p>
+                            @endif
                         </div>
 
                         <x-ui.money :value="$detail->subtotal" class="shrink-0 text-sm font-bold text-slate-900 tabular-nums" />

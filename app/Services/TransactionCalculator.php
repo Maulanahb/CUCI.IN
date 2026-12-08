@@ -16,11 +16,12 @@ class TransactionCalculator
      * @param  array<int, array<string, mixed>>  $items  Daftar item berisi 'service_id' dan 'weight'
      * @param  CarbonInterface|DateTimeInterface|string|null  $startTime  Waktu acuan awal (default: sekarang)
      * @return array{
-     *     items: list<array{service_id: int, weight: string, unit_price: string, subtotal: string}>,
-     *     details: list<array{service_id: int, weight: string, unit_price: string, subtotal: string}>,
+     *     items: list<array{service_id: int, service_name: string, unit: string, unit_label: string, service_type: string, is_express: bool, weight: string, minimum_order: string, billable_weight: string, is_minimum_order_applied: bool, unit_price: string, subtotal: string}>,
+     *     details: list<array{service_id: int, service_name: string, unit: string, unit_label: string, service_type: string, is_express: bool, weight: string, minimum_order: string, billable_weight: string, is_minimum_order_applied: bool, unit_price: string, subtotal: string}>,
      *     total_amount: string,
      *     estimated_completed_at: CarbonInterface,
-     *     estimated_duration: int
+     *     estimated_duration: int,
+     *     has_express: bool
      * }
      *
      * @throws InvalidArgumentException
@@ -79,12 +80,19 @@ class TransactionCalculator
                 throw new InvalidArgumentException("Layanan '{$service->name}' (ID: {$serviceId}) sedang tidak aktif dan tidak dapat dipilih.");
             }
 
-            // Ambil harga dan durasi resmi dari database, abaikan input dari luar
+            // Ambil harga, batas minimum order, dan durasi resmi dari database, abaikan input dari luar
             $unitPrice = self::formatDecimal((string) $service->price);
             $weightFormatted = self::formatDecimal((string) $weight);
+            $minimumOrder = self::formatDecimal((string) ($service->minimum_order ?? '0'));
 
-            // Subtotal = weight x unit_price
-            $rawSubtotal = bcmul($unitPrice, (string) $weight, 4);
+            // CR-03 / BUG-08 (Minimum Charge): berat fisik tetap dicatat, tetapi subtotal menggunakan max(weight, minimum_order)
+            $isMinimumApplied = bccomp($minimumOrder, '0', 2) > 0
+                && bccomp((string) $weight, $minimumOrder, 4) < 0;
+            $billableQuantity = $isMinimumApplied ? $minimumOrder : (string) $weight;
+            $billableWeightFormatted = self::formatDecimal($billableQuantity);
+
+            // Subtotal = billable_weight x unit_price
+            $rawSubtotal = bcmul($unitPrice, $billableQuantity, 4);
             $subtotal = self::formatDecimal($rawSubtotal);
 
             // Akumulasi total transaksi
@@ -108,6 +116,9 @@ class TransactionCalculator
                 'service_type' => (string) ($service->service_type ?? 'reguler'),
                 'is_express' => (bool) $service->is_express,
                 'weight' => $weightFormatted,
+                'minimum_order' => $minimumOrder,
+                'billable_weight' => $billableWeightFormatted,
+                'is_minimum_order_applied' => $isMinimumApplied,
                 'unit_price' => $unitPrice,
                 'subtotal' => $subtotal,
             ];

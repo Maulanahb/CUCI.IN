@@ -205,6 +205,12 @@
                                             <x-lucide-clock class="size-3 text-slate-500" aria-hidden="true" />
                                             <span x-text="service.estimated_duration + ' Jam'"></span>
                                         </x-ui.badge>
+                                        <template x-if="getMinimumOrder(service) > 1">
+                                            <span
+                                                class="inline-flex items-center rounded-md border border-slate-200 bg-slate-100 px-1.5 py-0.5 font-mono text-xs font-semibold tabular-nums text-slate-700"
+                                                x-text="'Min. ' + formatWeight(getMinimumOrder(service)) + ' ' + (service.unit === 'pcs' ? 'Pcs' : (service.unit === 'meter' ? 'M²' : 'Kg'))"
+                                            ></span>
+                                        </template>
                                     </span>
                                 </span>
 
@@ -423,7 +429,7 @@
                                                     <option value="">-- Pilih Layanan --</option>
                                                     @foreach ($services as $service)
                                                         <option value="{{ $service->id }}">
-                                                            {{ $service->name }} (Rp {{ number_format($service->price, 0, ',', '.') }}/{{ $service->unit_label }}) {{ $service->is_express ? '[KILAT ' . $service->estimated_duration . ' Jam]' : '[' . $service->estimated_duration . ' Jam]' }}
+                                                            {{ $service->name }} (Rp {{ number_format($service->price, 0, ',', '.') }}/{{ $service->unit_label }}{{ (float) ($service->minimum_order ?? 0) > 1 ? ', Min. ' . number_format((float) $service->minimum_order, 2, ',', '.') . ' ' . $service->unit_label : '' }}) {{ $service->is_express ? '[KILAT ' . $service->estimated_duration . ' Jam]' : '[' . $service->estimated_duration . ' Jam]' }}
                                                         </option>
                                                     @endforeach
                                                 </select>
@@ -463,6 +469,15 @@
                                                         +
                                                     </button>
                                                 </div>
+
+                                                {{-- Indikator Minimum Charge (CR-03 / BUG-08) --}}
+                                                <template x-if="isMinimumOrderApplied(item)">
+                                                    <p class="rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1 text-xs font-medium text-amber-800">
+                                                        Dikenai tagihan minimum
+                                                        <span class="font-mono font-bold tabular-nums" x-text="formatWeight(getMinimumOrder(getService(item.service_id))) + ' ' + getItemUnitLabel(item.service_id)"></span>
+                                                        (berat fisik tetap dicatat).
+                                                    </p>
+                                                </template>
 
                                                 {{-- Quick Weight Presets (+1, +2, +3, +5) --}}
                                                 <div class="flex shrink-0 flex-wrap items-center gap-1.5">
@@ -1103,12 +1118,13 @@
                         let currentWeight = this.parseWeight(this.items[existingIndex].weight);
                         this.items[existingIndex].weight = (Math.round((currentWeight + 1) * 100) / 100).toFixed(2);
                     } else {
+                        const initialWeight = Math.max(1, this.getMinimumOrder(service)).toFixed(2);
                         const emptyIndex = this.items.findIndex(i => (!i.service_id || i.service_id === '') && this.parseWeight(i.weight) <= 0);
                         if (emptyIndex !== -1) {
                             this.items[emptyIndex].service_id = service.id;
-                            this.items[emptyIndex].weight = '1.00';
+                            this.items[emptyIndex].weight = initialWeight;
                         } else {
-                            this.items.push({ service_id: service.id, weight: '1.00' });
+                            this.items.push({ service_id: service.id, weight: initialWeight });
                         }
                     }
                 },
@@ -1140,12 +1156,35 @@
                     return this.servicesMap[id] || null;
                 },
 
+                getMinimumOrder(service) {
+                    const minOrder = parseFloat(service?.minimum_order);
+                    if (!Number.isFinite(minOrder) || minOrder <= 0) return 0;
+                    return Math.round(minOrder * 100) / 100;
+                },
+
+                isMinimumOrderApplied(item) {
+                    if (!item || !item.service_id) return false;
+                    const service = this.getService(item.service_id);
+                    const weight = this.parseWeight(item.weight);
+                    const minOrder = this.getMinimumOrder(service);
+                    return minOrder > 0 && weight > 0 && weight < minOrder;
+                },
+
+                getBillableWeight(item) {
+                    if (!item || !item.service_id) return 0;
+                    const service = this.getService(item.service_id);
+                    const weight = this.parseWeight(item.weight);
+                    if (!service || weight <= 0) return 0;
+                    const minOrder = this.getMinimumOrder(service);
+                    return minOrder > 0 && weight < minOrder ? minOrder : weight;
+                },
+
                 getSubtotal(item) {
                     if (!item || !item.service_id) return 0;
                     let s = this.getService(item.service_id);
-                    let w = this.parseWeight(item.weight);
-                    if (!s || w <= 0) return 0;
-                    return Math.round(w * parseFloat(s.price) * 100) / 100;
+                    let billable = this.getBillableWeight(item);
+                    if (!s || billable <= 0) return 0;
+                    return Math.round(billable * parseFloat(s.price) * 100) / 100;
                 },
 
                 getTotalAmount() {

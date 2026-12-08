@@ -335,4 +335,57 @@ class TransactionCalculatorTest extends TestCase
         $this->assertFalse($result['items'][1]['is_express']);
         $this->assertEquals('Pcs', $result['items'][1]['unit_label']);
     }
+
+    /**
+     * Test BUG-08 (CR-03 Opsi B — Minimum Charge): berat di bawah minimum_order tetap tercatat fisik,
+     * namun subtotal ditagih berdasarkan max(weight, minimum_order).
+     */
+    public function test_calculate_applies_minimum_order_charge_while_preserving_physical_weight(): void
+    {
+        $serviceMin2 = Service::create([
+            'name' => 'Cuci + Setrika',
+            'price' => 10000.00,
+            'unit' => 'kg',
+            'minimum_order' => 2.00,
+            'estimated_duration' => 48,
+            'is_active' => true,
+        ]);
+
+        $serviceMin3 = Service::create([
+            'name' => 'Cuci Express Min 3',
+            'price' => 10000.00,
+            'unit' => 'kg',
+            'minimum_order' => 3.00,
+            'estimated_duration' => 24,
+            'is_active' => true,
+        ]);
+
+        $belowMin = TransactionCalculator::calculate([
+            ['service_id' => $serviceMin2->id, 'weight' => 1],
+            ['service_id' => $serviceMin3->id, 'weight' => 1],
+        ]);
+
+        $this->assertSame('1.00', $belowMin['items'][0]['weight']);
+        $this->assertSame('2.00', $belowMin['items'][0]['minimum_order']);
+        $this->assertSame('2.00', $belowMin['items'][0]['billable_weight']);
+        $this->assertTrue($belowMin['items'][0]['is_minimum_order_applied']);
+        $this->assertSame('20000.00', $belowMin['items'][0]['subtotal']);
+
+        $this->assertSame('1.00', $belowMin['items'][1]['weight']);
+        $this->assertSame('3.00', $belowMin['items'][1]['billable_weight']);
+        $this->assertTrue($belowMin['items'][1]['is_minimum_order_applied']);
+        $this->assertSame('30000.00', $belowMin['items'][1]['subtotal']);
+        $this->assertSame('50000.00', $belowMin['total_amount']);
+
+        // Berat >= minimum_order dihitung proporsional biasa
+        $aboveMin = TransactionCalculator::calculate([
+            ['service_id' => $serviceMin2->id, 'weight' => 2.55],
+        ]);
+
+        $this->assertSame('2.55', $aboveMin['items'][0]['weight']);
+        $this->assertSame('2.55', $aboveMin['items'][0]['billable_weight']);
+        $this->assertFalse($aboveMin['items'][0]['is_minimum_order_applied']);
+        $this->assertSame('25500.00', $aboveMin['items'][0]['subtotal']);
+        $this->assertSame('25500.00', $aboveMin['total_amount']);
+    }
 }
