@@ -652,4 +652,51 @@ class StoreTransactionTest extends TestCase
             'subtotal' => '25500.00',
         ]);
     }
+
+    /**
+     * Test BUG-08 (CR-03 Opsi B): transaksi POS dengan berat di bawah minimum_order
+     * tetap menyimpan berat fisik dan menagih berdasarkan minimum_order layanan.
+     */
+    public function test_store_applies_minimum_order_charge_and_displays_indicator_on_detail(): void
+    {
+        $staff = User::factory()->staff()->create();
+        $customer = Customer::factory()->create();
+        $service = Service::factory()->create([
+            'name' => 'Cuci + Setrika Min 3',
+            'price' => 10000.00,
+            'unit' => 'kg',
+            'minimum_order' => 3.00,
+            'is_active' => true,
+        ]);
+
+        $posResponse = $this->actingAs($staff)->get(route('staff.transactions.create'));
+        $posResponse->assertOk();
+        $posResponse->assertSee('getBillableWeight(item)', false);
+        $posResponse->assertSee('Dikenai tagihan minimum', false);
+
+        $response = $this->actingAs($staff)->post(route('staff.transactions.store'), [
+            'customer_id' => $customer->id,
+            'items' => [
+                ['service_id' => $service->id, 'weight' => '1'],
+            ],
+        ]);
+
+        $transaction = Transaction::first();
+        $this->assertNotNull($transaction);
+        $response->assertRedirect(route('staff.transactions.show', $transaction));
+
+        $this->assertSame('30000.00', $transaction->total_amount);
+        $this->assertDatabaseHas('transaction_details', [
+            'transaction_id' => $transaction->id,
+            'service_id' => $service->id,
+            'weight' => '1.00',
+            'unit_price' => '10000.00',
+            'subtotal' => '30000.00',
+        ]);
+
+        $detailResponse = $this->actingAs($staff)->get(route('staff.transactions.show', $transaction));
+        $detailResponse->assertOk();
+        $detailResponse->assertSee('Rp 30.000');
+        $detailResponse->assertSee('Tagihan min. 3,00 kg');
+    }
 }

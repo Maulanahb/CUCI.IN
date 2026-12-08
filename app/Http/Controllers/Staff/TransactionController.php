@@ -167,7 +167,14 @@ class TransactionController extends Controller
                 ]);
             }
 
-            // 3. Cek jika status baru adalah Dibatalkan, wajib ada alasan pembatalan
+            // 3. Cek aturan FR-17 (BUG-34): pembatalan hanya diizinkan saat status masih Diterima
+            if ($newStatus === TransactionStatus::Dibatalkan && ! $currentStatus->canBeCancelled()) {
+                throw ValidationException::withMessages([
+                    'status' => "Transaksi berstatus {$currentStatus->value} tidak dapat dibatalkan. Pembatalan hanya diizinkan pada status Diterima.",
+                ]);
+            }
+
+            // 3b. Cek jika status baru adalah Dibatalkan, wajib ada alasan pembatalan
             if ($newStatus === TransactionStatus::Dibatalkan && empty($notes)) {
                 throw ValidationException::withMessages([
                     'notes' => 'Alasan pembatalan wajib diisi.',

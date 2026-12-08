@@ -37,11 +37,11 @@ Setiap temuan baru wajib dicatat mengikuti matriks tingkat keparahan standar, di
 | **BUG-05** | 2026-11-19 | Workflow / Kasir | Status cucian bisa langsung melompat ke `Diambil` tanpa lewat `Selesai` (tombol header, dropdown, drawer, & backend) | Major (P1) | Nayla Annora Nobel W. | Maulana Ahmad Bukhori | **Fixed** | `fix/ui-auth-polish` |
 | **BUG-06** | 2026-11-19 | Autentikasi / Akun | Registrasi customer menerima nomor telepon 4 digit (`0681`) | Major (P1) | Daysyani Sophi M. | Muh. Zaky Dawamul B. | **Fixed** | `fix/proxy-trust-and-auth-hardening` |
 | **BUG-07** | 2026-11-19 | Master Layanan | Tombol simpan modal ubah layanan macet akibat step mismatch (`10001` vs `10000`) | Major (P1) | Ayin | Gargarina Nanda Iswati | **Fixed** | `fix/service-modal-step-validation` |
-| **BUG-08** | 2026-11-19 | POS / Kalkulasi | Batas `minimum_order` (mis. `Cuci + Setrika` min 2 kg) diabaikan pada POS, validasi request, & kalkulator | Major (P1) | Gargarina Nanda I. (Ayin) | Muh. Zaky Dawamul B. | **Open** | `fix/workflow-status-and-minimum-order` |
+| **BUG-08** | 2026-11-19 | POS / Kalkulasi | Batas `minimum_order` (mis. `Cuci + Setrika` min 2 kg) diabaikan pada POS, validasi request, & kalkulator | Major (P1) | Gargarina Nanda I. (Ayin) | Maulana Ahmad Bukhori | **Closed** | `fix/m13-remaining-bugs-and-qa-sync` (`c13eaae`) |
 | **BUG-09** | 2026-11-19 | Pelacakan / Landing | Input kode nota di landing page tidak diteruskan ke halaman `/lookup` (wajib ketik ulang) | Medium (P2) | Nayla Annora Nobel W. | Nayla Annora Nobel W. | **Fixed** | `fix/tracking-lookup-security` |
 | **BUG-10** | 2026-11-19 | Autentikasi / UI | Duplikasi ikon mata (show/hide password) pada input kata sandi di browser Chromium/Edge | Minor (P3) | Nayla Annora Nobel W. | Nayla Annora Nobel W. | **Fixed** | `fix/password-reveal-edge` |
 | **BUG-11** | 2026-11-19 | Verifikasi Pembayaran | Pembayaran non-tunai di kasir POS otomatis terverifikasi sepihak sehingga tombol Setujui tidak muncul di panel kasir | Medium (P2) | Nayla Annora Nobel W. | Nayla Annora Nobel W. | **Fixed** | `fix/cashier-payment-verification-flow` |
-| **BUG-12** | 2026-11-19 | Landing Page / Kalkulator | Tarif paket pada kalkulator estimasi di landing page di-hardcode statis sehingga tidak sinkron dengan database | Medium (P2) | Nayla Annora Nobel W. | Nayla Annora Nobel W. | **Open** | `fix/landing-calculator-pricing-sync` |
+| **BUG-12** | 2026-11-19 | Landing Page / Kalkulator | Tarif paket pada kalkulator estimasi di landing page di-hardcode statis sehingga tidak sinkron dengan database | Medium (P2) | Nayla Annora Nobel W. | Maulana Ahmad Bukhori | **Closed** | `fix/m13-remaining-bugs-and-qa-sync` (`b2781fd`, `7e6e768`) |
 | **BUG-13** | 2026-11-29 | Autentikasi / Login | Validasi checkbox Remember Me pada form login gagal jika input tidak ternormalisasi | Medium (P2) | Internal QA | Maulana Ahmad Bukhori | **Fixed** | `develop` (`65efd5e`) |
 | **BUG-14** | 2026-11-30 | Landing Page / Navigasi | Menu "Fitur Layanan" (`#fitur`) pada header desktop, menu mobile, dan footer tidak menuju ke section mana pun | Medium (P2) | Nayla Annora Nobel W. | Nayla Annora Nobel W. | **Fixed** | `develop` (`welcome.blade.php` `#fitur`) |
 | **BUG-15** | 2026-11-30 | Dashboard Admin / Grafik | Grafik pemasukan 7 hari di dashboard admin error akibat `<template x-if>` dalam `<svg>` dan SVG `objectBoundingBox` | Major (P1) | Nayla Annora Nobel W. | Maulana Ahmad Bukhori | **Fixed** | `fix/ui-auth-polish` |
@@ -50,16 +50,17 @@ Setiap temuan baru wajib dicatat mengikuti matriks tingkat keparahan standar, di
 | **BUG-18** | 2026-11-30 | Pelacakan / Pengaduan | Tombol `Ajukan Pengaduan` di `/lookup` muncul bagi non-customer/guest dan menghasilkan HTTP `403 Forbidden` | Medium (P2) | Nayla Annora Nobel W. | Daysyani Sophi M. | **Fixed** | `fix/lookup-complaint-button-access` |
 | **BUG-19** | 2026-11-30 | Pelacakan / WhatsApp | Tombol `Tanya Kasir` di `/lookup` belum menyertakan nomor WhatsApp kasir/outlet (`https://wa.me/?text=...`) | Medium (P2) | Nayla Annora Nobel W. | Muh. Zaky Dawamul B. | **Fixed** | `fix/bug-27-lookup-whatsapp` |
 | **BUG-20** | 2026-11-30 | Nota / Zona Waktu | Jam pada nota thermal, detail transaksi, dan pelacakan masih memakai `UTC` (selisih -7 jam dari `UTC+7` / `Asia/Jakarta` WIB) | Medium (P2) | Nayla Annora Nobel W. | Muh. Zaky Dawamul B. | **Fixed** | `fix/bug-28-app-timezone-wib` (`PR #42`) |
-| **BUG-21** | 2026-11-30 | POS / Ringkasan | Label `Total Berat / Kuantitas` pada kasir POS di-hardcode `'unit'` (`3.00 unit`) alih-alih satuan layanan (`kg`/`pcs`/`m²`) | Minor (P3) | Nayla Annora Nobel W. | Nayla Annora Nobel W. | **Open** | `fix/landing-fitur-and-pos-unit` |
+| **BUG-21** | 2026-11-30 | POS / Ringkasan | Label `Total Berat / Kuantitas` pada kasir POS di-hardcode `'unit'` (`3.00 unit`) alih-alih satuan layanan (`kg`/`pcs`/`m²`) | Minor (P3) | Nayla Annora Nobel W. | Nayla Annora Nobel W. | **Closed** | `fix/pos-summary-weight-kg` (`0420549` / PR #46) |
 | **BUG-29** | 2026-12-03 | Keuangan / Transaksi | Nota berstatus `Dibatalkan` tetap berstatus bayar `Lunas`, masuk `Total Belanja` pelanggan, dan terhitung di laporan | Major (P1) | Audit / Testing | Maulana Ahmad Bukhori | **Fixed** | `fix/seo-and-bug-notes` |
 | **BUG-30** | 2026-12-03 | UI / Notifikasi | Notifikasi sukses (`session('status')`) ter-render ganda di header layout dan halaman anak (pelanggan, layanan, dll.) | Minor (P3) | Audit / Testing | Maulana Ahmad Bukhori | **Fixed** | `fix/seo-and-bug-notes` |
 | **BUG-31** | 2026-12-03 | Kasir POS / Item | Baris item awal `0.00 Kg` tertinggal saat memilih layanan lain dari katalog POS | Medium (P2) | Audit / Testing | Maulana Ahmad Bukhori | **Fixed** | `fix/seo-and-bug-notes` |
 | **BUG-32** | 2026-12-03 | SEO / Aksesibilitas | Heading `<h1>` ganda di seluruh halaman ber-layout `app.blade.php`, serta belum ada `sitemap.xml`, meta `robots`/`canonical`, & schema | Medium (P2) | Audit SEO | Maulana Ahmad Bukhori | **Fixed** | `fix/seo-and-bug-notes` |
 | **BUG-33** | 2026-12-03 | Laporan Admin / Ringkasan | Kartu ringkasan laporan (`Omzet Masuk`, `Piutang Berjalan`, metode bayar, & durasi `FR-31`) mengabaikan filter pencarian/status | Major (P1) | QA / Testing (2026-12-03) | Maulana Ahmad Bukhori | **Fixed** | `fix/seo-and-bug-notes` |
-| **BUG-34** | 2026-11-20 | Alur Status & Pembatalan | Transaksi berstatus `Diproses` masih dapat dibatalkan via `PATCH` status jika `notes` diisi (melanggar `FR-17`) | Major (P1) | Muh. Zaky Dawamul B. | Muh. Zaky Dawamul B. | **Open** | `fix/workflow-status-and-minimum-order` |
+| **BUG-34** | 2026-11-20 | Alur Status & Pembatalan | Transaksi berstatus `Diproses` masih dapat dibatalkan via `PATCH` status jika `notes` diisi (melanggar `FR-17`) | Major (P1) | Muh. Zaky Dawamul B. | Maulana Ahmad Bukhori | **Closed** | `fix/m13-remaining-bugs-and-qa-sync` (`ab23e4f`) |
 | **BUG-35** | 2026-12-01 | Panel Customer / Dashboard | Berat cucian tidak sinkron karena dibulatkan ke atas (1 desimal) di panel customer & dashboard admin | Major (Tinggi / P2) | Gargarina Nanda Iswati | Gargarina Nanda Iswati | **Closed** | `develop` (`ad83069`) |
 | **BUG-36** | 2026-12-08 | Keamanan / Lookup & Edge | Enumerasi nota publik `/lookup` & `/api/v1/track/*`, null-byte `%00` lolos ke PostgreSQL, rate limit macet di balik Cloudflare (`env()` setelah `config:cache`), & header keamanan belum terpasang | Critical (Kritis / P1) | Audit Keamanan (`portal-cuciin-audit`) | Maulana Ahmad Bukhori | **Closed** | `fix/audit-lookup-security-and-headers` (`57f7030`) |
 | **BUG-37** | 2026-12-08 | Portal Customer / Profil & Registrasi | `LOGIC-1`: Customer tidak dapat mengisi atau mengoreksi alamat sendiri saat registrasi/OAuth dan rute `/customer/profile` (404) serta menu Profil belum tersedia | Medium (Sedang / P2) | Audit Logika / UX (`LOGIC-1`) | Maulana Ahmad Bukhori | **Closed** | `feature/customer-profile-and-address` (`0ce62ac`) |
+| **BUG-38** | 2026-12-08 | Keamanan / Lookup & Payment Proof | `Probe 4`: Guest payment-proof existence oracle (`exists:transactions` vs pesan `phone_last_4` berbeda) pada `POST /lookup/payment-proof` serta pemasangan SRI SHA-384 `html5-qrcode@2.3.8` (`BUG-20` Sheets) | Minor (Rendah / P3) | Audit Probe Live (`2026-12-08`) | Maulana Ahmad Bukhori | **Closed** | `fix/m13-remaining-bugs-and-qa-sync` (`1f08915`) |
 
 ---
 
@@ -142,7 +143,7 @@ Setiap temuan baru wajib dicatat mengikuti matriks tingkat keparahan standar, di
 ---
 
 ### BUG-08: Batas Minimum Order Diabaikan pada POS Kasir, Validasi Request, & Service Kalkulator
-- **Status:** **Open** (Menunggu konfirmasi aturan bisnis: tolak input vs *minimum charge*)
+- **Status:** **Closed** *(Disetujui via `CR-03` Opsi B Minimum Charge; selesai pada `fix/m13-remaining-bugs-and-qa-sync` `c13eaae`)*
 - **Tingkat Keparahan:** **Major (P1)**
 - **Pelapor (Penemu):** Gargarina Nanda Iswati (Ayin)
 - **Penanggung Jawab (PIC):** Muh. Zaky Dawamul Busro (Dawamul)
@@ -249,7 +250,7 @@ Setiap temuan baru wajib dicatat mengikuti matriks tingkat keparahan standar, di
 ---
 
 ### BUG-12: Tarif & Layanan pada Kalkulator Landing Page Hardcoded Statis (Tidak Sinkron Database)
-- **Status:** **Open**
+- **Status:** **Closed** *(Selesai pada `fix/m13-remaining-bugs-and-qa-sync` `b2781fd` & `7e6e768`)*
 - **Tingkat Keparahan:** **Medium (P2)**
 - **Pelapor (Penemu):** Nayla Annora Nobel Widyonarko (Nora)
 - **Penanggung Jawab (PIC):** Esha
@@ -437,7 +438,7 @@ Setiap temuan baru wajib dicatat mengikuti matriks tingkat keparahan standar, di
 ---
 
 ### BUG-21: Label Satuan Ringkasan POS Hardcoded `'unit'` Alih-alih `'kg'` / Satuan Layanan
-- **Status:** **Open**
+- **Status:** **Closed** *(Tergabung di `develop` via PR #46 `0420549` / `a54faf6` oleh Nora)*
 - **Tingkat Keparahan:** **Minor (P3)**
 - **Pelapor (Penemu):** Nayla Annora Nobel Widyonarko (Nora)
 - **Penanggung Jawab (PIC):** Nayla Annora Nobel Widyonarko (Nora)
@@ -592,6 +593,37 @@ Setiap temuan baru wajib dicatat mengikuti matriks tingkat keparahan standar, di
   1. Menambahkan input opsional `Alamat (Opsional)` (`nullable|string|max:500`, `autocomplete="street-address"`) di [register.blade.php](file:///c:/laragon/www/cuci-in/resources/views/auth/register.blade.php) dan [complete-google-profile.blade.php](file:///c:/laragon/www/cuci-in/resources/views/auth/complete-google-profile.blade.php) beserta validasi dan penyimpanan (menjaga alamat walk-in kasir bila input dikosongkan saat penautan Google OAuth).
   2. Membangun halaman mandiri `/customer/profile` ([ProfileController.php](file:///c:/laragon/www/cuci-in/app/Http/Controllers/Customer/ProfileController.php), [UpdateCustomerProfileRequest.php](file:///c:/laragon/www/cuci-in/app/Http/Requests/Customer/UpdateCustomerProfileRequest.php), [UpdateCustomerPasswordRequest.php](file:///c:/laragon/www/cuci-in/app/Http/Requests/Customer/UpdateCustomerPasswordRequest.php), [edit.blade.php](file:///c:/laragon/www/cuci-in/resources/views/customer/profile/edit.blade.php)) dengan sinkronisasi transaksional `users` & `customers`, anti-duplikat nomor HP lintas format (`08`/`628`/`+628`), email read-only, ubah password ber-`throttle:6,1` (khusus non-Google) dengan invalidasi sesi perangkat lain, serta menu `Profil Saya` (`Portal Pelanggan / Akun`).
   3. Terverifikasi melalui [CustomerProfileTest.php](file:///c:/laragon/www/cuci-in/tests/Feature/CustomerProfileTest.php) (`13/13 passed`), [PrivatePageHeadingAndTopbarTest.php](file:///c:/laragon/www/cuci-in/tests/Feature/PrivatePageHeadingAndTopbarTest.php), dan suite penuh PHPUnit (`607/607 passed`, `3.955 assertions`).
+
+---
+
+### BUG-34: Pembatalan Transaksi Masih Lolos pada Status `Diproses` / `Selesai` (Pelanggaran `FR-17`)
+- **Status:** **Closed** *(Selesai pada `fix/m13-remaining-bugs-and-qa-sync` `ab23e4f`)*
+- **Tingkat Keparahan:** **Major (Tinggi / P1)**
+- **Pelapor (Penemu):** Muh. Zaky Dawamul Busro
+- **Penanggung Jawab (PIC):** Maulana Ahmad Bukhori
+- **Cabang Git:** `fix/m13-remaining-bugs-and-qa-sync` (`ab23e4f`)
+- **Gejala Masalah:**
+  Transaksi yang sudah memasuki status `Diproses` atau `Selesai` masih dapat dibatalkan (`Dibatalkan`) melalui `PATCH /staff/transactions/{id}/status` selama kolom `notes` diisi, bertentangan dengan `FR-17` yang hanya mengizinkan pembatalan pada kondisi operasional awal (`Diterima`).
+- **Implementasi & Verifikasi:**
+  1. Menambahkan `TransactionStatus::canBeCancelled(): bool` pada [TransactionStatus.php](file:///c:/laragon/www/cuci-in/app/Enums/TransactionStatus.php) (`$this === self::Diterima`) dan menolak transisi `Dibatalkan` pada status non-`Diterima` di [TransactionController.php](file:///c:/laragon/www/cuci-in/app/Http/Controllers/Staff/TransactionController.php).
+  2. Menyembunyikan blok zona berbahaya `"Batalkan transaksi"` saat status bukan `Diterima` pada [show.blade.php](file:///c:/laragon/www/cuci-in/resources/views/staff/transactions/show.blade.php) serta menonaktifkan opsi radio `Dibatalkan` di drawer [index.blade.php](file:///c:/laragon/www/cuci-in/resources/views/staff/transactions/index.blade.php).
+  3. Terverifikasi melalui [TransactionStatusRollbackTest.php](file:///c:/laragon/www/cuci-in/tests/Feature/TransactionStatusRollbackTest.php) (`10/10 passed`).
+
+---
+
+### BUG-38: `Probe 4` — Guest Payment-Proof Existence Oracle & SRI `html5-qrcode@2.3.8` (`BUG-20` Sheets)
+- **Status:** **Closed** *(Selesai pada `fix/m13-remaining-bugs-and-qa-sync` `1f08915`)*
+- **Tingkat Keparahan:** **Minor (Rendah / P3)**
+- **Pelapor (Penemu):** Audit Probe Live (`2026-12-08`) & Audit Keamanan (`BUG-20` Sheets)
+- **Penanggung Jawab (PIC):** Maulana Ahmad Bukhori
+- **Cabang Git:** `fix/m13-remaining-bugs-and-qa-sync` (`1f08915`)
+- **Gejala Masalah:**
+  1. Pada `POST /lookup/payment-proof`, validasi `exists:transactions,transaction_code` di [GuestPaymentProofRequest.php](file:///c:/laragon/www/cuci-in/app/Http/Requests/GuestPaymentProofRequest.php) menghasilkan pesan error berbeda antara kode transaksi yang tidak ada (`transaction_code`) dan kode transaksi valid dengan 4 digit HP salah (`phone_last_4`), sehingga membuka existence oracle apabila penyerang mengunggah berkas gambar valid.
+  2. Pemuatan skrip CDN `https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js` di [lookup/_content.blade.php](file:///c:/laragon/www/cuci-in/resources/views/lookup/_content.blade.php) belum dilengkapi atribut Subresource Integrity (`integrity` + `crossOrigin`).
+- **Implementasi & Verifikasi:**
+  1. Menghapus `exists:transactions,transaction_code` dari [GuestPaymentProofRequest.php](file:///c:/laragon/www/cuci-in/app/Http/Requests/GuestPaymentProofRequest.php) dan menyatukan error untuk format tidak valid, null-byte, nota tidak ditemukan, serta 4 digit HP salah ke satu pesan generik identik (`phone_last_4`: `'Nomor nota atau 4 digit terakhir nomor telepon tidak sesuai.'`) pada [TransactionLookupController.php](file:///c:/laragon/www/cuci-in/app/Http/Controllers/TransactionLookupController.php).
+  2. Menambahkan `script.integrity = 'sha384-c9d8RFSL+u3exBOJ4Yp3HUJXS4znl9f+z66d1y54ig+ea249SpqR+w1wyvXz/lk+'` dan `script.crossOrigin = 'anonymous'` pada [lookup/_content.blade.php](file:///c:/laragon/www/cuci-in/resources/views/lookup/_content.blade.php).
+  3. Terverifikasi melalui [GuestPaymentProofLookupTest.php](file:///c:/laragon/www/cuci-in/tests/Feature/GuestPaymentProofLookupTest.php) (`6/6 passed`), [TransactionLookupCameraTest.php](file:///c:/laragon/www/cuci-in/tests/Feature/TransactionLookupCameraTest.php) (`14/14 passed`), dan suite penuh PHPUnit (`614/614 passed`, `4.030 assertions`).
 
 ---
 

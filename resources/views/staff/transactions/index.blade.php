@@ -154,6 +154,7 @@
         },
         canSelectStatus(stOption) {
             if (this.isTerminal()) return false;
+            if (stOption === 'Dibatalkan' && this.selectedTrx?.status !== 'Diterima') return false;
             if (stOption === 'Diambil' && (this.selectedTrx?.status !== 'Selesai' || (this.selectedTrx?.remaining_amount || 0) > 0)) return false;
             return true;
         },
@@ -165,6 +166,10 @@
             if (!statusChanged && !notesChanged) return false;
 
             if (this.isRollback(this.newStatus) && (!this.statusNotes || this.statusNotes.trim().length === 0)) {
+                return false;
+            }
+
+            if (this.newStatus === 'Dibatalkan' && this.selectedTrx.status !== 'Diterima') {
                 return false;
             }
 
@@ -209,6 +214,11 @@
         // Asynchronous Status Advance (1-Click)
         async advanceStatus(targetStatus) {
             if (!this.selectedTrx || this.isSubmitting) return;
+
+            if (targetStatus === 'Dibatalkan' && this.selectedTrx.status !== 'Diterima') {
+                this.showToast('Pembatalan transaksi hanya diizinkan pada status Diterima.', 'error');
+                return;
+            }
 
             if (targetStatus === 'Diambil' && this.selectedTrx.status !== 'Selesai') {
                 this.showToast('Cucian hanya dapat ditandai Diambil setelah berstatus Selesai.', 'error');

@@ -18,8 +18,10 @@ use App\Http\Controllers\Staff\CustomerController;
 use App\Http\Controllers\Staff\PaymentController;
 use App\Http\Controllers\Staff\TransactionController as StaffTransactionController;
 use App\Http\Controllers\TransactionLookupController;
+use App\Models\Service;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Schema;
 
 // Rute SEO Publik: robots.txt & sitemap.xml (Domain Kanonik non-www)
 Route::get('/robots.txt', function () {
@@ -71,7 +73,19 @@ Route::get('/', function () {
         }
     }
 
-    return view('welcome');
+    try {
+        $calculatorServices = Schema::hasTable('services')
+            ? Service::active()
+                ->orderBy('is_express')
+                ->orderBy('price')
+                ->orderBy('name')
+                ->get()
+            : collect();
+    } catch (Throwable) {
+        $calculatorServices = collect();
+    }
+
+    return view('welcome', compact('calculatorServices'));
 })->name('home');
 
 // Rute Autentikasi Pengguna Tamu (Guest)
