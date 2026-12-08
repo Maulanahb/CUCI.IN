@@ -429,6 +429,98 @@ class CustomerTransactionTest extends TestCase
             });
     }
 
+    public function test_customer_dashboard_opens_detail_sheet_in_place_without_leaving_dashboard(): void
+    {
+        $this->withoutVite();
+
+        $customer = Customer::factory()->withAccount()->create([
+            'name' => 'Rina Wulandari',
+        ]);
+        /** @var User $user */
+        $user = $customer->user;
+
+        $service = Service::create([
+            'name' => 'Cuci Kering',
+            'price' => 7000,
+            'estimated_duration' => 48,
+            'is_active' => true,
+        ]);
+
+        foreach (['TRX-DASH-01', 'TRX-DASH-02', 'TRX-DASH-03', 'TRX-DASH-04'] as $code) {
+            $trx = Transaction::create([
+                'customer_id' => $customer->id,
+                'transaction_code' => $code,
+                'total_amount' => 21000,
+                'status' => 'Diproses',
+            ]);
+
+            TransactionDetail::create([
+                'transaction_id' => $trx->id,
+                'service_id' => $service->id,
+                'weight' => 3.00,
+                'unit_price' => 7000,
+                'subtotal' => 21000,
+            ]);
+        }
+
+        // Halaman 2 Beranda menautkan Rincian Nota / Detail ke Beranda sendiri dengan menjaga active_page=2
+        $page2 = $this->actingAs($user)->get(route('customer.dashboard', ['active_page' => 2]));
+        $page2->assertOk()
+            ->assertDontSee('Detail Transaksi')
+            ->assertSee(route('customer.dashboard', ['active_page' => 2, 'selected' => 'TRX-DASH-01']));
+
+        // Membuka ?selected=TRX-DASH-01 di Beranda menampilkan sheet detail tanpa memindahkan sidebar aktif
+        $detailResponse = $this->actingAs($user)->get(route('customer.dashboard', [
+            'active_page' => 2,
+            'selected' => 'TRX-DASH-01',
+        ]));
+
+        $detailResponse->assertOk()
+            ->assertViewHas('selectedTransaction', fn (?Transaction $trx): bool => $trx?->transaction_code === 'TRX-DASH-01')
+            ->assertSee('Detail Transaksi')
+            ->assertSee('TRX-DASH-01')
+            ->assertSee('name="return_to" value="dashboard"', false)
+            ->assertSee('name="return_active_page" value="2"', false)
+            ->assertSee('href="'.route('customer.dashboard', ['active_page' => 2]).'"', false)
+            ->assertDontSee('active_page=1&amp;selected=TRX-DASH-01', false);
+
+        // Pastikan navigasi aktif (aria-current="page") tetap pada Beranda, bukan Riwayat Transaksi
+        $html = $detailResponse->getContent();
+        $this->assertMatchesRegularExpression(
+            '/<a[^>]*href="'.preg_quote(route('customer.dashboard'), '/').'"[^>]*aria-current="page"/s',
+            $html
+        );
+        $this->assertDoesNotMatchRegularExpression(
+            '/<a[^>]*href="'.preg_quote(route('customer.transactions.index'), '/').'"[^>]*aria-current="page"/s',
+            $html
+        );
+    }
+
+    public function test_customer_dashboard_selected_query_blocks_other_customers_transaction(): void
+    {
+        $this->withoutVite();
+
+        $customerA = Customer::factory()->withAccount()->create(['name' => 'Customer A']);
+        /** @var User $userA */
+        $userA = $customerA->user;
+
+        $customerB = Customer::factory()->withAccount()->create(['name' => 'Customer B']);
+
+        Transaction::create([
+            'customer_id' => $customerB->id,
+            'transaction_code' => 'TRX-OTHER-SECRET-99',
+            'total_amount' => 45000,
+            'status' => 'Diproses',
+        ]);
+
+        $this->actingAs($userA)
+            ->get(route('customer.dashboard', ['selected' => 'TRX-OTHER-SECRET-99']))
+            ->assertOk()
+            ->assertViewHas('selectedTransaction', null)
+            ->assertDontSee('Detail Transaksi')
+            ->assertDontSee('TRX-OTHER-SECRET-99');
+    }
+
     public function test_customer_dashboard_renders_safely_without_linked_customer_profile(): void
     {
         $this->withoutVite();
@@ -438,8 +530,9 @@ class CustomerTransactionTest extends TestCase
         ]);
 
         $this->actingAs($user)
-            ->get(route('customer.dashboard'))
+            ->get(route('customer.dashboard', ['selected' => 'TRX-NON-EXISTENT']))
             ->assertOk()
+            ->assertViewHas('selectedTransaction', null)
             ->assertSee('0 Aktif')
             ->assertSee('Tidak Ada Cucian Aktif');
     }

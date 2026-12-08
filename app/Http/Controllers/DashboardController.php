@@ -12,6 +12,7 @@ use App\Models\Transaction;
 use App\Models\TransactionDetail;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -487,7 +488,7 @@ class DashboardController extends Controller
     /**
      * Tampilkan halaman dashboard untuk Pelanggan (Customer).
      */
-    public function customer(): View
+    public function customer(Request $request): View
     {
         /** @var User $user */
         $user = auth()->user();
@@ -498,11 +499,12 @@ class DashboardController extends Controller
             return view('customer.dashboard', [
                 'customer' => null,
                 'activeTransactions' => new LengthAwarePaginator([], 0, 3, 1, [
-                    'path' => request()->url(),
+                    'path' => $request->url(),
                     'pageName' => 'active_page',
                 ]),
                 'recentTransactions' => collect(),
                 'activeComplaints' => collect(),
+                'selectedTransaction' => null,
                 'stats' => [
                     'active_count' => 0,
                     'unpaid_amount' => 0.0,
@@ -529,7 +531,7 @@ class DashboardController extends Controller
             )
             ->orderByDesc('id')
             ->paginate(3, ['*'], 'active_page')
-            ->withQueryString()
+            ->appends($request->except(['active_page', 'selected']))
             ->fragment('cucian-aktif');
 
         $allTransactions = $customer->transactions()
@@ -574,12 +576,24 @@ class DashboardController extends Controller
             'total_complaints_count' => $customerComplaints->count(),
         ];
 
+        // 5. Detail transaksi terpilih di slide-over Beranda (terotorisasi milik customer aktif)
+        $selectedCode = trim((string) $request->query('selected', ''));
+        $selectedTransaction = null;
+
+        if ($selectedCode !== '') {
+            $selectedTransaction = $customer->transactions()
+                ->with(['payments', 'details.service'])
+                ->where('transaction_code', $selectedCode)
+                ->first();
+        }
+
         return view('customer.dashboard', [
             'customer' => $customer,
             'activeTransactions' => $activeTransactions,
             'recentTransactions' => $recentTransactions,
             'activeComplaints' => $activeComplaints,
             'recentComplaints' => $customerComplaints->take(3),
+            'selectedTransaction' => $selectedTransaction,
             'stats' => $stats,
         ]);
     }

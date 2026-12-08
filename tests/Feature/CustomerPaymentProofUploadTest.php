@@ -295,4 +295,33 @@ class CustomerPaymentProofUploadTest extends TestCase
 
         $this->assertDatabaseCount('payments', 0);
     }
+
+    public function test_customer_uploading_proof_from_dashboard_redirects_back_to_dashboard_and_ignores_untrusted_return_to(): void
+    {
+        $dashboardResponse = $this->actingAs($this->customerUser)
+            ->post($this->uploadUrl(), $this->validPayload([
+                'amount' => 15000,
+                'return_to' => 'dashboard',
+                'return_active_page' => 2,
+            ]));
+
+        $dashboardResponse
+            ->assertRedirect(route('customer.dashboard', [
+                'selected' => $this->transaction->transaction_code,
+                'active_page' => 2,
+            ]))
+            ->assertSessionHas('status');
+
+        $untrustedResponse = $this->actingAs($this->customerUser)
+            ->post($this->uploadUrl(), $this->validPayload([
+                'amount' => 15000,
+                'return_to' => 'https://evil.example/phish',
+            ]));
+
+        $untrustedResponse
+            ->assertRedirect(route('customer.transactions.index', [
+                'selected' => $this->transaction->transaction_code,
+            ]))
+            ->assertSessionHas('status');
+    }
 }
