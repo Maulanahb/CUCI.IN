@@ -170,7 +170,10 @@ class TransactionLookupCameraTest extends TestCase
     {
         $this->withoutVite();
 
-        $response = $this->get(route('transactions.lookup', ['code' => 'TRK-NONEXISTENT-999']));
+        $response = $this->get(route('transactions.lookup', [
+            'code' => 'TRK-NONEXISTENT-999',
+            'phone_last_4' => '0000',
+        ]));
 
         $response->assertOk();
         $response->assertSee('Transaksi Tidak Ditemukan');
@@ -230,7 +233,7 @@ class TransactionLookupCameraTest extends TestCase
 
         // Cek 2: Tampilan dengan data transaksi
         $transaction = $this->createTrackableTransaction();
-        $responseResult = $this->get(route('transactions.lookup', ['code' => $transaction->transaction_code]));
+        $responseResult = $this->get($transaction->public_lookup_url);
         $responseResult->assertOk();
 
         $this->assertDoesNotMatchRegularExpression(
@@ -251,7 +254,11 @@ class TransactionLookupCameraTest extends TestCase
             'transaction_code' => 'TRK-20261102-VALID01',
         ]);
 
-        $response = $this->get(route('transactions.lookup', ['code' => 'TRK-20261102-VALID01']));
+        $last4 = substr((string) preg_replace('/\D/', '', (string) $transaction->customer->phone), -4);
+        $response = $this->get(route('transactions.lookup', [
+            'code' => 'TRK-20261102-VALID01',
+            'phone_last_4' => $last4,
+        ]));
 
         $response->assertOk();
         $response->assertSee('TRK-20261102-VALID01');
@@ -274,7 +281,7 @@ class TransactionLookupCameraTest extends TestCase
         ]);
 
         // URL yang terkodekan dalam QR struk thermal
-        $encodedQrTargetUrl = route('transactions.lookup', ['code' => $transaction->transaction_code]);
+        $encodedQrTargetUrl = $transaction->public_lookup_url;
 
         // Simulasi kamera smartphone atau scanner membuka URL tersebut
         $response = $this->get($encodedQrTargetUrl);
@@ -297,7 +304,7 @@ class TransactionLookupCameraTest extends TestCase
             'total_amount' => 50000,
         ]);
 
-        $response = $this->get(route('transactions.lookup', ['code' => $transaction->transaction_code]));
+        $response = $this->get($transaction->public_lookup_url);
 
         $response->assertOk();
         $response->assertSee('Bayar Non-Tunai');

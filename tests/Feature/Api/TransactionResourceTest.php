@@ -73,7 +73,7 @@ class TransactionResourceTest extends TestCase
             'verification_status' => 'Tidak Diperlukan',
         ]);
 
-        $response = $this->getJson(route('api.tracking.show', ['transaction_code' => 'TRX-TEST-0001']));
+        $response = $this->getJson(route('api.tracking.show', ['transaction_code' => $this->transaction->public_token]));
 
         $response->assertOk()
             ->assertJsonStructure([
@@ -130,7 +130,7 @@ class TransactionResourceTest extends TestCase
 
     public function test_tracking_api_is_case_insensitive(): void
     {
-        $response = $this->getJson('/api/v1/track/trx-test-0001');
+        $response = $this->getJson('/api/v1/track/trx-test-0001?phone_last_4=7890');
 
         $response->assertOk()
             ->assertJsonPath('data.transaction_code', 'TRX-TEST-0001');

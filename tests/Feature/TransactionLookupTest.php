@@ -80,7 +80,7 @@ class TransactionLookupTest extends TestCase
             'created_by' => $staff->id,
         ]);
 
-        $response = $this->get(route('transactions.lookup', ['code' => 'TRX-0001']));
+        $response = $this->get(route('transactions.lookup', ['code' => 'TRX-0001', 'phone_last_4' => '7890']));
 
         $response->assertOk();
         $response->assertSee('TRX-0001');
@@ -93,7 +93,7 @@ class TransactionLookupTest extends TestCase
         $response->assertSee('Diproses');
         $response->assertSee('2026');
 
-        $responseLowercase = $this->get(route('transactions.lookup', ['code' => 'trx-0001']));
+        $responseLowercase = $this->get(route('transactions.lookup', ['code' => 'trx-0001', 'phone_last_4' => '7890']));
         $responseLowercase->assertOk();
         $responseLowercase->assertSee('TRX-0001');
         $responseLowercase->assertSee('B*** S***');
@@ -106,7 +106,7 @@ class TransactionLookupTest extends TestCase
     {
         $this->withoutVite();
 
-        $response = $this->get(route('transactions.lookup', ['code' => 'TRX-INVALID-999']));
+        $response = $this->get(route('transactions.lookup', ['code' => 'TRX-INVALID-999', 'phone_last_4' => '0000']));
 
         $response->assertOk();
         $response->assertSee('Transaksi Tidak Ditemukan');
@@ -158,7 +158,7 @@ class TransactionLookupTest extends TestCase
             'created_by' => $staff->id,
         ]);
 
-        $response = $this->get(route('transactions.lookup', ['code' => 'TRX-0002']));
+        $response = $this->get(route('transactions.lookup', ['code' => 'TRX-0002', 'phone_last_4' => '4321']));
 
         $response->assertOk();
         $response->assertSee('TRX-0002');
@@ -269,7 +269,7 @@ class TransactionLookupTest extends TestCase
             'subtotal' => 45000,
         ]);
 
-        $scannedUrl = route('transactions.lookup', ['code' => $transaction->transaction_code]);
+        $scannedUrl = $transaction->public_lookup_url;
 
         $response = $this->get($scannedUrl);
 
@@ -301,7 +301,7 @@ class TransactionLookupTest extends TestCase
             'status' => TransactionStatus::Diterima,
         ]);
 
-        $response = $this->get(route('transactions.lookup', ['code' => $transaction->transaction_code]));
+        $response = $this->get($transaction->public_lookup_url);
 
         $response->assertOk();
         $content = $response->getContent();
@@ -415,7 +415,7 @@ class TransactionLookupTest extends TestCase
         parse_str($parsed['query'] ?? '', $query);
         $message = $query['text'] ?? '';
 
-        $expectedLookupUrl = route('transactions.lookup', ['code' => 'TRK-20261102-WATEST']);
+        $expectedLookupUrl = $transaction->public_lookup_url;
         $this->assertStringContainsString($expectedLookupUrl, $message);
         $this->assertStringContainsString('TRK-20261102-WATEST', $message);
         $this->assertStringContainsString('Budi Santoso', $message);
@@ -480,7 +480,7 @@ class TransactionLookupTest extends TestCase
         ]);
 
         // Default config(app.outlet_whatsapp) = 6282140800577
-        $response = $this->get(route('transactions.lookup', ['code' => 'TRX-20261130-WA01']));
+        $response = $this->get($transaction->public_lookup_url);
 
         $response->assertOk();
         $response->assertSee('Tanya Kasir');
@@ -489,12 +489,12 @@ class TransactionLookupTest extends TestCase
 
         // Normalisasi format +62 821-4080-0577 atau 0821... menjadi 6282140800577
         config(['app.outlet_whatsapp' => '+62 821-4080-0577']);
-        $formattedResponse = $this->get(route('transactions.lookup', ['code' => 'TRX-20261130-WA01']));
+        $formattedResponse = $this->get($transaction->public_lookup_url);
         $formattedResponse->assertOk();
         $formattedResponse->assertSee('https://wa.me/6282140800577?text=', false);
 
         config(['app.outlet_whatsapp' => '082140800577']);
-        $localPrefixResponse = $this->get(route('transactions.lookup', ['code' => 'TRX-20261130-WA01']));
+        $localPrefixResponse = $this->get($transaction->public_lookup_url);
         $localPrefixResponse->assertOk();
         $localPrefixResponse->assertSee('https://wa.me/6282140800577?text=', false);
     }
@@ -556,7 +556,7 @@ class TransactionLookupTest extends TestCase
         $directComplaintUrl = route('customer.complaints.create', ['transaction_code' => $transaction->transaction_code]);
 
         // 1. Guest diarahkan masuk terlebih dahulu alih-alih klik langsung rute customer.complaints.create
-        $guestResponse = $this->get(route('transactions.lookup', ['code' => $transaction->transaction_code]));
+        $guestResponse = $this->get($transaction->public_lookup_url);
         $guestResponse->assertOk();
         $guestResponse->assertDontSee($directComplaintUrl, false);
         $guestResponse->assertDontSee('>Ajukan Pengaduan<', false);
@@ -566,7 +566,7 @@ class TransactionLookupTest extends TestCase
         // 2. Customer tanpa profil (mis. Google OAuth baru) diarahkan melengkapi profil alih-alih 403
         $incompleteCustomerUser = User::factory()->customer()->create();
         $incompleteResponse = $this->actingAs($incompleteCustomerUser)
-            ->get(route('transactions.lookup', ['code' => $transaction->transaction_code]));
+            ->get($transaction->public_lookup_url);
         $incompleteResponse->assertOk();
         $incompleteResponse->assertDontSee($directComplaintUrl, false);
         $incompleteResponse->assertSee('Lengkapi Profil untuk Pengaduan');
@@ -604,7 +604,7 @@ class TransactionLookupTest extends TestCase
 
         foreach ([null, $ownerUser, $incompleteUser] as $actor) {
             $request = $actor ? $this->actingAs($actor) : $this;
-            $response = $request->get(route('transactions.lookup', ['code' => $canceledTransaction->transaction_code]));
+            $response = $request->get($canceledTransaction->public_lookup_url);
 
             $response->assertOk();
             $response->assertDontSee('Ajukan Pengaduan');

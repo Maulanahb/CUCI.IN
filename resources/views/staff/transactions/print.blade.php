@@ -3,7 +3,7 @@
         ? $transaction->status->value
         : (string) $transaction->status;
 
-    $lookupUrl = route('transactions.lookup', ['code' => $transaction->transaction_code]);
+    $lookupUrl = $transaction->public_lookup_url;
 @endphp
 <!DOCTYPE html>
 <html lang="id">

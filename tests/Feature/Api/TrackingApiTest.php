@@ -29,9 +29,12 @@ class TrackingApiTest extends TestCase
             'status' => TransactionStatus::Diproses,
         ]);
 
-        // Mengakses endpoint API tanpa login
+        $digits = preg_replace('/\D/', '', (string) $customer->phone);
+        $last4 = substr((string) $digits, -4);
+
+        // Mengakses endpoint API tanpa login menggunakan public_token langsung
         $response = $this->getJson(
-            '/api/v1/track/TRK-TEST-001'
+            '/api/v1/track/'.$transaction->public_token
         );
 
         // Memastikan status HTTP 200
@@ -62,10 +65,15 @@ class TrackingApiTest extends TestCase
 
         // Pastikan endpoint publik tidak membocorkan nomor telepon atau 4 digit terakhirnya
         $response->assertJsonMissingPath('data.customer.phone');
-        $digits = preg_replace('/\D/', '', (string) $customer->phone);
-        if (strlen($digits) >= 4) {
-            $response->assertDontSee(substr($digits, -4));
+        if (strlen((string) $digits) >= 4) {
+            $response->assertDontSee($last4);
         }
+
+        // Jalur Hybrid: kode nota sekuensial wajib disertai ?phone_last_4=XXXX
+        $this->getJson('/api/v1/track/TRK-TEST-001')->assertStatus(404);
+        $this->getJson('/api/v1/track/TRK-TEST-001?phone_last_4='.$last4)
+            ->assertStatus(200)
+            ->assertJsonPath('data.transaction_code', 'TRK-TEST-001');
     }
 
     /**

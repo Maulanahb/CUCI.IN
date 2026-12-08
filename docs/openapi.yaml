@@ -25,17 +25,28 @@ paths:
         - Tracking
       summary: Lacak Status Transaksi Cucian
       description: |
-        Mengembalikan informasi status cucian, estimasi penyelesaian, rincian pembayaran, dan detail item layanan
-        berdasarkan nomor nota transaksi resmi (`TRX-XXXX`).
+        Mengembalikan informasi status cucian, estimasi penyelesaian, rincian pembayaran, dan detail item layanan.
+        Untuk mencegah enumerasi kode nota sekuensial, endpoint mendukung 2 jalur akses publik:
+        1. Langsung menggunakan `public_token` acak (24 karakter dari QR struk thermal / tautan WhatsApp).
+        2. Menggunakan kode nota (`TRX-XXXX`) disertai parameter query `phone_last_4` (4 digit terakhir nomor HP pelanggan).
+        Pengguna terautentikasi via Sanctum (Admin/Staff, atau Customer pemilik nota) dapat mengakses kode nota tanpa `phone_last_4`.
       operationId: trackTransactionByCode
       parameters:
         - name: transaction_code
           in: path
           required: true
-          description: Kode unik nota transaksi (case-insensitive).
+          description: Token pelacakan publik acak (`public_token`) atau kode unik nota transaksi (`TRX-XXXX`, case-insensitive).
           schema:
             type: string
             example: TRX-0001
+        - name: phone_last_4
+          in: query
+          required: false
+          description: 4 digit terakhir nomor HP pelanggan. Wajib diisi oleh tamu saat melacak menggunakan kode nota sekuensial (`TRX-XXXX`); tidak diperlukan bila memakai `public_token`.
+          schema:
+            type: string
+            pattern: '^\d{4}$'
+            example: '7890'
       responses:
         '200':
           description: Data transaksi berhasil ditemukan.
@@ -71,7 +82,7 @@ paths:
                           unit_price: 10000
                           subtotal: 35000
         '404':
-          description: Transaksi tidak ditemukan di database.
+          description: Transaksi tidak ditemukan, format tidak valid, atau 4 digit terakhir nomor HP tidak cocok (respons generik anti-enumerasi).
           content:
             application/json:
               schema:
@@ -83,7 +94,7 @@ paths:
                     success: false
                     message: Transaksi tidak ditemukan.
         '429':
-          description: Permintaan melebihi batas rate limit throttle.
+          description: Permintaan melebihi batas rate limit pelacakan publik (`throttle:lookup`, 10 permintaan/menit per IP).
           headers:
             Retry-After:
               description: Jumlah detik sebelum permintaan berikutnya diizinkan.
