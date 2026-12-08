@@ -43,6 +43,14 @@ enum TransactionStatus: string
     }
 
     /**
+     * Menandakan apakah transaksi pada status ini masih dapat dibatalkan (FR-17: hanya status Diterima).
+     */
+    public function canBeCancelled(): bool
+    {
+        return $this === self::Diterima;
+    }
+
+    /**
      * Memeriksa apakah perpindahan ke status target adalah rollback (mundur ke belakang).
      */
     public function isRollbackTo(self|string $target): bool

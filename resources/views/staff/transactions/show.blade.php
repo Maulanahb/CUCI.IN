@@ -1347,81 +1347,89 @@
                     </div>
                 </form>
 
-                {{-- Zona berbahaya: pembatalan terpisah dari transisi rutin --}}
-                <div
-                    class="mt-6 border-t border-slate-200/90 pt-5"
-                    x-data="{
-                        confirming: @js(old('status') === 'Dibatalkan'),
-                        reason: @js(old('notes', '')),
-                        submittingCancel: false
-                    }"
-                >
-                    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                        <div>
-                            <h3 class="text-sm font-bold text-slate-900">Batalkan transaksi</h3>
-                            <p class="mt-0.5 text-sm text-slate-500">
-                                Gunakan hanya jika cucian tidak jadi diproses. Tindakan ini permanen.
-                            </p>
+                {{-- Zona berbahaya: pembatalan hanya diizinkan saat status masih Diterima (FR-17 / BUG-34) --}}
+                @if ($statusValue === 'Diterima')
+                    <div
+                        class="mt-6 border-t border-slate-200/90 pt-5"
+                        x-data="{
+                            confirming: @js(old('status') === 'Dibatalkan'),
+                            reason: @js(old('notes', '')),
+                            submittingCancel: false
+                        }"
+                    >
+                        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                            <div>
+                                <h3 class="text-sm font-bold text-slate-900">Batalkan transaksi</h3>
+                                <p class="mt-0.5 text-sm text-slate-500">
+                                    Gunakan hanya jika cucian tidak jadi diproses. Tindakan ini permanen.
+                                </p>
+                            </div>
+
+                            <x-ui.button type="button" variant="danger-outline" size="sm" @click="confirming = true" class="cursor-pointer">
+                                Batalkan transaksi
+                            </x-ui.button>
                         </div>
 
-                        <x-ui.button type="button" variant="danger-outline" size="sm" @click="confirming = true" class="cursor-pointer">
-                            Batalkan transaksi
-                        </x-ui.button>
+                        <div x-show="confirming" x-cloak class="mt-4 rounded-xl border border-rose-200 bg-rose-50/70 p-4">
+                            <p class="text-sm font-bold text-rose-900">
+                                Batalkan nota {{ $transaction->transaction_code }}?
+                            </p>
+                            <p class="mt-1 text-sm text-rose-800">
+                                {{ $transaction->customer?->name ?? 'Pelanggan umum' }} &middot;
+                                Total <span class="whitespace-nowrap font-bold tabular-nums">Rp {{ number_format((float) $transaction->total_amount, 0, ',', '.') }}</span>.
+                                Status akan menjadi <strong>Dibatalkan</strong> dan tidak dapat diubah lagi.
+                            </p>
+
+                            <form
+                                method="POST"
+                                action="{{ route("{$currentRoutePrefix}.transactions.status", $transaction) }}"
+                                class="mt-3 space-y-3"
+                                @submit="if (submittingCancel) { $event.preventDefault(); return; } submittingCancel = true"
+                            >
+                                @csrf
+                                @method('PATCH')
+                                <input type="hidden" name="status" value="Dibatalkan">
+
+                                <div>
+                                    <label for="cancel-notes" class="mb-1 block text-sm font-bold text-rose-900">
+                                        Alasan pembatalan <span class="text-rose-700">*</span>
+                                    </label>
+                                    <textarea
+                                        name="notes"
+                                        id="cancel-notes"
+                                        rows="3"
+                                        maxlength="500"
+                                        required
+                                        x-model="reason"
+                                        placeholder="Contoh: Pelanggan membatalkan cucian sebelum diproses"
+                                        class="w-full rounded-xl border border-rose-300 bg-white p-2.5 text-base sm:text-sm text-slate-800 placeholder:text-slate-500 outline-none transition focus:border-rose-500 focus:ring-2 focus:ring-rose-500/20"
+                                    ></textarea>
+
+                                    @if (old('status') === 'Dibatalkan' && $errors->has('notes'))
+                                        <p class="mt-1 text-sm text-rose-700 font-semibold" role="alert">
+                                            {{ $errors->first('notes') }}
+                                        </p>
+                                    @endif
+                                </div>
+
+                                <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+                                    <x-ui.button type="button" variant="secondary" size="sm" @click="confirming = false" class="w-full sm:w-auto justify-center cursor-pointer">
+                                        Batal
+                                    </x-ui.button>
+                                    <x-ui.button type="submit" variant="danger" size="sm" x-bind:disabled="submittingCancel" class="w-full sm:w-auto justify-center cursor-pointer">
+                                        <span x-text="submittingCancel ? 'Membatalkan...' : 'Ya, Batalkan Transaksi'">Ya, Batalkan Transaksi</span>
+                                    </x-ui.button>
+                                </div>
+                            </form>
+                        </div>
                     </div>
-
-                    <div x-show="confirming" x-cloak class="mt-4 rounded-xl border border-rose-200 bg-rose-50/70 p-4">
-                        <p class="text-sm font-bold text-rose-900">
-                            Batalkan nota {{ $transaction->transaction_code }}?
+                @else
+                    <div class="mt-6 border-t border-slate-200/90 pt-4">
+                        <p class="text-xs text-slate-500">
+                            Pembatalan transaksi hanya diizinkan saat status cucian masih <span class="font-semibold text-slate-700">Diterima</span>.
                         </p>
-                        <p class="mt-1 text-sm text-rose-800">
-                            {{ $transaction->customer?->name ?? 'Pelanggan umum' }} &middot;
-                            Total <span class="whitespace-nowrap font-bold tabular-nums">Rp {{ number_format((float) $transaction->total_amount, 0, ',', '.') }}</span>.
-                            Status akan menjadi <strong>Dibatalkan</strong> dan tidak dapat diubah lagi.
-                        </p>
-
-                        <form
-                            method="POST"
-                            action="{{ route("{$currentRoutePrefix}.transactions.status", $transaction) }}"
-                            class="mt-3 space-y-3"
-                            @submit="if (submittingCancel) { $event.preventDefault(); return; } submittingCancel = true"
-                        >
-                            @csrf
-                            @method('PATCH')
-                            <input type="hidden" name="status" value="Dibatalkan">
-
-                            <div>
-                                <label for="cancel-notes" class="mb-1 block text-sm font-bold text-rose-900">
-                                    Alasan pembatalan <span class="text-rose-700">*</span>
-                                </label>
-                                <textarea
-                                    name="notes"
-                                    id="cancel-notes"
-                                    rows="3"
-                                    maxlength="500"
-                                    required
-                                    x-model="reason"
-                                    placeholder="Contoh: Pelanggan membatalkan cucian sebelum diproses"
-                                    class="w-full rounded-xl border border-rose-300 bg-white p-2.5 text-base sm:text-sm text-slate-800 placeholder:text-slate-500 outline-none transition focus:border-rose-500 focus:ring-2 focus:ring-rose-500/20"
-                                ></textarea>
-
-                                @if (old('status') === 'Dibatalkan' && $errors->has('notes'))
-                                    <p class="mt-1 text-sm text-rose-700 font-semibold" role="alert">
-                                        {{ $errors->first('notes') }}
-                                    </p>
-                                @endif
-                            </div>
-
-                            <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-                                <x-ui.button type="button" variant="secondary" size="sm" @click="confirming = false" class="w-full sm:w-auto justify-center cursor-pointer">
-                                    Batal
-                                </x-ui.button>
-                                <x-ui.button type="submit" variant="danger" size="sm" x-bind:disabled="submittingCancel" class="w-full sm:w-auto justify-center cursor-pointer">
-                                    <span x-text="submittingCancel ? 'Membatalkan...' : 'Ya, Batalkan Transaksi'">Ya, Batalkan Transaksi</span>
-                                </x-ui.button>
-                            </div>
-                        </form>
                     </div>
-                </div>
+                @endif
             @endif
         </div>
 
