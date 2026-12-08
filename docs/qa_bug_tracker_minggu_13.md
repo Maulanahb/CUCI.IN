@@ -57,6 +57,8 @@ Setiap temuan baru wajib dicatat mengikuti matriks tingkat keparahan standar, di
 | **BUG-32** | 2026-12-03 | SEO / Aksesibilitas | Heading `<h1>` ganda di seluruh halaman ber-layout `app.blade.php`, serta belum ada `sitemap.xml`, meta `robots`/`canonical`, & schema | Medium (P2) | Audit SEO | Maulana Ahmad Bukhori | **Fixed** | `fix/seo-and-bug-notes` |
 | **BUG-33** | 2026-12-03 | Laporan Admin / Ringkasan | Kartu ringkasan laporan (`Omzet Masuk`, `Piutang Berjalan`, metode bayar, & durasi `FR-31`) mengabaikan filter pencarian/status | Major (P1) | QA / Testing (2026-12-03) | Maulana Ahmad Bukhori | **Fixed** | `fix/seo-and-bug-notes` |
 | **BUG-34** | 2026-11-20 | Alur Status & Pembatalan | Transaksi berstatus `Diproses` masih dapat dibatalkan via `PATCH` status jika `notes` diisi (melanggar `FR-17`) | Major (P1) | Muh. Zaky Dawamul B. | Muh. Zaky Dawamul B. | **Open** | `fix/workflow-status-and-minimum-order` |
+| **BUG-35** | 2026-12-08 | Keamanan / Lookup & Edge | Enumerasi nota publik `/lookup` & `/api/v1/track/*`, null-byte `%00` lolos ke PostgreSQL, rate limit macet di balik Cloudflare (`env()` setelah `config:cache`), & header keamanan belum terpasang | Major (P1) | Audit Keamanan (`portal-cuciin-audit`) | Maulana Ahmad Bukhori | **Fixed** | `fix/audit-lookup-security-and-headers` (`57f7030`) |
+| **BUG-36** | 2026-12-08 | Portal Customer / Profil & Registrasi | `LOGIC-1`: Customer tidak dapat mengisi atau mengoreksi alamat sendiri saat registrasi/OAuth dan rute `/customer/profile` (404) serta menu Profil belum tersedia | Medium (P2) | Audit Logika / UX (`LOGIC-1`) | Maulana Ahmad Bukhori | **Fixed** | `feature/customer-profile-and-address` (`0ce62ac`) |
 
 ---
 
@@ -535,6 +537,46 @@ Setiap temuan baru wajib dicatat mengikuti matriks tingkat keparahan standar, di
 - **Implementasi & Verifikasi:**
   1. Mengikat `$paidQuery` di [ReportController.php](file:///c:/laragon/www/cuci-in/app/Http/Controllers/ReportController.php#L326-L345) ke `(clone $activeTransactionQuery)->select('id')` agar `total_revenue`, `payment_methods`, dan `total_receivables` selalu sinkron dengan transaksi terfilter non-`Dibatalkan`, menormalkan `search` dengan `LOWER(...) LIKE ?`, serta meneruskan `$baseQuery` ke [ServiceTurnaroundEvaluation.php](file:///c:/laragon/www/cuci-in/app/Services/Reports/ServiceTurnaroundEvaluation.php#L31-L45).
   2. Terverifikasi melalui `test_report_summary_cards_follow_search_status_and_payment_filters` di [ReportExportTest.php](file:///c:/laragon/www/cuci-in/tests/Feature/ReportExportTest.php#L324-L482) dan suite penuh PHPUnit (`566 passed`, `3255 assertions`).
+
+---
+
+### BUG-35: Enumerasi Nota Publik, Null-Byte `%00`, Rate-Limit Macet di Balik Cloudflare, & Security Headers
+- **Status:** **Fixed** *(Tergabung di `develop` pada `57f7030` & terverifikasi live di `https://portal-cuciin.web.id`)*
+- **Tingkat Keparahan:** **Major (P1)**
+- **Pelapor (Penemu):** Audit Keamanan (`portal-cuciin-audit.zip`)
+- **Penanggung Jawab (PIC):** Maulana Ahmad Bukhori
+- **Cabang Git:** `fix/audit-lookup-security-and-headers`
+- **Gejala Masalah:**
+  1. Nota publik di `/lookup?code=TRX-XXXX` dan `/api/v1/track/TRX-XXXX` dapat dienumerasi secara berurutan tanpa faktor verifikasi kedua.
+  2. Input null-byte (`%00`) pada query/URI lolos ke kueri PostgreSQL dan memicu error encoding.
+  3. Counter `X-RateLimit-Remaining` di `/lookup` macet di angka maksimum setelah `php artisan optimize` di balik edge Cloudflare.
+  4. Header keamanan (`Referrer-Policy`, `Permissions-Policy`, `Strict-Transport-Security`, dan `Content-Security-Policy-Report-Only`) belum terpasang secara global.
+- **Akar Masalah Teknis:**
+  1. Lookup publik hanya mengandalkan kode nota sekuensial (`TRX-XXXX`) tanpa `public_token` acak maupun verifikasi 4 digit terakhir nomor HP.
+  2. Middleware `TrimStrings` memotong karakter `\0` di akhir string sebelum sampai controller dan format kode belum divalidasi dengan whitelist ketat.
+  3. [bootstrap/app.php](file:///c:/laragon/www/cuci-in/bootstrap/app.php) memanggil `env('TRUSTED_PROXIES')` langsung di luar direktori `config/`, sehingga bernilai `null` pasca-`config:cache` dan tidak mempercayai CIDR proxy Cloudflare.
+- **Implementasi & Verifikasi:**
+  1. Menambahkan migrasi `public_token` + backfill pada [2026_12_08_180710_add_public_token_to_transactions_table.php](file:///c:/laragon/www/cuci-in/database/migrations/2026_12_08_180710_add_public_token_to_transactions_table.php), resolver terpusat [PublicTransactionLookup.php](file:///c:/laragon/www/cuci-in/app/Services/PublicTransactionLookup.php) (`public_token` 1-klik atau `code` + `phone_last_4` *zero-oracle*), serta penolakan `%00` pada raw `QUERY_STRING`/`REQUEST_URI`.
+  2. Memindahkan resolusi CIDR proxy Cloudflare ke [CloudflareProxies.php](file:///c:/laragon/www/cuci-in/app/Support/CloudflareProxies.php) + [trustedproxy.php](file:///c:/laragon/www/cuci-in/config/trustedproxy.php), menerapkan named limiter `lookup` (`10/menit`), dan memasang global middleware [AddSecurityHeaders.php](file:///c:/laragon/www/cuci-in/app/Http/Middleware/AddSecurityHeaders.php).
+  3. Terverifikasi melalui [PublicLookupSecurityAuditTest.php](file:///c:/laragon/www/cuci-in/tests/Feature/PublicLookupSecurityAuditTest.php), suite penuh PHPUnit (`594/594 passed`), dan pengecekan live produksi (`TRUSTED_PROXIES=cloudflare`, `CACHE_STORE=database`).
+
+---
+
+### BUG-36: `LOGIC-1` — Customer Tidak Bisa Mengisi/Mengoreksi Alamat Sendiri & Ketiadaan Halaman `/customer/profile`
+- **Status:** **Fixed** *(Tergabung di `develop` pada `0ce62ac`)*
+- **Tingkat Keparahan:** **Medium (P2)**
+- **Pelapor (Penemu):** Audit Logika / UX (`LOGIC-1`)
+- **Penanggung Jawab (PIC):** Maulana Ahmad Bukhori
+- **Cabang Git:** `feature/customer-profile-and-address`
+- **Gejala Masalah:**
+  Formulir registrasi (`/register`) dan pelengkapan profil Google OAuth (`/auth/google/complete-profile`) hanya meminta nama, WhatsApp, email, dan password tanpa kolom alamat. Selain itu, tidak ada rute `/customer/profile` (`404 Not Found`) maupun menu `Profil Saya` di navigasi pelanggan, sehingga alamat hanya bisa diisi atau diperbarui oleh staf/admin lewat Data Pelanggan.
+- **Akar Masalah Teknis:**
+  1. [RegisterRequest.php](file:///c:/laragon/www/cuci-in/app/Http/Requests/Auth/RegisterRequest.php), [RegisterController.php](file:///c:/laragon/www/cuci-in/app/Http/Controllers/Auth/RegisterController.php), [CompleteGoogleProfileRequest.php](file:///c:/laragon/www/cuci-in/app/Http/Requests/Auth/CompleteGoogleProfileRequest.php), dan [GoogleAuthController.php](file:///c:/laragon/www/cuci-in/app/Http/Controllers/Auth/GoogleAuthController.php) belum menerima maupun menyimpan kolom opsional `address` meski kolom `customers.address` sudah tersedia di skema.
+  2. Grup rute `role:customer` pada [routes/web.php](file:///c:/laragon/www/cuci-in/routes/web.php) dan menu `$navigation['customer']` pada [app.blade.php](file:///c:/laragon/www/cuci-in/resources/views/layouts/app.blade.php) belum menyediakan fitur edit profil mandiri.
+- **Implementasi & Verifikasi:**
+  1. Menambahkan input opsional `Alamat (Opsional)` (`nullable|string|max:500`, `autocomplete="street-address"`) di [register.blade.php](file:///c:/laragon/www/cuci-in/resources/views/auth/register.blade.php) dan [complete-google-profile.blade.php](file:///c:/laragon/www/cuci-in/resources/views/auth/complete-google-profile.blade.php) beserta validasi dan penyimpanan (menjaga alamat walk-in kasir bila input dikosongkan saat penautan Google OAuth).
+  2. Membangun halaman mandiri `/customer/profile` ([ProfileController.php](file:///c:/laragon/www/cuci-in/app/Http/Controllers/Customer/ProfileController.php), [UpdateCustomerProfileRequest.php](file:///c:/laragon/www/cuci-in/app/Http/Requests/Customer/UpdateCustomerProfileRequest.php), [UpdateCustomerPasswordRequest.php](file:///c:/laragon/www/cuci-in/app/Http/Requests/Customer/UpdateCustomerPasswordRequest.php), [edit.blade.php](file:///c:/laragon/www/cuci-in/resources/views/customer/profile/edit.blade.php)) dengan sinkronisasi transaksional `users` & `customers`, anti-duplikat nomor HP lintas format (`08`/`628`/`+628`), email read-only, ubah password ber-`throttle:6,1` (khusus non-Google) dengan invalidasi sesi perangkat lain, serta menu `Profil Saya` (`Portal Pelanggan / Akun`).
+  3. Terverifikasi melalui [CustomerProfileTest.php](file:///c:/laragon/www/cuci-in/tests/Feature/CustomerProfileTest.php) (`13/13 passed`), [PrivatePageHeadingAndTopbarTest.php](file:///c:/laragon/www/cuci-in/tests/Feature/PrivatePageHeadingAndTopbarTest.php), dan suite penuh PHPUnit (`607/607 passed`, `3.955 assertions`).
 
 ---
 
