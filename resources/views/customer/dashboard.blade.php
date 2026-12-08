@@ -318,7 +318,7 @@
             <div class="flex flex-col gap-2 border-b border-slate-100 pb-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                     <h2 class="text-lg font-semibold tracking-tight text-slate-900">Riwayat Pesanan Terbaru</h2>
-                    <p class="mt-1 text-sm text-slate-500">5 transaksi laundry terakhir Anda di CUCI.IN.</p>
+                    <p class="mt-1 text-sm text-slate-500">Menampilkan hingga 5 transaksi laundry terakhir Anda di CUCI.IN.</p>
                 </div>
                 <a
                     href="{{ route('customer.transactions.index') }}"
@@ -343,35 +343,31 @@
                     </div>
                 </div>
             @else
-                <div class="mt-4 divide-y divide-slate-100">
+                <div class="mt-4 sm:grid sm:grid-cols-[minmax(0,1fr)_auto_auto_auto]">
                     @foreach ($recentTransactions as $transaction)
-                        @php
-                            $statusVal = $transaction->status instanceof \App\Enums\TransactionStatus ? $transaction->status->value : (string) $transaction->status;
-                            $paid = $transaction->total_paid;
-                            $remaining = max(0.0, (float) $transaction->total_amount - $paid);
-                            $isPaidOff = $remaining <= 0;
-                        @endphp
-                        <div class="flex flex-col gap-3 rounded-lg px-2 py-3.5 transition hover:bg-slate-50/70 sm:flex-row sm:items-center sm:justify-between">
-                            <div class="flex items-center gap-3">
+                        <div class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2.5 border-b border-slate-100 px-2 py-3.5 transition last:border-b-0 hover:rounded-lg hover:bg-slate-50/70 sm:col-span-4 sm:grid-cols-subgrid sm:gap-x-5 sm:gap-y-0">
+                            <div class="col-span-2 flex min-w-0 items-center gap-3 sm:col-span-1">
                                 <div class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-600">
                                     <x-lucide-receipt class="size-4.5" aria-hidden="true" />
                                 </div>
-                                <div>
-                                    <p class="font-mono text-sm font-semibold text-slate-900">{{ $transaction->transaction_code }}</p>
+                                <div class="min-w-0">
+                                    <p class="truncate font-mono text-sm font-semibold text-slate-900">{{ $transaction->transaction_code }}</p>
                                     <p class="font-mono text-xs text-slate-500">{{ $transaction->created_at->translatedFormat('d F Y, H:i') }}</p>
                                 </div>
                             </div>
 
-                            <div class="flex flex-wrap items-center justify-between gap-2.5 sm:justify-end sm:gap-3">
-                                <div class="text-left sm:text-right">
-                                    <span class="font-mono text-sm font-semibold tabular-nums text-slate-900">Rp {{ number_format((float) $transaction->total_amount, 0, ',', '.') }}</span>
-                                    <div class="mt-1">
-                                        <x-ui.payment-badge :status="$transaction->payment_status" size="sm" />
-                                    </div>
+                            <div class="flex flex-col items-start sm:items-end sm:text-right">
+                                <span class="font-mono text-sm font-semibold tabular-nums text-slate-900">Rp {{ number_format((float) $transaction->total_amount, 0, ',', '.') }}</span>
+                                <div class="mt-1">
+                                    <x-ui.payment-badge :status="$transaction->payment_status" size="sm" />
                                 </div>
+                            </div>
 
+                            <div class="justify-self-end sm:justify-self-start">
                                 <x-ui.status-badge :status="$transaction->status" size="sm" />
+                            </div>
 
+                            <div class="col-span-2 flex justify-end sm:col-span-1">
                                 <a
                                     href="{{ route('customer.transactions.index', ['selected' => $transaction->transaction_code]) }}"
                                     class="inline-flex min-h-11 items-center gap-1 rounded-lg px-3 py-2 text-sm font-semibold text-brand-700 transition hover:bg-brand-50 hover:text-brand-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"

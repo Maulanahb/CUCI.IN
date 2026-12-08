@@ -332,8 +332,12 @@ class CustomerTransactionTest extends TestCase
         ]);
 
         // 1. Dashboard customer menampilkan 1,99 kg & 2,49 kg tanpa pembulatan ke atas
+        // serta memakai CSS Grid subgrid agar kolom nominal & badge status sejajar vertikal
         $dashboardResponse = $this->actingAs($user)->get(route('customer.dashboard'));
         $dashboardResponse->assertOk()
+            ->assertSee('Menampilkan hingga 5 transaksi laundry terakhir Anda di CUCI.IN.')
+            ->assertSee('sm:grid-cols-[minmax(0,1fr)_auto_auto_auto]', false)
+            ->assertSee('sm:grid-cols-subgrid', false)
             ->assertSee('Cuci Express (1,99 kg)')
             ->assertSee('Cuci Kering (2,49 kg)')
             ->assertDontSee('2.0 kg')
