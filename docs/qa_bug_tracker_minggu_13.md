@@ -57,8 +57,9 @@ Setiap temuan baru wajib dicatat mengikuti matriks tingkat keparahan standar, di
 | **BUG-32** | 2026-12-03 | SEO / Aksesibilitas | Heading `<h1>` ganda di seluruh halaman ber-layout `app.blade.php`, serta belum ada `sitemap.xml`, meta `robots`/`canonical`, & schema | Medium (P2) | Audit SEO | Maulana Ahmad Bukhori | **Fixed** | `fix/seo-and-bug-notes` |
 | **BUG-33** | 2026-12-03 | Laporan Admin / Ringkasan | Kartu ringkasan laporan (`Omzet Masuk`, `Piutang Berjalan`, metode bayar, & durasi `FR-31`) mengabaikan filter pencarian/status | Major (P1) | QA / Testing (2026-12-03) | Maulana Ahmad Bukhori | **Fixed** | `fix/seo-and-bug-notes` |
 | **BUG-34** | 2026-11-20 | Alur Status & Pembatalan | Transaksi berstatus `Diproses` masih dapat dibatalkan via `PATCH` status jika `notes` diisi (melanggar `FR-17`) | Major (P1) | Muh. Zaky Dawamul B. | Muh. Zaky Dawamul B. | **Open** | `fix/workflow-status-and-minimum-order` |
-| **BUG-35** | 2026-12-08 | Keamanan / Lookup & Edge | Enumerasi nota publik `/lookup` & `/api/v1/track/*`, null-byte `%00` lolos ke PostgreSQL, rate limit macet di balik Cloudflare (`env()` setelah `config:cache`), & header keamanan belum terpasang | Major (P1) | Audit Keamanan (`portal-cuciin-audit`) | Maulana Ahmad Bukhori | **Fixed** | `fix/audit-lookup-security-and-headers` (`57f7030`) |
-| **BUG-36** | 2026-12-08 | Portal Customer / Profil & Registrasi | `LOGIC-1`: Customer tidak dapat mengisi atau mengoreksi alamat sendiri saat registrasi/OAuth dan rute `/customer/profile` (404) serta menu Profil belum tersedia | Medium (P2) | Audit Logika / UX (`LOGIC-1`) | Maulana Ahmad Bukhori | **Fixed** | `feature/customer-profile-and-address` (`0ce62ac`) |
+| **BUG-35** | 2026-12-01 | Panel Customer / Dashboard | Berat cucian tidak sinkron karena dibulatkan ke atas (1 desimal) di panel customer & dashboard admin | Major (Tinggi / P2) | Gargarina Nanda Iswati | Gargarina Nanda Iswati | **Closed** | `develop` (`ad83069`) |
+| **BUG-36** | 2026-12-08 | Keamanan / Lookup & Edge | Enumerasi nota publik `/lookup` & `/api/v1/track/*`, null-byte `%00` lolos ke PostgreSQL, rate limit macet di balik Cloudflare (`env()` setelah `config:cache`), & header keamanan belum terpasang | Critical (Kritis / P1) | Audit Keamanan (`portal-cuciin-audit`) | Maulana Ahmad Bukhori | **Closed** | `fix/audit-lookup-security-and-headers` (`57f7030`) |
+| **BUG-37** | 2026-12-08 | Portal Customer / Profil & Registrasi | `LOGIC-1`: Customer tidak dapat mengisi atau mengoreksi alamat sendiri saat registrasi/OAuth dan rute `/customer/profile` (404) serta menu Profil belum tersedia | Medium (Sedang / P2) | Audit Logika / UX (`LOGIC-1`) | Maulana Ahmad Bukhori | **Closed** | `feature/customer-profile-and-address` (`0ce62ac`) |
 
 ---
 
@@ -540,9 +541,23 @@ Setiap temuan baru wajib dicatat mengikuti matriks tingkat keparahan standar, di
 
 ---
 
-### BUG-35: Enumerasi Nota Publik, Null-Byte `%00`, Rate-Limit Macet di Balik Cloudflare, & Security Headers
-- **Status:** **Fixed** *(Tergabung di `develop` pada `57f7030` & terverifikasi live di `https://portal-cuciin.web.id`)*
-- **Tingkat Keparahan:** **Major (P1)**
+### BUG-35: Berat Cucian Tidak Sinkron karena Dibulatkan ke Atas di Panel Customer
+- **Status:** **Closed** *(Tergabung di `develop` pada `ad83069`; sinkron dengan `TESTING_REPORT`)*
+- **Tingkat Keparahan:** **Major (Tinggi / P2)**
+- **Pelapor (Penemu):** Gargarina Nanda Iswati
+- **Penanggung Jawab (PIC):** Gargarina Nanda Iswati
+- **Cabang Git:** `develop` (`ad83069`)
+- **Gejala Masalah:**
+  Berat cucian dengan presisi 2 angka desimal (misal `2,55 kg`) tampil dibulatkan ke atas menjadi 1 desimal (`2,6 kg`) di tampilan panel customer dan dashboard admin, sehingga tidak sinkron dengan berat aktual pada detail nota dan POS.
+- **Implementasi & Verifikasi:**
+  1. Mempertahankan presisi 2 desimal (`number_format(..., 2, ',', '.')`) pada [customer/dashboard.blade.php](file:///c:/laragon/www/cuci-in/resources/views/customer/dashboard.blade.php), [customer/transactions/index.blade.php](file:///c:/laragon/www/cuci-in/resources/views/customer/transactions/index.blade.php), [customer/complaints/show.blade.php](file:///c:/laragon/www/cuci-in/resources/views/customer/complaints/show.blade.php), dan [admin/dashboard.blade.php](file:///c:/laragon/www/cuci-in/resources/views/admin/dashboard.blade.php).
+  2. Terverifikasi melalui [CustomerTransactionTest.php](file:///c:/laragon/www/cuci-in/tests/Feature/CustomerTransactionTest.php) dan [AdminDashboardTest.php](file:///c:/laragon/www/cuci-in/tests/Feature/AdminDashboardTest.php).
+
+---
+
+### BUG-36: Enumerasi Nota Publik, Null-Byte `%00`, Rate-Limit Macet di Balik Cloudflare, & Security Headers
+- **Status:** **Closed** *(Tergabung di `develop` pada `57f7030` & terverifikasi live di `https://portal-cuciin.web.id`)*
+- **Tingkat Keparahan:** **Critical (Kritis / P1)**
 - **Pelapor (Penemu):** Audit Keamanan (`portal-cuciin-audit.zip`)
 - **Penanggung Jawab (PIC):** Maulana Ahmad Bukhori
 - **Cabang Git:** `fix/audit-lookup-security-and-headers`
@@ -562,9 +577,9 @@ Setiap temuan baru wajib dicatat mengikuti matriks tingkat keparahan standar, di
 
 ---
 
-### BUG-36: `LOGIC-1` — Customer Tidak Bisa Mengisi/Mengoreksi Alamat Sendiri & Ketiadaan Halaman `/customer/profile`
-- **Status:** **Fixed** *(Tergabung di `develop` pada `0ce62ac`)*
-- **Tingkat Keparahan:** **Medium (P2)**
+### BUG-37: `LOGIC-1` — Customer Tidak Bisa Mengisi/Mengoreksi Alamat Sendiri & Ketiadaan Halaman `/customer/profile`
+- **Status:** **Closed** *(Tergabung di `develop` pada `0ce62ac`)*
+- **Tingkat Keparahan:** **Medium (Sedang / P2)**
 - **Pelapor (Penemu):** Audit Logika / UX (`LOGIC-1`)
 - **Penanggung Jawab (PIC):** Maulana Ahmad Bukhori
 - **Cabang Git:** `feature/customer-profile-and-address`
