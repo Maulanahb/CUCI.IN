@@ -100,4 +100,42 @@ class User extends Authenticatable
     {
         return $this->hasMany(IdempotencyKey::class, 'user_id');
     }
+
+    /**
+     * Periksa apakah akun memiliki riwayat transaksi atau aktivitas operasional yang mengunci penghapusan permanen.
+     */
+    public function hasOperationalHistory(): bool
+    {
+        $preloadedKeys = [
+            'created_payments_exists',
+            'verified_payments_exists',
+            'laundry_status_histories_exists',
+            'handled_complaints_exists',
+            'has_customer_transactions',
+        ];
+
+        $allPreloaded = true;
+        foreach ($preloadedKeys as $key) {
+            if (! array_key_exists($key, $this->attributes)) {
+                $allPreloaded = false;
+                break;
+            }
+        }
+
+        if ($allPreloaded) {
+            foreach ($preloadedKeys as $key) {
+                if ((bool) $this->attributes[$key]) {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        return $this->createdPayments()->exists()
+            || $this->verifiedPayments()->exists()
+            || $this->laundryStatusHistories()->exists()
+            || $this->handledComplaints()->exists()
+            || $this->customer()->whereHas('transactions')->exists();
+    }
 }

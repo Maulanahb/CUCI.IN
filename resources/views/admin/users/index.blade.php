@@ -8,7 +8,7 @@
         'customer' => ['label' => 'Pelanggan', 'short' => 'Pelanggan', 'count' => $counts['customer']],
     ];
 
-    $usersDeleteMap = $users->filter(fn ($u) => $u->id !== auth()->id())
+    $usersDeleteMap = $users->filter(fn ($u) => $u->id !== auth()->id() && ! $u->hasOperationalHistory())
         ->mapWithKeys(fn ($u) => [
             $u->id => [
                 'id' => $u->id,
@@ -234,6 +234,7 @@
                             @foreach ($users as $user)
                                 @php
                                     $isSelf = $user->id === auth()->id();
+                                    $isLocked = $user->hasOperationalHistory();
                                     $roleBadge = match ($user->role) {
                                         'admin' => ['label' => 'Administrator', 'tone' => 'brand'],
                                         'staff' => ['label' => 'Staf / Kasir', 'tone' => 'info'],
@@ -315,15 +316,26 @@
                                             </x-ui.button>
 
                                             @if (! $isSelf)
-                                                <x-ui.button
-                                                    type="button"
-                                                    variant="danger-outline"
-                                                    size="row"
-                                                    @click="openDeleteModal({{ $user->id }})"
-                                                >
-                                                    <x-lucide-trash-2 class="size-3.5" aria-hidden="true" />
-                                                    <span>Hapus</span>
-                                                </x-ui.button>
+                                                @if ($isLocked)
+                                                    <span
+                                                        class="inline-flex min-h-9 cursor-not-allowed select-none items-center justify-center gap-1 rounded-lg border border-slate-200 bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600"
+                                                        title="Terkunci: Akun memiliki riwayat transaksi atau aktivitas operasional. Nonaktifkan akun sebagai gantinya."
+                                                        aria-label="Akun {{ $user->name }} terkunci karena memiliki riwayat operasional"
+                                                    >
+                                                        <x-lucide-lock class="size-3.5 text-slate-500" aria-hidden="true" />
+                                                        <span>Terkunci</span>
+                                                    </span>
+                                                @else
+                                                    <x-ui.button
+                                                        type="button"
+                                                        variant="danger-outline"
+                                                        size="row"
+                                                        @click="openDeleteModal({{ $user->id }})"
+                                                    >
+                                                        <x-lucide-trash-2 class="size-3.5" aria-hidden="true" />
+                                                        <span>Hapus</span>
+                                                    </x-ui.button>
+                                                @endif
                                             @endif
                                         </div>
                                     </td>
@@ -338,6 +350,7 @@
                     @foreach ($users as $user)
                         @php
                             $isSelf = $user->id === auth()->id();
+                            $isLocked = $user->hasOperationalHistory();
                             $roleBadge = match ($user->role) {
                                 'admin' => ['label' => 'Administrator', 'tone' => 'brand'],
                                 'staff' => ['label' => 'Staf / Kasir', 'tone' => 'info'],
@@ -419,16 +432,27 @@
                                 </x-ui.button>
 
                                 @if (! $isSelf)
-                                    <x-ui.button
-                                        type="button"
-                                        variant="danger-outline"
-                                        size="sm"
-                                        @click="openDeleteModal({{ $user->id }})"
-                                        class="min-h-10 pointer-coarse:min-h-11"
-                                    >
-                                        <x-lucide-trash-2 class="size-3.5" aria-hidden="true" />
-                                        <span>Hapus</span>
-                                    </x-ui.button>
+                                    @if ($isLocked)
+                                        <span
+                                            class="inline-flex min-h-10 pointer-coarse:min-h-11 cursor-not-allowed select-none items-center justify-center gap-1 rounded-xl border border-slate-200 bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-600"
+                                            title="Terkunci: Akun memiliki riwayat transaksi atau aktivitas operasional. Nonaktifkan akun sebagai gantinya."
+                                            aria-label="Akun {{ $user->name }} terkunci karena memiliki riwayat operasional"
+                                        >
+                                            <x-lucide-lock class="size-3.5 text-slate-500" aria-hidden="true" />
+                                            <span>Terkunci</span>
+                                        </span>
+                                    @else
+                                        <x-ui.button
+                                            type="button"
+                                            variant="danger-outline"
+                                            size="sm"
+                                            @click="openDeleteModal({{ $user->id }})"
+                                            class="min-h-10 pointer-coarse:min-h-11"
+                                        >
+                                            <x-lucide-trash-2 class="size-3.5" aria-hidden="true" />
+                                            <span>Hapus</span>
+                                        </x-ui.button>
+                                    @endif
                                 @endif
                             </div>
                         </div>

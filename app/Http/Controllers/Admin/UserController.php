@@ -6,8 +6,10 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\UserRequest;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\View\View;
 
@@ -22,7 +24,15 @@ class UserController extends Controller
         $roleFilter = (string) $request->input('role', 'all');
         $statusFilter = (string) $request->input('status', 'all');
 
-        $query = User::query()->latest('id');
+        $query = User::query()
+            ->withExists([
+                'createdPayments',
+                'verifiedPayments',
+                'laundryStatusHistories',
+                'handledComplaints',
+                'customer as has_customer_transactions' => fn (Builder $q) => $q->whereHas('transactions'),
+            ])
+            ->latest('id');
 
         // Pencarian Nama atau Email
         if ($search !== '') {
@@ -163,7 +173,7 @@ class UserController extends Controller
     }
 
     /**
-     * Hapus akun pengguna secara permanen.
+     * Hapus akun pengguna secara permanen jika belum memiliki riwayat operasional.
      */
     public function destroy(User $user): RedirectResponse
     {
@@ -173,7 +183,25 @@ class UserController extends Controller
         }
 
         $userName = $user->name;
-        $user->delete();
+        $lockedMessage = "Akun pengguna {$userName} tidak dapat dihapus karena masih memiliki riwayat transaksi atau aktivitas operasional. Gunakan sakelar status nonaktif sebagai gantinya.";
+
+        if ($user->hasOperationalHistory()) {
+            return redirect()
+                ->route('admin.users.index')
+                ->with('error', $lockedMessage);
+        }
+
+        try {
+            DB::transaction(function () use ($user): void {
+                // Hapus profil pelanggan tanpa transaksi agar tidak terblokir FK restrictOnDelete.
+                $user->customer()->whereDoesntHave('transactions')->delete();
+                $user->delete();
+            });
+        } catch (QueryException) {
+            return redirect()
+                ->route('admin.users.index')
+                ->with('error', $lockedMessage);
+        }
 
         return redirect()
             ->route('admin.users.index')
