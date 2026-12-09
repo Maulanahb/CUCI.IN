@@ -42,7 +42,7 @@ def test_admin_kelola_pengguna_tambah_dan_nonaktifkan_blokir_login(
     expect(row).to_be_visible()
     expect(row).to_contain_text("Aktif")
 
-    row.locator("label").click()
+    row.locator('button[role="switch"]').click()
     expect(admin_page.locator("body")).to_contain_text("berhasil dinonaktifkan")
     expect(admin_page.locator("tbody tr", has_text=email)).to_contain_text("Nonaktif")
 

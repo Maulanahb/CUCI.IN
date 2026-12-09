@@ -16,7 +16,7 @@ def test_landing_page_desktop_dan_kalkulator_tarif(guest_page: Page):
     """Landing page tampil benar dan kalkulator #estimasi menghitung tarif sesuai paket & berat."""
     guest_page.goto(f"{BASE_URL}/")
 
-    expect(guest_page.get_by_role("heading", level=1)).to_contain_text("Laundry Bersih")
+    expect(guest_page.get_by_role("heading", level=1)).to_contain_text("Laundry Kiloan & Satuan")
     estimasi = guest_page.locator("#estimasi")
     expect(estimasi).to_be_visible()
 
@@ -64,9 +64,12 @@ def test_lookup_publik_nota_valid_dan_tidak_ditemukan(guest_page: Page, e2e_db: 
 
     guest_page.goto(f"{BASE_URL}/lookup")
     guest_page.get_by_label("Masukkan Kode Transaksi / Nomor Nota").fill(trx["transaction_code"].lower())
+    guest_page.locator("#lookup-phone-last-4").fill(trx["customer_phone_last_4"])
     guest_page.get_by_role("button", name="Cek Transaksi").click()
 
-    expect(guest_page).to_have_url(f"{BASE_URL}/lookup?code={trx['transaction_code'].lower()}")
+    expect(guest_page).to_have_url(
+        f"{BASE_URL}/lookup?code={trx['transaction_code'].lower()}&phone_last_4={trx['customer_phone_last_4']}"
+    )
     expect(guest_page.locator("body")).to_contain_text(trx["transaction_code"])
     expect(guest_page.locator("body")).to_contain_text("Diproses")
     expect(guest_page.locator("body")).to_contain_text(trx["service_name"])
@@ -74,6 +77,7 @@ def test_lookup_publik_nota_valid_dan_tidak_ditemukan(guest_page: Page, e2e_db: 
 
     # Uji kode nota fiktif -> pesan tidak ditemukan
     guest_page.get_by_label("Masukkan Kode Transaksi / Nomor Nota").fill("TRX-TIDAK-ADA-9999")
+    guest_page.locator("#lookup-phone-last-4").fill("0000")
     guest_page.get_by_role("button", name="Cek Transaksi").click()
     expect(guest_page.locator("body")).to_contain_text("Transaksi Tidak Ditemukan")
 
@@ -94,20 +98,22 @@ def test_guest_upload_bukti_pembayaran_validasi_4_digit_dan_persisten(
         payment_mode="unpaid",
     )
 
-    guest_page.goto(f"{BASE_URL}/lookup?code={trx['transaction_code']}")
+    guest_page.goto(
+        f"{BASE_URL}/lookup?code={trx['transaction_code']}&phone_last_4={trx['customer_phone_last_4']}"
+    )
 
     # Buka form unggah bukti pembayaran
     guest_page.get_by_role("button", name="Kirim Bukti Pembayaran").click()
     form = guest_page.locator('form[action$="/lookup/payment-proof"]')
     expect(form).to_be_visible()
 
-    # 1. Uji 4 digit HP salah -> ditolak server dengan pesan error
+    # 1. Uji 4 digit HP salah -> ditolak server dengan pesan error generik anti-oracle (BUG-38)
     form.locator("#guest-phone-last-4").fill("0000")
     form.locator("#guest-proof-file").set_input_files(str(sample_png_path))
     form.locator('button[type="submit"]').click()
 
     expect(guest_page.locator("body")).to_contain_text(
-        "4 digit terakhir nomor telepon tidak cocok"
+        "Nomor nota atau 4 digit terakhir nomor telepon tidak sesuai."
     )
 
     # 2. Uji 4 digit HP benar ('5678') -> berhasil & persisten setelah reload
@@ -129,7 +135,7 @@ def test_hero_landing_lacak_sekarang_otomatis_tampil_di_lookup(
     guest_page: Page,
     e2e_db: E2eDbFactory,
 ):
-    """Submit kode nota dari form hero '/' langsung menampilkan detail transaksi di '/lookup' (BUG-09 fixed)."""
+    """Submit kode nota dari form hero '/' mengarah ke /lookup dan detail nota terbuka setelah verifikasi 4 digit HP."""
     trx = e2e_db.create_transaction(weight=2.0, total_amount=20000.0, status="Diproses")
 
     guest_page.goto(f"{BASE_URL}/")
@@ -137,4 +143,11 @@ def test_hero_landing_lacak_sekarang_otomatis_tampil_di_lookup(
     guest_page.get_by_role("button", name="Lacak Sekarang").click()
 
     expect(guest_page.locator("#code")).to_have_value(trx["transaction_code"])
-    expect(guest_page.locator("body")).to_contain_text("Status Cucian")
+    expect(guest_page.locator("body")).to_contain_text("Verifikasi 4 Digit Terakhir Nomor HP")
+
+    guest_page.locator("#lookup-phone-last-4").fill(trx["customer_phone_last_4"])
+    guest_page.get_by_role("button", name="Cek Transaksi").click()
+
+    expect(guest_page.locator("body")).to_contain_text(trx["transaction_code"])
+    expect(guest_page.locator("body")).to_contain_text("Diproses")
+    expect(guest_page.locator("body")).to_contain_text(trx["service_name"])

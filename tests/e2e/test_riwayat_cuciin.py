@@ -37,7 +37,7 @@ def test_riwayat_transaksi_tanpa_sleep(staff_page: Page, e2e_db: E2eDbFactory):
     expect(staff_page.locator("body")).to_contain_text(customer["name"])
 
     # Klik tab filter status Diproses dan pastikan transaksi tetap muncul
-    staff_page.locator('div[aria-label="Filter status cucian"] a', has_text="Diproses").click()
+    staff_page.locator('nav[aria-label="Filter status cucian"] a', has_text="Diproses").click()
     expect(staff_page.locator("body")).to_contain_text(trx_diproses["transaction_code"])
 
     # Klik baris untuk membuka drawer ringkasan & navigasi ke detail penuh

@@ -38,9 +38,10 @@ def test_pencarian_nota_dengan_locator_tangguh(guest_page: Page, e2e_db: E2eDbFa
     dialog_qr.get_by_role("button", name="Tutup pemindai").click()
     expect(dialog_qr).to_be_hidden()
 
-    # 2. Cari transaksi nyata menggunakan semantic label dan role button
+    # 2. Cari transaksi nyata menggunakan semantic label, 4 digit terakhir HP, dan role button
     input_nota = guest_page.get_by_label("Masukkan Kode Transaksi / Nomor Nota")
     input_nota.fill(trx["transaction_code"])
+    guest_page.locator("#lookup-phone-last-4").fill(trx["customer_phone_last_4"])
 
     tombol_cari = guest_page.get_by_role("button", name="Cek Transaksi")
     expect(tombol_cari).to_be_visible()
