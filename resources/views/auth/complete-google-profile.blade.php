@@ -1,4 +1,4 @@
-<x-layouts::guest title="Lengkapi Nomor WhatsApp">
+<x-layouts::guest title="Lengkapi Nomor WhatsApp" :show-home-link="false">
     <div class="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs sm:p-8">
         {{-- Header & Logo Brand --}}
         <div class="flex flex-col items-center text-center">
@@ -121,6 +121,21 @@
                 <span>Simpan & Lanjutkan ke Dashboard</span>
             </button>
         </form>
+
+        {{-- Aksi Sekunder Eksplisit: Lewati Pengisian Nomor WA --}}
+        <div class="mt-3">
+            <a
+                href="{{ route('customer.dashboard') }}"
+                id="complete-profile-skip-link"
+                class="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-center text-sm font-medium text-slate-700 transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+            >
+                <span>Lewati dulu, lanjut ke Dashboard</span>
+                <x-lucide-arrow-right class="size-4 text-slate-500" aria-hidden="true" />
+            </a>
+            <p class="mt-2 text-center text-xs text-slate-500">
+                Anda tetap dapat melengkapi nomor WhatsApp kapan saja melalui banner beranda atau menu Profil Saya.
+            </p>
+        </div>
     </div>
 
     {{-- Opsi Keluar / Ganti Akun --}}

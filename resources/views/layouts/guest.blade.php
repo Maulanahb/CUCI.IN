@@ -29,17 +29,19 @@
 
         {{-- Top Navigation: Kembali ke Beranda & Lacak Nota --}}
         <header class="mx-auto mb-5 flex w-full {{ $maxWidth ?? 'max-w-md' }} flex-wrap items-center justify-between gap-2">
-            <a
-                href="{{ route('home') }}"
-                class="inline-flex min-h-9 pointer-coarse:min-h-11 items-center gap-1.5 rounded-full border border-slate-200/80 bg-white px-3.5 py-2 text-xs font-semibold text-slate-600 transition hover:border-brand-300 hover:bg-white hover:text-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
-            >
-                <x-lucide-arrow-left class="size-3.5" aria-hidden="true" />
-                <span>Kembali ke Beranda</span>
-            </a>
+            @if ($showHomeLink ?? true)
+                <a
+                    href="{{ route('home') }}"
+                    class="inline-flex min-h-9 pointer-coarse:min-h-11 items-center gap-1.5 rounded-full border border-slate-200/80 bg-white px-3.5 py-2 text-xs font-semibold text-slate-600 transition hover:border-brand-300 hover:bg-white hover:text-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+                >
+                    <x-lucide-arrow-left class="size-3.5" aria-hidden="true" />
+                    <span>Kembali ke Beranda</span>
+                </a>
+            @endif
 
             <a
                 href="{{ route('transactions.lookup') }}"
-                class="inline-flex min-h-9 pointer-coarse:min-h-11 items-center gap-1.5 rounded-full px-3 py-2 text-xs font-semibold text-brand-700 transition hover:bg-brand-50 hover:text-brand-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+                class="ml-auto inline-flex min-h-9 pointer-coarse:min-h-11 items-center gap-1.5 rounded-full px-3 py-2 text-xs font-semibold text-brand-700 transition hover:bg-brand-50 hover:text-brand-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
             >
                 <x-lucide-search class="size-3.5" aria-hidden="true" />
                 <span>Lacak Nota</span>
