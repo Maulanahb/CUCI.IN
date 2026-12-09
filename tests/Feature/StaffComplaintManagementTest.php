@@ -267,4 +267,68 @@ class StaffComplaintManagementTest extends TestCase
         $complaint->refresh();
         $this->assertSame('Selesai', $complaint->status);
     }
+
+    public function test_staff_cannot_resolve_complaint_to_selesai_without_response(): void
+    {
+        $staff = User::factory()->create(['role' => 'staff']);
+        $admin = User::factory()->create(['role' => 'admin']);
+        $customer = Customer::factory()->create();
+        $transaction = Transaction::factory()->create([
+            'customer_id' => $customer->id,
+            'status' => TransactionStatus::Diproses,
+        ]);
+
+        $complaint = Complaint::create([
+            'complaint_code' => ComplaintCodeGenerator::generate(),
+            'transaction_id' => $transaction->id,
+            'subject' => 'Noda masih tertinggal',
+            'description' => 'Bagian lengan kemeja masih ada noda.',
+            'status' => 'Diproses',
+            'deadline_at' => now()->addDays(2),
+        ]);
+
+        $staffResponse = $this->actingAs($staff)->patch(route('staff.complaints.update', $complaint), [
+            'status' => 'Selesai',
+            'response' => '',
+        ]);
+
+        $staffResponse->assertSessionHasErrors('response');
+        $this->assertSame('Diproses', $complaint->fresh()->status);
+
+        $whitespaceResponse = $this->actingAs($admin)->patch(route('admin.complaints.update', $complaint), [
+            'status' => 'Selesai',
+            'response' => '   ',
+        ]);
+
+        $whitespaceResponse->assertSessionHasErrors('response');
+        $this->assertSame('Diproses', $complaint->fresh()->status);
+    }
+
+    public function test_staff_can_update_complaint_to_diproses_without_response(): void
+    {
+        $staff = User::factory()->create(['role' => 'staff']);
+        $customer = Customer::factory()->create();
+        $transaction = Transaction::factory()->create([
+            'customer_id' => $customer->id,
+            'status' => TransactionStatus::Diproses,
+        ]);
+
+        $complaint = Complaint::create([
+            'complaint_code' => ComplaintCodeGenerator::generate(),
+            'transaction_id' => $transaction->id,
+            'subject' => 'Sedang dicek outlet',
+            'description' => 'Mohon diperiksa ulang.',
+            'status' => 'Menunggu',
+            'deadline_at' => now()->addDays(2),
+        ]);
+
+        $response = $this->actingAs($staff)->patch(route('staff.complaints.update', $complaint), [
+            'status' => 'Diproses',
+            'response' => '',
+        ]);
+
+        $response->assertRedirect(route('staff.complaints.show', $complaint));
+        $response->assertSessionHasNoErrors();
+        $this->assertSame('Diproses', $complaint->fresh()->status);
+    }
 }

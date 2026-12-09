@@ -32,6 +32,7 @@ class UpdateComplaintRequest extends FormRequest
                 Rule::in(['Menunggu', 'Diproses', 'Selesai']),
             ],
             'response' => [
+                Rule::requiredIf(fn (): bool => $this->input('status') === 'Selesai'),
                 'nullable',
                 'string',
                 'max:2000',
@@ -62,6 +63,7 @@ class UpdateComplaintRequest extends FormRequest
         return [
             'status.required' => 'Status tiket penanganan wajib dipilih.',
             'status.in' => 'Status tiket harus berupa Menunggu, Diproses, atau Selesai.',
+            'response.required' => 'Tanggapan / solusi untuk pelanggan wajib diisi sebelum menutup pengaduan sebagai Selesai.',
             'response.max' => 'Tanggapan staf maksimal berisi 2.000 karakter.',
         ];
     }
