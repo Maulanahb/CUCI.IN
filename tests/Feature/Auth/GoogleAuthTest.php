@@ -143,6 +143,37 @@ class GoogleAuthTest extends TestCase
         ]);
     }
 
+    public function test_google_customer_sees_explicit_skip_link_instead_of_ambiguous_home_link_and_can_reach_dashboard(): void
+    {
+        $this->withoutVite();
+
+        /** @var User $user */
+        $user = User::factory()->customer()->create([
+            'name' => 'Kemaulan',
+            'email' => 'kemaulan@gmail.com',
+            'google_id' => 'google-sub-2099',
+            'is_active' => true,
+        ]);
+
+        $completeProfileResponse = $this->actingAs($user)
+            ->get(route('auth.google.complete-profile'));
+
+        $completeProfileResponse->assertOk();
+        $completeProfileResponse->assertDontSee('Kembali ke Beranda');
+        $completeProfileResponse->assertSee('Lacak Nota');
+        $completeProfileResponse->assertSee('Ganti akun / Keluar');
+        $completeProfileResponse->assertSee('Lewati dulu, lanjut ke Dashboard');
+        $completeProfileResponse->assertSee(route('customer.dashboard'), false);
+        $this->assertSame(1, substr_count($completeProfileResponse->getContent(), 'id="complete-profile-skip-link"'));
+
+        $dashboardResponse = $this->actingAs($user)
+            ->get(route('customer.dashboard'));
+
+        $dashboardResponse->assertOk();
+        $dashboardResponse->assertSee('Nomor WhatsApp belum dilengkapi');
+        $dashboardResponse->assertSee(route('auth.google.complete-profile'), false);
+    }
+
     public function test_google_customer_completing_profile_links_existing_unclaimed_pos_customer_by_phone(): void
     {
         $unclaimedCustomer = Customer::factory()->create([
