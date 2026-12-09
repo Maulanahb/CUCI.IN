@@ -469,8 +469,12 @@
                         <span class="font-mono tabular-nums">Rp {{ number_format($paymentSummary['remaining_amount'], 0, ',', '.') }}</span>
                     </div>
                 @elseif ($paymentSummary['status'] === 'Belum Bayar')
-                    <div class="pt-0.5 text-xs text-slate-500">
-                        Belum ada pembayaran tercatat. Pelunasan dapat diselesaikan di meja kasir saat pengambilan pakaian.
+                    <div class="pt-0.5 text-xs {{ ! empty($paymentSummary['latest_rejected_payment']) ? 'font-medium text-rose-700' : 'text-slate-500' }}">
+                        @if (! empty($paymentSummary['latest_rejected_payment']))
+                            Bukti pembayaran sebelumnya ditolak oleh kasir. Silakan periksa alasan penolakan di bawah dan unggah ulang bukti yang valid.
+                        @else
+                            Belum ada pembayaran tercatat. Pelunasan dapat diselesaikan di meja kasir saat pengambilan pakaian.
+                        @endif
                     </div>
                 @elseif ($paymentSummary['status'] === 'Lunas')
                     <div class="pt-0.5 text-xs font-medium text-emerald-700">
@@ -506,6 +510,36 @@
                     <p class="text-xs leading-relaxed text-amber-900">
                         Ada bukti transfer sebesar <strong class="font-mono font-bold tabular-nums">Rp {{ number_format($paymentSummary['pending_amount'], 0, ',', '.') }}</strong> yang sedang diperiksa oleh kasir. Status nota akan otomatis terupdate setelah pembayaran disetujui.
                     </p>
+                </div>
+            </div>
+        @endif
+
+        {{-- Status Bukti Pembayaran Ditolak --}}
+        @if (! empty($paymentSummary['latest_rejected_payment']))
+            @php
+                $rejectedPayment = $paymentSummary['latest_rejected_payment'];
+            @endphp
+            <div role="alert" class="flex items-start gap-3.5 rounded-2xl border border-rose-200 bg-rose-50/90 p-4 sm:p-5 print:hidden">
+                <div class="flex size-9 shrink-0 items-center justify-center rounded-xl bg-rose-100 text-rose-700">
+                    <x-lucide-alert-circle class="size-5" aria-hidden="true" />
+                </div>
+                <div class="space-y-1">
+                    <h2 class="text-xs font-bold uppercase tracking-wider text-rose-950">Bukti Pembayaran Sebelumnya Ditolak</h2>
+                    <p class="text-xs leading-relaxed text-rose-900">
+                        Bukti {{ $rejectedPayment->method }} sebesar <strong class="font-mono font-bold tabular-nums">Rp {{ number_format($rejectedPayment->amount, 0, ',', '.') }}</strong>
+                        @if ($rejectedPayment->verified_at)
+                            ({{ $rejectedPayment->verified_at->translatedFormat('d M Y, H:i') }} WIB)
+                        @endif
+                        ditolak oleh kasir.
+                    </p>
+                    <p class="text-xs leading-relaxed text-rose-900">
+                        <span class="font-bold">Alasan ditolak:</span> {{ $rejectedPayment->verification_notes }}
+                    </p>
+                    @if (($paymentSummary['submittable_amount'] ?? 0) > 0 && ! $isCanceled)
+                        <p class="text-xs text-rose-800">
+                            Silakan unggah ulang foto bukti pembayaran yang jelas melalui formulir di bawah ini.
+                        </p>
+                    @endif
                 </div>
             </div>
         @endif

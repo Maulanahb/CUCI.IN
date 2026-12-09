@@ -611,4 +611,121 @@ class TransactionLookupTest extends TestCase
             $response->assertDontSee('Lengkapi Profil untuk Pengaduan');
         }
     }
+
+    /**
+     * Test BUG-39 (TC-PAY-008): Alasan penolakan bukti bayar ditampilkan pada halaman pelacakan /lookup yang sudah terverifikasi.
+     */
+    public function test_lookup_displays_latest_rejection_reason_when_payment_proof_was_rejected(): void
+    {
+        $this->withoutVite();
+
+        $staff = User::factory()->staff()->create();
+        $customer = Customer::factory()->create(['phone' => '081234567890']);
+        $transaction = Transaction::factory()->create([
+            'customer_id' => $customer->id,
+            'created_by' => $staff->id,
+            'transaction_code' => 'TRX-20261210-REJ1',
+            'total_amount' => 40000,
+            'status' => TransactionStatus::Diterima,
+        ]);
+
+        Payment::factory()->rejected('QRIS')->create([
+            'transaction_id' => $transaction->id,
+            'created_by' => $staff->id,
+            'amount' => 40000,
+            'verification_notes' => 'Nominal transfer buram dan tidak terbaca.',
+        ]);
+
+        $tokenResponse = $this->get($transaction->public_lookup_url);
+        $tokenResponse->assertOk();
+        $tokenResponse->assertSee('Bukti Pembayaran Sebelumnya Ditolak');
+        $tokenResponse->assertSee('Nominal transfer buram dan tidak terbaca.');
+        $tokenResponse->assertDontSee('Belum ada pembayaran tercatat.');
+
+        $codeResponse = $this->get(route('transactions.lookup', [
+            'code' => $transaction->transaction_code,
+            'phone_last_4' => '7890',
+        ]));
+        $codeResponse->assertOk();
+        $codeResponse->assertSee('Bukti Pembayaran Sebelumnya Ditolak');
+        $codeResponse->assertSee('Nominal transfer buram dan tidak terbaca.');
+    }
+
+    /**
+     * Test BUG-39: Alert penolakan tidak ditampilkan bila pelanggan sudah mengirim bukti baru yang menunggu verifikasi.
+     */
+    public function test_lookup_hides_rejection_banner_when_newer_pending_proof_exists(): void
+    {
+        $this->withoutVite();
+
+        $staff = User::factory()->staff()->create();
+        $customer = Customer::factory()->create(['phone' => '081234567890']);
+        $transaction = Transaction::factory()->create([
+            'customer_id' => $customer->id,
+            'created_by' => $staff->id,
+            'transaction_code' => 'TRX-20261210-REJ2',
+            'total_amount' => 40000,
+            'status' => TransactionStatus::Diterima,
+        ]);
+
+        Payment::factory()->rejected('Transfer')->create([
+            'transaction_id' => $transaction->id,
+            'created_by' => $staff->id,
+            'amount' => 40000,
+            'verification_notes' => 'Foto bukti lama buram.',
+        ]);
+
+        Payment::factory()->pendingProof('Transfer')->create([
+            'transaction_id' => $transaction->id,
+            'created_by' => $staff->id,
+            'amount' => 40000,
+        ]);
+
+        $response = $this->get($transaction->public_lookup_url);
+
+        $response->assertOk();
+        $response->assertSee('Bukti Pembayaran Sedang Diverifikasi');
+        $response->assertDontSee('Bukti Pembayaran Sebelumnya Ditolak');
+        $response->assertDontSee('Foto bukti lama buram.');
+    }
+
+    /**
+     * Test BUG-39: Alert penolakan tidak ditampilkan bila nota sudah lunas (termasuk bukti lama yang ditutup otomatis).
+     */
+    public function test_lookup_hides_rejection_banner_when_transaction_is_already_paid(): void
+    {
+        $this->withoutVite();
+
+        $staff = User::factory()->staff()->create();
+        $customer = Customer::factory()->create(['phone' => '081234567890']);
+        $transaction = Transaction::factory()->create([
+            'customer_id' => $customer->id,
+            'created_by' => $staff->id,
+            'transaction_code' => 'TRX-20261210-REJ3',
+            'total_amount' => 25000,
+            'status' => TransactionStatus::Diterima,
+        ]);
+
+        Payment::factory()->rejected('Transfer')->create([
+            'transaction_id' => $transaction->id,
+            'created_by' => $staff->id,
+            'amount' => 25000,
+            'verification_notes' => 'Ditutup otomatis karena nota telah dilunasi melalui pembayaran lain.',
+        ]);
+
+        Payment::factory()->create([
+            'transaction_id' => $transaction->id,
+            'created_by' => $staff->id,
+            'amount' => 25000,
+            'method' => 'Tunai',
+            'verification_status' => 'Tidak Diperlukan',
+        ]);
+
+        $response = $this->get($transaction->public_lookup_url);
+
+        $response->assertOk();
+        $response->assertSee('Tagihan telah lunas.');
+        $response->assertDontSee('Bukti Pembayaran Sebelumnya Ditolak');
+        $response->assertDontSee('Ditutup otomatis karena nota telah dilunasi melalui pembayaran lain.');
+    }
 }

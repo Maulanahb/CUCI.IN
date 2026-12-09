@@ -611,18 +611,20 @@
                         <div>
                             <label for="drawer_response" class="mb-1.5 block text-xs font-bold text-slate-700">
                                 Tanggapan / Solusi untuk Pelanggan
+                                <span x-show="statusValue === 'Selesai'" x-cloak class="text-rose-600" aria-hidden="true">*</span>
                             </label>
                             <textarea
                                 id="drawer_response"
                                 name="response"
                                 x-model="responseValue"
+                                :required="statusValue === 'Selesai'"
                                 rows="4"
                                 @keydown.ctrl.enter="submitWithShortcut($event)"
                                 @keydown.meta.enter="submitWithShortcut($event)"
                                 placeholder="Contoh: Kami telah memeriksa pakaian Anda dan akan melakukan pencucian ulang gratis..."
                                 class="w-full resize-y rounded-xl border border-slate-300 bg-white p-3 text-base text-slate-800 transition placeholder:text-slate-500 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-500/20 sm:text-sm"
                             ></textarea>
-                            <p class="mt-1 text-xs text-slate-500">Tanggapan tampil di dashboard pelanggan. Tekan Ctrl+Enter untuk langsung menyimpan.</p>
+                            <p class="mt-1 text-xs text-slate-500">Tanggapan tampil di dashboard pelanggan (wajib diisi saat status Selesai). Tekan Ctrl+Enter untuk langsung menyimpan.</p>
                         </div>
 
                         <x-ui.button

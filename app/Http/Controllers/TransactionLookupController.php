@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\TransactionStatus;
 use App\Http\Requests\GuestPaymentProofRequest;
 use App\Models\Transaction;
 use App\Services\PublicTransactionLookup;
@@ -40,6 +41,7 @@ class TransactionLookupController extends Controller
             'remaining_amount' => 0.0,
             'status' => 'Belum Bayar',
             'latest_payment' => null,
+            'latest_rejected_payment' => null,
         ];
 
         if ($transaction !== null) {
@@ -48,6 +50,19 @@ class TransactionLookupController extends Controller
             $pendingAmount = $transaction->pending_verification_amount;
             $submittableAmount = $transaction->submittable_amount;
             $paymentStatus = $transaction->payment_status;
+
+            $latestVerificationPayment = $transaction->payments
+                ->filter(fn ($p) => in_array($p->verification_status, ['Menunggu Verifikasi', 'Terverifikasi', 'Ditolak'], true))
+                ->sortByDesc('id')
+                ->first();
+
+            $latestRejectedPayment = ($transaction->status !== TransactionStatus::Dibatalkan
+                && $submittableAmount > 0
+                && $pendingAmount <= 0
+                && $latestVerificationPayment?->verification_status === 'Ditolak'
+                && filled($latestVerificationPayment->verification_notes))
+                ? $latestVerificationPayment
+                : null;
 
             $paymentSummary = [
                 'total_paid' => $totalPaid,
@@ -58,6 +73,7 @@ class TransactionLookupController extends Controller
                 'latest_payment' => $transaction->payments
                     ->filter(fn ($p) => $p->verification_status === 'Terverifikasi' || $p->method === 'Tunai')
                     ->last(),
+                'latest_rejected_payment' => $latestRejectedPayment,
             ];
 
             if ($transaction->customer?->name) {

@@ -259,6 +259,7 @@
                         class="mt-5 space-y-4"
                         x-data="{
                             submitting: false,
+                            statusValue: @js(old('status', $complaint->status)),
                             submitWithShortcut(event) {
                                 if (event.isComposing || this.submitting) {
                                     return;
@@ -280,6 +281,7 @@
                             <select
                                 id="status"
                                 name="status"
+                                x-model="statusValue"
                                 required
                                 @error('status')
                                     aria-invalid="true"
@@ -306,11 +308,13 @@
                         <div>
                             <label for="response" class="block text-sm font-semibold text-slate-700">
                                 Tanggapan / Solusi untuk Pelanggan
+                                <span x-show="statusValue === 'Selesai'" x-cloak class="text-rose-600" aria-hidden="true">*</span>
                             </label>
                             <textarea
                                 id="response"
                                 name="response"
                                 rows="6"
+                                :required="statusValue === 'Selesai'"
                                 @keydown.ctrl.enter="submitWithShortcut($event)"
                                 @keydown.meta.enter="submitWithShortcut($event)"
                                 aria-describedby="{{ $errors->has('response') ? 'response-help response-error' : 'response-help' }}"
@@ -321,10 +325,10 @@
                                 class="mt-1.5 block w-full resize-y rounded-xl border border-slate-200 p-3 text-base text-slate-800 transition placeholder:text-slate-500 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-500/20 sm:text-sm"
                             >{{ old('response', $complaint->response) }}</textarea>
                             <p id="response-help" class="mt-1.5 text-xs text-slate-500">
-                                Tanggapan dibaca langsung oleh pelanggan di dashboard mereka. Tekan Ctrl+Enter untuk langsung menyimpan.
+                                Tanggapan dibaca langsung oleh pelanggan di dashboard mereka (wajib diisi saat status Selesai). Tekan Ctrl+Enter untuk langsung menyimpan.
                             </p>
                             @error('response')
-                                <p id="response-error" class="mt-1 text-sm font-medium text-rose-700">{{ $message }}</p>
+                                <p id="response-error" role="alert" class="mt-1 text-sm font-medium text-rose-700">{{ $message }}</p>
                             @enderror
                         </div>
 
