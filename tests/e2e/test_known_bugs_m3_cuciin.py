@@ -1,5 +1,6 @@
 from pathlib import Path
 import time
+from urllib.parse import urljoin
 import uuid
 
 from playwright.sync_api import Page, expect
@@ -8,20 +9,15 @@ import pytest
 from tests.e2e.conftest import BASE_URL, E2eDbFactory
 
 """
-REGRESI BUG TERBUKA M3 (xfail Guard): BUG-03, BUG-05, BUG-06, BUG-07, BUG-08, BUG-11, BUG-12
-Sumber: docs/qa_bug_tracker_minggu_13.md (BUG-09 sudah fixed & dipromosikan ke test_landing_and_lookup_cuciin.py)
+REGRESI DEFECT TERTUTUP M3 (Closed): BUG-03, BUG-05, BUG-06, BUG-07, BUG-08, BUG-11, BUG-12
+Sumber: TESTING_REPORT & docs/qa_bug_tracker_minggu_13.md
 
-Seluruh test di berkas ini bertanda @pytest.mark.bug_open dan @pytest.mark.xfail(strict=False).
-Selama bug belum diperbaiki hasilnya XFAIL; saat PR perbaikan di-merge, test otomatis naik ke XPASS
-dan siap dipromosikan ke suite regresi wajib tanpa flag xfail.
+Ketujuh kasus ini sebelumnya menjadi guard xfail/bug_open, telah terverifikasi XPASS pasca-perbaikan,
+dan resmi dipromosikan menjadi suite regresi aktif tanpa flag xfail.
 """
 
 
-@pytest.mark.bug_open
-@pytest.mark.xfail(
-    strict=False,
-    reason="BUG-03 (Reopened): Foto komplain masih disimpan di disk public tanpa Gate::authorize().",
-)
+@pytest.mark.complaint
 def test_bug03_foto_komplain_tidak_boleh_bisa_diakses_guest_secara_publik(
     guest_page: Page,
     make_logged_in_page,
@@ -49,15 +45,11 @@ def test_bug03_foto_komplain_tidak_boleh_bisa_diakses_guest_secara_publik(
     assert "/storage/" not in photo_href, (
         "Foto komplain masih diekspos lewat URL disk publik /storage/."
     )
-    guest_resp = guest_page.context.request.get(photo_href, max_redirects=0)
+    guest_resp = guest_page.context.request.get(urljoin(BASE_URL, photo_href), max_redirects=0)
     assert guest_resp.status in (302, 401, 403)
 
 
-@pytest.mark.bug_open
-@pytest.mark.xfail(
-    strict=False,
-    reason="BUG-05: Header transaksi lunas masih memunculkan tombol Tandai Diambil saat status Diterima.",
-)
+@pytest.mark.lifecycle
 def test_bug05_transaksi_lunas_diterima_tidak_boleh_langsung_tampilkan_tombol_tandai_diambil(
     staff_page: Page,
     e2e_db: E2eDbFactory,
@@ -74,11 +66,7 @@ def test_bug05_transaksi_lunas_diterima_tidak_boleh_langsung_tampilkan_tombol_ta
     expect(staff_page.get_by_role("button", name="Tandai Diambil")).to_be_hidden()
 
 
-@pytest.mark.bug_open
-@pytest.mark.xfail(
-    strict=False,
-    reason="BUG-06: RegisterRequest masih meloloskan nomor HP 4 digit ('0681').",
-)
+@pytest.mark.auth
 def test_bug06_registrasi_menolak_nomor_telepon_4_digit(
     guest_page: Page,
     e2e_db: E2eDbFactory,
@@ -100,11 +88,7 @@ def test_bug06_registrasi_menolak_nomor_telepon_4_digit(
     expect(guest_page).to_have_url(f"{BASE_URL}/register")
 
 
-@pytest.mark.bug_open
-@pytest.mark.xfail(
-    strict=False,
-    reason="BUG-07: Modal layanan memakai min='1' step='100' & min='0.1' step='0.5' sehingga 10000 & 26 mismatch.",
-)
+@pytest.mark.admin
 def test_bug07_form_layanan_menerima_harga_10000_dan_minimum_order_26(admin_page: Page):
     """BUG-07: Input tarif 10000 dan order minimum 26 harus lolos HTML5 checkValidity()."""
     admin_page.goto(f"{BASE_URL}/admin/services")
@@ -121,11 +105,7 @@ def test_bug07_form_layanan_menerima_harga_10000_dan_minimum_order_26(admin_page
     assert min_order_valid is True
 
 
-@pytest.mark.bug_open
-@pytest.mark.xfail(
-    strict=False,
-    reason="BUG-08: TransactionCalculator & POS mengabaikan minimum_order layanan.",
-)
+@pytest.mark.pos
 def test_bug08_pos_menerapkan_batas_minimum_order_saat_berat_di_bawah_minimum(
     staff_page: Page,
     e2e_db: E2eDbFactory,
@@ -141,18 +121,14 @@ def test_bug08_pos_menerapkan_batas_minimum_order_saat_berat_di_bawah_minimum(
 
     staff_page.goto(f"{BASE_URL}/staff/transactions/create")
     staff_page.locator("#customer_id").select_option(str(cust["customer_id"]))
-    staff_page.locator("#service_id").select_option(str(svc["service_id"]))
-    staff_page.locator("#weight").fill("1")
+    staff_page.locator('select[name="items[0][service_id]"]').select_option(str(svc["service_id"]))
+    staff_page.locator('input[name="items[0][weight]"]').fill("1")
     staff_page.locator("#btn-submit-transaction").click()
 
     expect(staff_page.locator("body")).to_contain_text("Rp 30.000")
 
 
-@pytest.mark.bug_open
-@pytest.mark.xfail(
-    strict=False,
-    reason="BUG-11: RecordPayment.php auto-set Terverifikasi untuk non-tunai POS tanpa antrean verifikasi.",
-)
+@pytest.mark.payment
 def test_bug11_pembayaran_non_tunai_pos_dapat_masuk_antrean_verifikasi(
     staff_page: Page,
     e2e_db: E2eDbFactory,
@@ -165,10 +141,10 @@ def test_bug11_pembayaran_non_tunai_pos_dapat_masuk_antrean_verifikasi(
 
     staff_page.goto(f"{BASE_URL}/staff/transactions/create")
     staff_page.locator("#customer_id").select_option(str(cust["customer_id"]))
-    staff_page.locator("#service_id").select_option(str(svc["id"]))
-    staff_page.locator("#weight").fill("2")
+    staff_page.locator('select[name="items[0][service_id]"]').select_option(str(svc["id"]))
+    staff_page.locator('input[name="items[0][weight]"]').fill("2")
     staff_page.get_by_role("button", name="Bayar Lunas").click()
-    staff_page.locator('input[name="payment_method"][value="Transfer"]').check(force=True)
+    staff_page.locator("label", has_text="Transfer").click()
     staff_page.locator("#payment-proof").set_input_files(str(sample_png_path))
     staff_page.locator("#btn-submit-transaction").click()
 
@@ -179,11 +155,7 @@ def test_bug11_pembayaran_non_tunai_pos_dapat_masuk_antrean_verifikasi(
     expect(staff_page.locator("tbody tr", has_text=trx_code)).to_be_visible()
 
 
-@pytest.mark.bug_open
-@pytest.mark.xfail(
-    strict=False,
-    reason="BUG-12: Kalkulator estimasi landing page masih hardcoded array layanan statis.",
-)
+@pytest.mark.smoke
 def test_bug12_kalkulator_landing_page_sinkron_dengan_layanan_database(
     guest_page: Page,
     e2e_db: E2eDbFactory,

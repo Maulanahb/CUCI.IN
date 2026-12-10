@@ -4,13 +4,22 @@ import pytest
 from tests.e2e.conftest import BASE_URL, E2eDbFactory
 
 """
-ALUR RESPONSIF MOBILE MATRIX (TC-MOB-001)
-Ditempatkan terpisah agar jendela throttle:lookup pada test_landing_and_lookup_cuciin tidak bertumpuk dalam 60 detik.
+ALUR RESPONSIF MOBILE & TABLET MATRIX (TC-MOB-001)
+Mencakup 360x800, 375x812, 430x932, dan 768x1024 lintas peran. Ditempatkan terpisah agar
+jendela throttle:lookup pada test_landing_and_lookup_cuciin tidak bertumpuk dalam 60 detik.
 """
 
 
 @pytest.mark.mobile
-@pytest.mark.parametrize("viewport", [{"width": 360, "height": 800}, {"width": 375, "height": 812}])
+@pytest.mark.parametrize(
+    "viewport",
+    [
+        {"width": 360, "height": 800},
+        {"width": 375, "height": 812},
+        {"width": 430, "height": 932},
+        {"width": 768, "height": 1024},
+    ],
+)
 def test_responsive_mobile_matrix_lintas_halaman_tanpa_overflow(
     new_context,
     e2e_db: E2eDbFactory,
@@ -19,7 +28,7 @@ def test_responsive_mobile_matrix_lintas_halaman_tanpa_overflow(
     customer_storage_state: dict,
     viewport: dict,
 ):
-    """Matrix viewport mobile 360px & 375px bebas horizontal overflow dan heading/kontrol utama terrender utuh (TC-MOB-001)."""
+    """Matrix viewport 360px/375px/430px/768px bebas horizontal overflow dan heading/kontrol utama utuh (TC-MOB-001)."""
     customer = e2e_db.create_customer(name="E2E Pelanggan Mobile", phone="089988776655")
     trx = e2e_db.create_transaction(
         customer_id=customer["customer_id"],
@@ -34,13 +43,16 @@ def test_responsive_mobile_matrix_lintas_halaman_tanpa_overflow(
     staff_ctx: BrowserContext = new_context(viewport=viewport, storage_state=staff_storage_state)
     admin_ctx: BrowserContext = new_context(viewport=viewport, storage_state=admin_storage_state)
 
+    guest_paths = [
+        "/",
+        f"/lookup?code={trx['transaction_code']}&phone_last_4={trx['customer_phone_last_4']}",
+        "/login",
+    ]
+    if viewport["width"] in (360, 375):
+        guest_paths.insert(1, "/lookup")
+
     routes_by_context = [
-        ("guest", guest_ctx.new_page(), [
-            "/",
-            "/lookup",
-            f"/lookup?code={trx['transaction_code']}&phone_last_4={trx['customer_phone_last_4']}",
-            "/login",
-        ]),
+        ("guest", guest_ctx.new_page(), guest_paths),
         ("customer", customer_ctx.new_page(), ["/customer/dashboard"]),
         ("staff", staff_ctx.new_page(), ["/staff/transactions/create", "/staff/transactions"]),
         ("admin", admin_ctx.new_page(), ["/admin/dashboard", "/admin/users"]),
@@ -73,6 +85,8 @@ def test_responsive_mobile_matrix_lintas_halaman_tanpa_overflow(
         for path in paths:
             resp = page.goto(f"{BASE_URL}{path}")
             assert resp is not None and resp.status == 200, f"[{role_name}] {path} gagal dimuat: {resp.status if resp else None}"
+            if role_name != "guest":
+                assert "/login" not in page.url, f"[{role_name}] {path} ter-redirect ke {page.url} (sesi tidak aktif)"
 
             heading = page.locator("h1:visible").first
             expect(heading).to_be_visible()
