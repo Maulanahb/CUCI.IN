@@ -29,9 +29,11 @@ def test_pembayaran_kurang_ditolak_tiga_lapisan(staff_page: Page, transaksi_belu
     staff_page.get_by_role("button", name="Catat Pembayaran").first.click()
     modal = staff_page.locator("#payment-modal")
     expect(modal).to_be_visible()
+    expect(modal.locator("#payment-amount")).to_be_focused()
 
     modal.locator("#payment-amount").fill("50000")
     modal.locator("#cash-received").fill("30000")
+    expect(modal.locator("#cash-received")).to_have_value("30000")
 
     expect(modal.locator("#cash-help")).to_contain_text("Kurang Rp 20.000")
     submit_btn = modal.get_by_role("button", name="Konfirmasi & Simpan")
@@ -76,9 +78,11 @@ def test_pembayaran_kurang_ditolak_tiga_lapisan(staff_page: Page, transaksi_belu
     staff_page.get_by_role("button", name="Catat Pembayaran").first.click()
     modal_pelunasan = staff_page.locator("#payment-modal")
     expect(modal_pelunasan).to_be_visible()
+    expect(modal_pelunasan.locator("#payment-amount")).to_be_focused()
 
     modal_pelunasan.locator("#payment-amount").fill("30000")
     modal_pelunasan.locator("#cash-received").fill("50000")
+    expect(modal_pelunasan.locator("#cash-received")).to_have_value("50000")
     expect(modal_pelunasan.locator("#cash-help")).to_contain_text("Kembalian Rp 20.000")
     modal_pelunasan.get_by_role("button", name="Konfirmasi & Simpan").click()
 

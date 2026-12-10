@@ -20,13 +20,13 @@ def test_landing_page_desktop_dan_kalkulator_tarif(guest_page: Page):
     estimasi = guest_page.locator("#estimasi")
     expect(estimasi).to_be_visible()
 
-    # Pilih paket Kilat Express 24 Jam (Rp 10.000/kg) dan geser slider ke indeks 2 (10 kg)
-    estimasi.get_by_role("button", name="Kilat Express 24 Jam").click()
+    # Pilih paket Cuci Express (Rp 15.000/kg, 6 Jam) dan geser slider ke indeks 2 (10 kg)
+    estimasi.locator("button", has_text="Cuci Express").first.click()
     estimasi.locator('input[type="range"]').fill("2")
 
-    expect(estimasi).to_contain_text("Cuci Kilat Express 24 Jam")
-    expect(estimasi).to_contain_text("Rp 100.000")
-    expect(estimasi).to_contain_text("24 Jam")
+    expect(estimasi).to_contain_text("Cuci Express")
+    expect(estimasi).to_contain_text("Rp 150.000")
+    expect(estimasi).to_contain_text("6 Jam")
 
 
 @pytest.mark.mobile
