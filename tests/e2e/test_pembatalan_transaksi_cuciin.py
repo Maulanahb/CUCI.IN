@@ -42,9 +42,9 @@ def test_siklus_status_normal_hingga_diambil_dan_terkunci_terminal(
     staff_page.get_by_role("button", name="Majukan ke Selesai").click()
     expect(staff_page.locator("body")).to_contain_text("Selesai")
 
-    # 3. Selesai -> Diambil
-    accept_next_dialog(staff_page, "Diambil")
+    # 3. Selesai -> Diambil (memakai modal konfirmasi UI showPickupConfirm)
     staff_page.get_by_role("button", name="Majukan ke Diambil").click()
+    staff_page.get_by_role("button", name="Ya, Tandai Diambil").click()
     expect(staff_page.locator("body")).to_contain_text("Transaksi Telah Selesai & Cucian Diambil")
     expect(staff_page.locator("#status")).to_be_hidden()
 
@@ -125,18 +125,32 @@ def test_pembatalan_transaksi_diterima_berhasil(
 @pytest.mark.lifecycle
 def test_pembatalan_tanpa_alasan_ditolak_validasi_server(
     staff_page: Page,
+    transaksi_baru_diterima: dict,
     transaksi_sedang_diproses: dict,
 ):
-    """Server wajib menolak permintaan pembatalan apabila notes/alasan pembatalan dikosongkan."""
-    detail_url = f"{BASE_URL}/staff/transactions/{transaksi_sedang_diproses['transaction_id']}"
-    staff_page.goto(detail_url)
-
+    """Server wajib menolak pembatalan tanpa alasan pada status Diterima dan menolak pembatalan status Diproses (BUG-34)."""
+    # 1. Pembatalan status Diproses wajib ditolak oleh server meskipun via request langsung
+    staff_page.goto(f"{BASE_URL}/staff/transactions/{transaksi_sedang_diproses['transaction_id']}")
     csrf = staff_page.locator('meta[name="csrf-token"]').get_attribute("content")
     assert csrf is not None
-    resp = staff_page.context.request.post(
+
+    resp_diproses = staff_page.context.request.post(
         f"{BASE_URL}/staff/transactions/{transaksi_sedang_diproses['transaction_id']}/status",
         headers={"Accept": "application/json", "X-CSRF-TOKEN": csrf},
+        form={"_method": "PATCH", "status": "Dibatalkan", "notes": "Coba batalkan saat diproses"},
+    )
+    assert resp_diproses.status == 422
+    assert "Pembatalan hanya diizinkan pada status Diterima" in resp_diproses.text()
+
+    # 2. Pembatalan status Diterima tanpa catatan/alasan wajib ditolak validasi server
+    staff_page.goto(f"{BASE_URL}/staff/transactions/{transaksi_baru_diterima['transaction_id']}")
+    csrf_diterima = staff_page.locator('meta[name="csrf-token"]').get_attribute("content")
+    assert csrf_diterima is not None
+
+    resp_empty_notes = staff_page.context.request.post(
+        f"{BASE_URL}/staff/transactions/{transaksi_baru_diterima['transaction_id']}/status",
+        headers={"Accept": "application/json", "X-CSRF-TOKEN": csrf_diterima},
         form={"_method": "PATCH", "status": "Dibatalkan", "notes": ""},
     )
-    assert resp.status == 422
-    assert "Alasan pembatalan wajib diisi" in resp.text()
+    assert resp_empty_notes.status == 422
+    assert "Alasan pembatalan wajib diisi" in resp_empty_notes.text()

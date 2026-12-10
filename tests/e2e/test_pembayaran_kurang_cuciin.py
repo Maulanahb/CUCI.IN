@@ -29,9 +29,11 @@ def test_pembayaran_kurang_ditolak_tiga_lapisan(staff_page: Page, transaksi_belu
     staff_page.get_by_role("button", name="Catat Pembayaran").first.click()
     modal = staff_page.locator("#payment-modal")
     expect(modal).to_be_visible()
+    expect(modal.locator("#payment-amount")).to_be_focused()
 
     modal.locator("#payment-amount").fill("50000")
     modal.locator("#cash-received").fill("30000")
+    expect(modal.locator("#cash-received")).to_have_value("30000")
 
     expect(modal.locator("#cash-help")).to_contain_text("Kurang Rp 20.000")
     submit_btn = modal.get_by_role("button", name="Konfirmasi & Simpan")
@@ -50,10 +52,25 @@ def test_pembayaran_kurang_ditolak_tiga_lapisan(staff_page: Page, transaksi_belu
     expect(staff_page.locator("body")).to_contain_text("DP")
     expect(staff_page.locator("body")).to_contain_text("Rp 30.000")
 
-    # Coba ubah status ke 'Diambil' sebelum lunas -> harus ditolak server
-    staff_page.locator("#status").select_option("Diambil")
-    staff_page.get_by_role("button", name="Perbarui Status").click()
-    expect(staff_page.locator("body")).to_contain_text("pembayaran belum lunas")
+    # Majukan Diterima -> Diproses -> Selesai terlebih dahulu agar tersisa guard pelunasan (BUG-05)
+    staff_page.get_by_role("button", name="Majukan ke Diproses").click()
+    expect(staff_page.locator("body")).to_contain_text("Diproses")
+    staff_page.get_by_role("button", name="Majukan ke Selesai").click()
+    expect(staff_page.locator("body")).to_contain_text("Selesai")
+
+    # UI mengunci opsi Diambil sampai pembayaran lunas, dan request langsung wajib ditolak 422 oleh server
+    expect(staff_page.locator('#status option[value="Diambil"]')).to_be_disabled()
+    expect(staff_page.locator("body")).to_contain_text("Lunasi sisa tagihan terlebih dahulu")
+
+    csrf = staff_page.locator('meta[name="csrf-token"]').get_attribute("content")
+    assert csrf is not None
+    resp = staff_page.context.request.post(
+        f"{BASE_URL}/staff/transactions/{transaksi_belum_lunas['transaction_id']}/status",
+        headers={"Accept": "application/json", "X-CSRF-TOKEN": csrf},
+        form={"_method": "PATCH", "status": "Diambil"},
+    )
+    assert resp.status == 422
+    assert "pembayaran belum lunas" in resp.text()
 
     # ==========================================================================
     # LAPISAN 3: Pelunasan Sisa Rp 30.000 (Uang Diterima Rp 50.000, Kembali Rp 20.000) & Reload Persistence
@@ -61,9 +78,11 @@ def test_pembayaran_kurang_ditolak_tiga_lapisan(staff_page: Page, transaksi_belu
     staff_page.get_by_role("button", name="Catat Pembayaran").first.click()
     modal_pelunasan = staff_page.locator("#payment-modal")
     expect(modal_pelunasan).to_be_visible()
+    expect(modal_pelunasan.locator("#payment-amount")).to_be_focused()
 
     modal_pelunasan.locator("#payment-amount").fill("30000")
     modal_pelunasan.locator("#cash-received").fill("50000")
+    expect(modal_pelunasan.locator("#cash-received")).to_have_value("50000")
     expect(modal_pelunasan.locator("#cash-help")).to_contain_text("Kembalian Rp 20.000")
     modal_pelunasan.get_by_role("button", name="Konfirmasi & Simpan").click()
 
