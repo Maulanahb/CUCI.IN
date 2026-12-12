@@ -21,6 +21,7 @@ class CustomerController extends Controller
     {
         $search = trim((string) $request->input('q', ''));
         $statusFilter = (string) $request->input('status', 'all');
+        $statusFilter = $statusFilter === 'ready' ? 'completed' : $statusFilter;
         $selectedId = $request->input('customer_id');
         $routePrefix = $request->routeIs('admin.*') ? 'admin' : 'staff';
 
@@ -33,11 +34,8 @@ class CustomerController extends Controller
             'processing' => Customer::whereHas('transactions', function (Builder $query) {
                 $query->whereIn('status', ['Diterima', 'Diproses']);
             })->count(),
-            'ready' => Customer::whereHas('transactions', function (Builder $query) {
-                $query->where('status', 'Selesai');
-            })->count(),
             'completed' => Customer::whereHas('transactions', function (Builder $query) {
-                $query->where('status', 'Diambil');
+                $query->whereIn('status', ['Selesai', 'Diambil']);
             })->count(),
         ];
 
@@ -67,13 +65,9 @@ class CustomerController extends Controller
             $customersQuery->whereHas('transactions', function (Builder $query) {
                 $query->whereIn('status', ['Diterima', 'Diproses']);
             });
-        } elseif ($statusFilter === 'ready') {
-            $customersQuery->whereHas('transactions', function (Builder $query) {
-                $query->where('status', 'Selesai');
-            });
         } elseif ($statusFilter === 'completed') {
             $customersQuery->whereHas('transactions', function (Builder $query) {
-                $query->where('status', 'Diambil');
+                $query->whereIn('status', ['Selesai', 'Diambil']);
             });
         }
 

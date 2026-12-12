@@ -31,7 +31,7 @@
                 <div class="flex flex-wrap items-center gap-2.5">
                     <x-ui.button :href="route('admin.transactions.create')" size="md">
                         <x-lucide-plus class="size-4" aria-hidden="true" />
-                        <span>Transaksi Baru</span>
+                        <span>Kasir POS</span>
                         <kbd class="hidden rounded-md border border-brand-500/40 bg-brand-800/80 px-1.5 py-0.5 font-mono text-xs font-bold text-white sm:inline">F2</kbd>
                     </x-ui.button>
                     <x-ui.button :href="route('admin.services.index')" variant="secondary" size="md">
@@ -294,6 +294,9 @@
                 >
                     <div class="relative w-full rounded-2xl border border-slate-100 bg-slate-50/50 p-3 pt-4 sm:p-4 sm:pt-5">
                         {{-- SVG Canvas --}}
+                        @if ($weeklyTotal == 0)
+                            <p class="grid h-52 place-items-center text-center text-sm text-slate-600">Belum ada pembayaran sah 7 hari terakhir.</p>
+                        @else
                         <svg viewBox="0 0 700 250" class="h-52 w-full overflow-visible sm:h-60" preserveAspectRatio="none" role="img" aria-labelledby="revenue-chart-title">
                             <title id="revenue-chart-title">Grafik pemasukan 7 hari terakhir, total Rp {{ number_format($weeklyTotal ?? 0, 0, ',', '.') }}</title>
                             <defs>
@@ -394,6 +397,7 @@
                                 class="fill-brand-700 stroke-white stroke-2"
                             />
                         </svg>
+                        @endif
 
                         {{-- Floating Tooltip Box --}}
                         <div
@@ -589,10 +593,7 @@
 
             <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
                 {{-- Diterima --}}
-                <a
-                    href="{{ route('admin.transactions.index', ['status' => 'Diterima']) }}"
-                    class="block rounded-xl border border-sky-100 bg-sky-50/50 p-4 transition hover:border-sky-300 hover:bg-sky-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
-                >
+                <div class="block rounded-xl border border-sky-100 bg-sky-50/50 p-4">
                     <div class="flex items-center justify-between gap-2">
                         <span class="text-xs font-semibold text-sky-800">Diterima</span>
                         <span class="inline-flex size-2 rounded-full bg-sky-500" aria-hidden="true"></span>
@@ -602,15 +603,12 @@
                         <x-lucide-inbox class="size-4 text-sky-600" aria-hidden="true" />
                     </div>
                     <p class="mt-1 text-xs text-sky-700">Antrean masuk baru</p>
-                </a>
+                </div>
 
                 {{-- Diproses --}}
-                <a
-                    href="{{ route('admin.transactions.index', ['status' => 'Diproses']) }}"
-                    class="block rounded-xl border border-amber-100 bg-amber-50/50 p-4 transition hover:border-amber-300 hover:bg-amber-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
-                >
+                <div class="block rounded-xl border border-amber-100 bg-amber-50/50 p-4">
                     <div class="flex items-center justify-between gap-2">
-                        <span class="text-xs font-semibold text-amber-800">Diproses</span>
+                        <span class="text-xs font-semibold text-amber-800">Sedang Diproses</span>
                         <span class="inline-flex size-2 rounded-full bg-amber-500" aria-hidden="true"></span>
                     </div>
                     <div class="mt-2 flex items-baseline justify-between gap-2">
@@ -618,13 +616,10 @@
                         <x-lucide-refresh-cw class="size-4 text-amber-600" aria-hidden="true" />
                     </div>
                     <p class="mt-1 text-xs text-amber-700">Sedang dicuci &amp; disetrika</p>
-                </a>
+                </div>
 
                 {{-- Selesai --}}
-                <a
-                    href="{{ route('admin.transactions.index', ['status' => 'Selesai']) }}"
-                    class="block rounded-xl border border-emerald-100 bg-emerald-50/50 p-4 transition hover:border-emerald-300 hover:bg-emerald-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
-                >
+                <div class="block rounded-xl border border-emerald-100 bg-emerald-50/50 p-4">
                     <div class="flex items-center justify-between gap-2">
                         <span class="text-xs font-semibold text-emerald-800">Selesai</span>
                         <span class="inline-flex size-2 rounded-full bg-emerald-500" aria-hidden="true"></span>
@@ -634,13 +629,10 @@
                         <x-lucide-check-circle-2 class="size-4 text-emerald-600" aria-hidden="true" />
                     </div>
                     <p class="mt-1 text-xs text-emerald-700">Siap diambil pelanggan</p>
-                </a>
+                </div>
 
                 {{-- Diambil --}}
-                <a
-                    href="{{ route('admin.transactions.index', ['status' => 'Diambil']) }}"
-                    class="block rounded-xl border border-slate-200 bg-slate-50/80 p-4 transition hover:border-slate-300 hover:bg-slate-100/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
-                >
+                <div class="block rounded-xl border border-slate-200 bg-slate-50/80 p-4">
                     <div class="flex items-center justify-between gap-2">
                         <span class="text-xs font-semibold text-slate-700">Diambil</span>
                         <span class="inline-flex size-2 rounded-full bg-slate-500" aria-hidden="true"></span>
@@ -650,7 +642,7 @@
                         <x-lucide-package-check class="size-4 text-slate-500" aria-hidden="true" />
                     </div>
                     <p class="mt-1 text-xs text-slate-600">Selesai diserahkan</p>
-                </a>
+                </div>
             </div>
         </div>
 

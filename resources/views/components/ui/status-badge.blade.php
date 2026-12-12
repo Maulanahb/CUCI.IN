@@ -20,5 +20,5 @@
 @endphp
 
 <x-ui.badge :tone="$tone" :size="$size" :dot="$dot" :pulse="$pulse" {{ $attributes }}>
-    {{ $value }}
+    {{ $value === 'Diproses' ? 'Sedang Diproses' : $value }}
 </x-ui.badge>

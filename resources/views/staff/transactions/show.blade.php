@@ -1025,7 +1025,7 @@
             @php
                 $steps = [
                     ['id' => 'Diterima', 'number' => 1, 'label' => 'Diterima', 'desc' => 'Antrean Kasir'],
-                    ['id' => 'Diproses', 'number' => 2, 'label' => 'Diproses', 'desc' => 'Cuci & Setrika'],
+                    ['id' => 'Diproses', 'number' => 2, 'label' => 'Sedang Diproses', 'desc' => 'Cuci & Setrika'],
                     ['id' => 'Selesai', 'number' => 3, 'label' => 'Selesai', 'desc' => 'Siap Diambil'],
                     ['id' => 'Diambil', 'number' => 4, 'label' => 'Diambil', 'desc' => 'Diserahkan'],
                 ];
@@ -1129,7 +1129,7 @@
                         <div class="mt-4 flex flex-col gap-3 border-t border-slate-200 pt-3 sm:flex-row sm:items-center sm:justify-between">
                             <div class="flex items-center gap-2 text-sm text-slate-700">
                                 <x-lucide-zap class="size-4 text-amber-500 fill-amber-500 shrink-0" aria-hidden="true" />
-                                <span>Pintasan Cepat: Majukan ke status berikutnya (<strong>{{ $nextStatus }}</strong>)</span>
+                                <span>Pintasan Cepat: Majukan ke status berikutnya (<strong>{{ $nextStatus === 'Diproses' ? 'Sedang Diproses' : $nextStatus }}</strong>)</span>
                             </div>
                             <form
                                 method="POST"
@@ -1139,7 +1139,7 @@
                                 @method('PATCH')
                                 <input type="hidden" name="status" value="{{ $nextStatus }}">
                                 <x-ui.button type="submit" variant="primary" size="sm" class="w-full sm:w-auto inline-flex items-center gap-1.5 cursor-pointer">
-                                    <span>Majukan ke {{ $nextStatus }}</span>
+                                    <span>Majukan ke {{ $nextStatus === 'Diproses' ? 'Sedang Diproses' : $nextStatus }}</span>
                                     <x-lucide-arrow-right class="size-3.5" aria-hidden="true" />
                                 </x-ui.button>
                             </form>
@@ -1230,10 +1230,10 @@
                                     1. Diterima (Antrean Masuk)
                                 </option>
                                 <option value="Diproses" @selected(old('status') === 'Diproses')>
-                                    2. Diproses (Dicuci & Disetrika)
+                                    2. Sedang Diproses (Dicuci & Disetrika)
                                 </option>
                                 <option value="Selesai" @selected(old('status') === 'Selesai')>
-                                    3. Selesai (Siap Diambil)
+                                    3. Selesai
                                 </option>
                                 <option value="Diambil" @selected(old('status') === 'Diambil') @disabled($statusValue !== 'Selesai' || ! $isPaidOff)>
                                     4. Diambil (Diserahkan ke Pelanggan){{ $statusValue !== 'Selesai' ? ' — wajib Selesai dulu' : (! $isPaidOff ? ' — wajib Lunas dulu' : '') }}

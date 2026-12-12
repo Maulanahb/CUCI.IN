@@ -5,65 +5,14 @@
         'Menunggu Verifikasi' => ['label' => 'Menunggu', 'count' => $pendingCount],
         'Terverifikasi' => ['label' => 'Terverifikasi', 'count' => $counts['Terverifikasi'] ?? 0],
         'Ditolak' => ['label' => 'Ditolak', 'count' => $counts['Ditolak'] ?? 0],
+        'Tidak Diperlukan' => ['label' => 'Tanpa Verifikasi', 'count' => $counts['Tidak Diperlukan'] ?? 0],
         'Semua' => ['label' => 'Semua', 'count' => array_sum($counts)],
     ];
 
-    $paymentsPayloadMap = $payments->mapWithKeys(function ($payment) use ($currentRoutePrefix) {
-        $trx = $payment->transaction;
-        $rem = (float) ($trx?->remaining_amount ?? 0);
-        $amt = (float) $payment->amount;
-        $isPending = $payment->isPendingVerification();
-        $exceeds = $isPending && $amt > $rem;
-
-        return [
-            $payment->id => [
-                'id' => $payment->id,
-                'transaction_code' => $trx?->transaction_code ?? '-',
-                'customer_name' => $trx?->customer?->name ?? 'Pelanggan Umum',
-                'customer_phone' => $trx?->customer?->phone ?? '-',
-                'method' => $payment->method ?? 'Transfer',
-                'payment_type' => $payment->payment_type ?? 'Pelunasan',
-                'amount' => $amt,
-                'amount_formatted' => 'Rp ' . number_format($amt, 0, ',', '.'),
-                'total_amount_formatted' => 'Rp ' . number_format((float) ($trx?->total_amount ?? 0), 0, ',', '.'),
-                'remaining_formatted' => 'Rp ' . number_format($rem, 0, ',', '.'),
-                'exceeds_remaining' => $exceeds,
-                'verification_status' => $payment->verification_status,
-                'verification_notes' => $payment->verification_notes ?? '',
-                'is_pending' => $isPending,
-                'paid_at_formatted' => $payment->paid_at ? $payment->paid_at->translatedFormat('d M Y, H:i') . ' WIB' : '-',
-                'proof_url' => $payment->proof_file ? route("{$currentRoutePrefix}.payments.proof", $payment) : null,
-                'verify_url' => route("{$currentRoutePrefix}.payments.verify", $payment),
-                'show_url' => route("{$currentRoutePrefix}.payments.show", $payment),
-                'transaction_show_url' => $trx ? route("{$currentRoutePrefix}.transactions.show", $trx) : null,
-            ],
-        ];
-    })->all();
 @endphp
 
 <x-layouts::app title="Verifikasi Pembayaran">
-    <div
-        class="space-y-6"
-        x-data="{
-            paymentsMap: {{ Js::from($paymentsPayloadMap) }},
-            selectedPayment: null,
-            sheetOpen: false,
-            showReject: false,
-            rejectionNotes: '',
-            isSubmitting: false,
-
-            openPaymentSheet(id) {
-                this.selectedPayment = this.paymentsMap[id] || null;
-                if (!this.selectedPayment) return;
-                this.showReject = false;
-                this.rejectionNotes = '';
-                this.sheetOpen = true;
-            },
-            closePaymentSheet() {
-                this.sheetOpen = false;
-            }
-        }"
-    >
+    <div class="space-y-6">
         <div>
             <h1 class="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Verifikasi Pembayaran</h1>
             <p class="mt-2 text-sm text-slate-600">Cocokkan bukti transfer dan QRIS sebelum menyetujui pembayaran.</p>
@@ -167,18 +116,17 @@
                         </thead>
                         <tbody class="divide-y divide-slate-100">
                             @foreach ($payments as $payment)
-                                <tr class="cursor-pointer transition-colors hover:bg-brand-50/30" @click="openPaymentSheet({{ $payment->id }})">
+                                <tr class="transition-colors hover:bg-brand-50/30">
                                     <td class="whitespace-nowrap px-4 py-3.5 font-mono text-xs tabular-nums text-slate-600">
                                         {{ $payment->paid_at?->format('d M Y, H:i') ?? '-' }}
                                     </td>
                                     <td class="px-4 py-3.5">
-                                        <button
-                                            type="button"
-                                            @click.stop="openPaymentSheet({{ $payment->id }})"
+                                        <a
+                                            href="{{ route($currentRoutePrefix . '.payments.show', $payment) }}"
                                             class="rounded text-left font-mono text-sm font-bold text-brand-700 hover:text-brand-800 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 cursor-pointer"
                                         >
                                             {{ $payment->transaction?->transaction_code ?? '-' }}
-                                        </button>
+                                        </a>
                                         <p class="max-w-[240px] truncate text-xs text-slate-600 sm:text-sm">{{ $payment->transaction?->customer?->name ?? '-' }}</p>
                                     </td>
                                     <td class="whitespace-nowrap px-4 py-3.5 font-semibold text-slate-700">{{ $payment->method }}</td>
@@ -199,19 +147,17 @@
                 <div class="divide-y divide-slate-100 xl:hidden">
                     @foreach ($payments as $payment)
                         <div
-                            class="cursor-pointer space-y-3 p-4 transition-colors hover:bg-brand-50/30 sm:p-5"
-                            @click="openPaymentSheet({{ $payment->id }})"
+                            class="space-y-3 p-4 transition-colors hover:bg-brand-50/30 sm:p-5"
                         >
                             {{-- Baris 1: Kode Nota & Status Verifikasi --}}
                             <div class="flex items-start justify-between gap-2.5">
                                 <div class="min-w-0 flex-1">
-                                    <button
-                                        type="button"
-                                        @click.stop="openPaymentSheet({{ $payment->id }})"
+                                    <a
+                                        href="{{ route($currentRoutePrefix . '.payments.show', $payment) }}"
                                         class="rounded text-left font-mono text-sm font-bold tracking-tight text-brand-700 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 cursor-pointer"
                                     >
                                         {{ $payment->transaction?->transaction_code ?? '-' }}
-                                    </button>
+                                    </a>
                                     <p class="mt-0.5 truncate text-sm font-semibold text-slate-800">
                                         {{ $payment->transaction?->customer?->name ?? 'Pelanggan Umum' }}
                                     </p>
@@ -267,222 +213,6 @@
             @endif
         </div>
 
-        {{-- Slide-Over Sheet Drawer: Verifikasi Pembayaran --}}
-        <x-ui.sheet show="sheetOpen" name="payment-verification" maxWidth="xl">
-            <x-slot:header>
-                <div class="flex w-full min-w-0 items-start justify-between gap-3 pr-1">
-                    <div class="min-w-0">
-                        <div class="flex flex-wrap items-center gap-1.5">
-                            <span id="payment-verification-title" class="font-mono text-base font-bold tracking-tight text-slate-900" x-text="selectedPayment?.transaction_code"></span>
-                            <template x-if="selectedPayment?.verification_status === 'Menunggu Verifikasi'">
-                                <span class="inline-flex items-center rounded-full bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-800 ring-1 ring-inset ring-amber-600/20">
-                                    Menunggu
-                                </span>
-                            </template>
-                            <template x-if="selectedPayment?.verification_status === 'Terverifikasi'">
-                                <span class="inline-flex items-center rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-600/20">
-                                    Terverifikasi
-                                </span>
-                            </template>
-                            <template x-if="selectedPayment?.verification_status === 'Ditolak'">
-                                <span class="inline-flex items-center rounded-full bg-rose-50 px-2 py-0.5 text-xs font-semibold text-rose-700 ring-1 ring-inset ring-rose-600/20">
-                                    Ditolak
-                                </span>
-                            </template>
-                        </div>
-                        <p class="mt-0.5 font-mono text-xs tabular-nums text-slate-500" x-text="'Diunggah: ' + (selectedPayment?.paid_at_formatted || '-')"></p>
-                    </div>
 
-                    <div class="shrink-0 text-right">
-                        <span class="font-mono text-base font-bold tabular-nums text-slate-900" x-text="selectedPayment?.amount_formatted"></span>
-                        <span class="block text-xs text-slate-500" x-text="(selectedPayment?.method || '') + ' (' + (selectedPayment?.payment_type || '') + ')'"></span>
-                    </div>
-                </div>
-            </x-slot:header>
-
-            <div class="space-y-5 text-sm">
-                {{-- 1. Pratinjau Foto Bukti Pembayaran --}}
-                <div class="space-y-3 rounded-2xl border border-slate-200 bg-white p-4">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                        <span class="text-xs font-bold uppercase tracking-wider text-slate-600">Bukti Transfer / Struk QRIS</span>
-                        <template x-if="selectedPayment?.proof_url">
-                            <a
-                                :href="selectedPayment?.proof_url"
-                                target="_blank"
-                                rel="noopener"
-                                class="inline-flex min-h-9 pointer-coarse:min-h-11 items-center gap-1 rounded-lg px-2 text-xs font-semibold text-brand-700 transition hover:bg-brand-50 hover:text-brand-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
-                            >
-                                <x-lucide-zoom-in class="size-3.5" aria-hidden="true" />
-                                <span>Buka Ukuran Penuh</span>
-                            </a>
-                        </template>
-                    </div>
-
-                    <template x-if="selectedPayment?.proof_url">
-                        <div class="overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
-                            <a :href="selectedPayment?.proof_url" target="_blank" rel="noopener" class="block focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-600">
-                                <img
-                                    :src="selectedPayment?.proof_url"
-                                    alt="Foto Bukti Pembayaran"
-                                    width="640"
-                                    height="480"
-                                    loading="lazy"
-                                    class="mx-auto max-h-80 w-full object-contain"
-                                />
-                            </a>
-                        </div>
-                    </template>
-                    <template x-if="!selectedPayment?.proof_url">
-                        <div class="rounded-xl border border-dashed border-slate-300 p-8 text-center text-xs text-slate-500">
-                            Pembayaran ini tidak memiliki berkas bukti digital.
-                        </div>
-                    </template>
-                </div>
-
-                {{-- 2. Ringkasan Tagihan & Pelanggan --}}
-                <div class="space-y-3 rounded-2xl border border-slate-200 bg-slate-50/70 p-4">
-                    <span class="block text-xs font-bold uppercase tracking-wider text-slate-600">Rincian Finansial Nota</span>
-
-                    <div class="grid grid-cols-2 gap-2.5 text-center text-xs">
-                        <div class="rounded-xl border border-slate-200 bg-white p-2.5">
-                            <span class="block font-medium text-slate-500">Total Tagihan</span>
-                            <span class="mt-0.5 block font-mono text-sm font-bold tabular-nums text-slate-900" x-text="selectedPayment?.total_amount_formatted"></span>
-                        </div>
-                        <div class="rounded-xl border border-slate-200 bg-white p-2.5">
-                            <span class="block font-medium text-slate-500">Sisa Tagihan</span>
-                            <span class="mt-0.5 block font-mono text-sm font-bold tabular-nums text-amber-800" x-text="selectedPayment?.remaining_formatted"></span>
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-1 gap-2.5 border-t border-slate-200/80 pt-3 text-xs sm:grid-cols-2">
-                        <div class="min-w-0">
-                            <span class="block text-slate-500">Nama Pelanggan</span>
-                            <span class="mt-0.5 block truncate font-semibold text-slate-900" x-text="selectedPayment?.customer_name"></span>
-                        </div>
-                        <div class="min-w-0">
-                            <span class="block text-slate-500">WhatsApp</span>
-                            <span class="mt-0.5 block font-mono font-semibold tabular-nums text-slate-900" x-text="selectedPayment?.customer_phone"></span>
-                        </div>
-                    </div>
-
-                    <template x-if="selectedPayment?.verification_status === 'Ditolak' && selectedPayment?.verification_notes">
-                        <div class="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-800">
-                            <span class="font-bold">Alasan Penolakan:</span>
-                            <p class="mt-0.5 break-words" x-text="selectedPayment?.verification_notes"></p>
-                        </div>
-                    </template>
-                </div>
-
-                {{-- 3. Keputusan Verifikasi --}}
-                <template x-if="selectedPayment?.is_pending">
-                    <div class="space-y-3.5 rounded-2xl border border-brand-200 bg-brand-50/30 p-4">
-                        <div>
-                            <h3 class="text-sm font-bold tracking-tight text-slate-900">Keputusan Verifikasi Kasir</h3>
-                            <p class="mt-0.5 text-xs text-slate-600">Cocokkan nominal dan mutasi rekening/QRIS sebelum menyetujui.</p>
-                        </div>
-
-                        <template x-if="selectedPayment?.exceeds_remaining">
-                            <div role="alert" class="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
-                                Nominal bukti melebihi sisa tagihan saat ini. Pembayaran ini tidak dapat disetujui. Tolak dan hubungi pelanggan.
-                            </div>
-                        </template>
-
-                        {{-- Tombol Setujui atau Tolak --}}
-                        <div x-show="!showReject" class="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                            <form :action="selectedPayment?.verify_url" method="POST" class="w-full" @submit="isSubmitting = true">
-                                @csrf
-                                @method('PATCH')
-                                <input type="hidden" name="verification_status" value="Terverifikasi">
-                                <button
-                                    type="submit"
-                                    :disabled="selectedPayment?.exceeds_remaining || isSubmitting"
-                                    class="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl bg-brand-700 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-brand-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 disabled:pointer-events-none disabled:opacity-50 cursor-pointer"
-                                >
-                                    <x-lucide-check class="size-4 shrink-0" aria-hidden="true" />
-                                    <span>Setujui Pembayaran</span>
-                                </button>
-                            </form>
-
-                            <button
-                                type="button"
-                                @click="showReject = true"
-                                :disabled="isSubmitting"
-                                class="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl border border-rose-300 bg-rose-50 px-4 py-2.5 text-sm font-bold text-rose-700 transition hover:bg-rose-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600 disabled:pointer-events-none disabled:opacity-50 cursor-pointer"
-                            >
-                                <x-lucide-x class="size-4 shrink-0" aria-hidden="true" />
-                                <span>Tolak Bukti</span>
-                            </button>
-                        </div>
-
-                        {{-- Form Alasan Tolak --}}
-                        <form
-                            x-show="showReject"
-                            x-cloak
-                            :action="selectedPayment?.verify_url"
-                            method="POST"
-                            class="space-y-3"
-                            @submit="isSubmitting = true"
-                        >
-                            @csrf
-                            @method('PATCH')
-                            <input type="hidden" name="verification_status" value="Ditolak">
-
-                            <div>
-                                <label for="drawer_notes" class="mb-1 block text-xs font-bold text-slate-700 sm:text-sm">
-                                    Alasan Penolakan <span class="text-rose-600" aria-hidden="true">*</span>
-                                </label>
-                                <textarea
-                                    id="drawer_notes"
-                                    name="verification_notes"
-                                    x-model="rejectionNotes"
-                                    rows="3"
-                                    required
-                                    placeholder="Contoh: Nominal transfer kurang, foto buram, atau dana belum masuk mutasi."
-                                    class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-base text-slate-900 placeholder:text-slate-500 transition focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-500/20 sm:text-sm"
-                                ></textarea>
-                            </div>
-
-                            <div class="grid grid-cols-2 gap-2">
-                                <button
-                                    type="button"
-                                    @click="showReject = false"
-                                    class="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 cursor-pointer"
-                                >
-                                    Batal
-                                </button>
-                                <button
-                                    type="submit"
-                                    :disabled="isSubmitting"
-                                    class="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-rose-600 px-3 py-2 text-sm font-bold text-white transition hover:bg-rose-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600 disabled:pointer-events-none disabled:opacity-50 cursor-pointer"
-                                >
-                                    Konfirmasi Tolak
-                                </button>
-                            </div>
-                        </form>
-                    </div>
-                </template>
-            </div>
-
-            <x-slot:footer>
-                <div class="flex w-full flex-wrap items-center justify-start gap-3">
-                    <a
-                        :href="selectedPayment?.show_url"
-                        class="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-xs font-semibold text-slate-700 transition hover:text-slate-900 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 sm:text-sm"
-                    >
-                        <x-lucide-external-link class="size-3.5 shrink-0 text-slate-500" aria-hidden="true" />
-                        <span>Halaman Penuh</span>
-                    </a>
-                    <template x-if="selectedPayment?.transaction_show_url">
-                        <a
-                            :href="selectedPayment?.transaction_show_url"
-                            class="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-xs font-semibold text-brand-700 transition hover:text-brand-800 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 sm:text-sm"
-                        >
-                            <x-lucide-receipt class="size-3.5 shrink-0" aria-hidden="true" />
-                            <span>Lihat Nota</span>
-                        </a>
-                    </template>
-                </div>
-            </x-slot:footer>
-        </x-ui.sheet>
     </div>
 </x-layouts::app>

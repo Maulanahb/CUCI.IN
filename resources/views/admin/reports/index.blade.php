@@ -211,7 +211,7 @@
                                 <option value="all">Semua Status</option>
                                 @foreach ($statuses as $status)
                                     <option value="{{ $status->value }}" @selected($filters['status'] === $status->value)>
-                                        {{ $status->value }}
+                                        {{ $status->value === 'Diproses' ? 'Sedang Diproses' : $status->value }}
                                     </option>
                                 @endforeach
                             </select>

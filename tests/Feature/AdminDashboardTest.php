@@ -53,8 +53,18 @@ class AdminDashboardTest extends TestCase
         $this->assertSame(40000.0, $finance['receivables']);
     }
 
+    public function test_empty_revenue_chart_explains_absence_of_payments(): void
+    {
+        $this->actingAs($this->admin)->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertSeeText('Belum ada pembayaran sah 7 hari terakhir.')
+            ->assertDontSee('aria-labelledby="revenue-chart-title"', false);
+    }
+
     public function test_revenue_chart_has_text_alternative(): void
     {
+        $this->payment($this->transaction(100000), 40000, 'Terverifikasi');
+
         $response = $this->actingAs($this->admin)->get(route('admin.dashboard'));
 
         $response->assertOk()
@@ -65,6 +75,8 @@ class AdminDashboardTest extends TestCase
 
     public function test_revenue_chart_svg_avoids_nested_alpine_template_tags_and_renders_solid_non_scaling_line(): void
     {
+        $this->payment($this->transaction(100000), 40000, 'Terverifikasi');
+
         $response = $this->actingAs($this->admin)->get(route('admin.dashboard'));
 
         $response->assertOk();

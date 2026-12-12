@@ -58,7 +58,7 @@
                                 'font-medium text-slate-500' => $isUpcoming,
                             ])
                         >
-                            {{ $step }}
+                            {{ $step === 'Diproses' ? 'Sedang Diproses' : $step }}
                         </span>
                     </li>
                 @endforeach

@@ -104,15 +104,6 @@
                     <x-ui.tab
                         variant="segmented"
                         class="w-full justify-center text-xs sm:w-auto sm:text-sm"
-                        :href="route($currentRoutePrefix . '.customers.index', array_filter(['q' => $search, 'status' => 'ready']))"
-                        :active="$statusFilter === 'ready'"
-                        :badge="$counts['ready']"
-                    >
-                        Siap Diambil
-                    </x-ui.tab>
-                    <x-ui.tab
-                        variant="segmented"
-                        class="w-full justify-center text-xs sm:w-auto sm:text-sm"
                         :href="route($currentRoutePrefix . '.customers.index', array_filter(['q' => $search, 'status' => 'completed']))"
                         :active="$statusFilter === 'completed'"
                         :badge="$counts['completed']"

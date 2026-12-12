@@ -5,40 +5,6 @@
     $routePrefix = request()->routeIs('admin.*') ? 'admin' : 'staff';
     $currentRouteName = request()->route()?->getName() ?? "{$routePrefix}.complaints.index";
 
-    $complaintsPayloadMap = $complaints->mapWithKeys(function ($complaint) use ($routePrefix) {
-        $isOverdue = $complaint->status !== 'Selesai' && $complaint->deadline_at->isPast();
-
-        return [
-            $complaint->id => [
-                'id' => $complaint->id,
-                'complaint_code' => $complaint->complaint_code,
-                'subject' => $complaint->subject,
-                'description' => $complaint->description,
-                'status' => $complaint->status,
-                'deadline_formatted' => $complaint->deadline_at->translatedFormat('d M Y, H:i') . ' WIB',
-                'deadline_human' => $complaint->deadline_at->diffForHumans(),
-                'is_overdue' => $isOverdue,
-                'created_at_formatted' => $complaint->created_at->translatedFormat('d M Y, H:i') . ' WIB',
-                'photo_url' => $complaint->photo_url,
-                'response' => $complaint->response ?? '',
-                'handler_name' => $complaint->handler?->name,
-                'handled_at_formatted' => $complaint->handled_at?->translatedFormat('d M Y, H:i') . ' WIB',
-                'customer_name' => $complaint->transaction?->customer?->name ?? 'Pelanggan Umum',
-                'customer_phone' => $complaint->transaction?->customer?->phone ?? '-',
-                'transaction_code' => $complaint->transaction?->transaction_code ?? '-',
-                'transaction_status' => $complaint->transaction?->status?->value ?? (string) $complaint->transaction?->status,
-                'transaction_details' => $complaint->transaction?->details->map(fn ($d) => [
-                    'name' => $d->service?->name ?? 'Layanan Laundry',
-                    'qty' => str_replace('.', ',', (string) (float) ($d->weight ?? 0)),
-                    'unit' => $d->service?->unit ?? 'kg',
-                ])->values()->all() ?? [],
-                'update_url' => route($routePrefix . '.complaints.update', $complaint),
-                'show_url' => route($routePrefix . '.complaints.show', $complaint),
-                'pos_url' => $complaint->transaction_id ? route($routePrefix . '.transactions.show', $complaint->transaction_id) : null,
-            ],
-        ];
-    })->all();
-
     $statusTabs = [
         '' => ['label' => 'Semua', 'count' => $stats['total']],
         'Menunggu' => ['label' => 'Menunggu', 'count' => $stats['pending']],
@@ -48,40 +14,7 @@
 @endphp
 
 <x-layouts::app title="Kelola Pengaduan Pelanggan">
-    <div
-        class="space-y-6"
-        x-data="{
-            complaintsMap: {{ Js::from($complaintsPayloadMap) }},
-            selectedComplaint: null,
-            sheetOpen: false,
-            statusValue: 'Menunggu',
-            responseValue: '',
-            isSubmitting: false,
-            photoError: false,
-
-            openComplaintSheet(id) {
-                this.selectedComplaint = this.complaintsMap[id] || null;
-                if (!this.selectedComplaint) {
-                    return;
-                }
-                this.statusValue = this.selectedComplaint.status;
-                this.responseValue = this.selectedComplaint.response || '';
-                this.isSubmitting = false;
-                this.photoError = false;
-                this.sheetOpen = true;
-            },
-            closeComplaintSheet() {
-                this.sheetOpen = false;
-            },
-            submitWithShortcut(event) {
-                if (event.isComposing || this.isSubmitting) {
-                    return;
-                }
-                event.preventDefault();
-                event.target.closest('form')?.requestSubmit();
-            }
-        }"
-    >
+    <div class="space-y-6">
         {{-- Header Halaman --}}
         <div>
             <h1 class="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Kelola Pengaduan Pelanggan</h1>
@@ -222,18 +155,17 @@
                                     $isOverdue = $complaint->status !== 'Selesai' && $complaint->deadline_at->isPast();
                                     $rowActionLabel = $complaint->status === 'Selesai' ? 'Lihat' : 'Tindak Lanjuti';
                                 @endphp
-                                <tr class="cursor-pointer transition hover:bg-brand-50/30" @click="openComplaintSheet({{ $complaint->id }})">
+                                <tr class="transition hover:bg-brand-50/30">
                                     <td class="whitespace-nowrap py-4 pl-5 pr-3">
                                         <div class="flex items-center gap-2">
-                                            <button
-                                                type="button"
-                                                @click.stop="openComplaintSheet({{ $complaint->id }})"
+                                            <a
+                                                href="{{ route($routePrefix . '.complaints.show', $complaint) }}"
                                                 aria-label="{{ $rowActionLabel }} pengaduan {{ $complaint->complaint_code }}"
                                                 title="{{ $rowActionLabel }}"
                                                 class="rounded text-left font-mono font-bold text-brand-700 hover:text-brand-800 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 cursor-pointer"
                                             >
                                                 {{ $complaint->complaint_code }}
-                                            </button>
+                                            </a>
                                             @if ($complaint->photo_path)
                                                 <span class="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600" title="Memiliki lampiran foto">
                                                     <x-lucide-camera class="size-3" aria-hidden="true" />
@@ -295,22 +227,20 @@
                             $rowActionLabel = $complaint->status === 'Selesai' ? 'Lihat' : 'Tindak Lanjuti';
                         @endphp
                         <div
-                            class="cursor-pointer space-y-3 p-4 transition-colors hover:bg-brand-50/30 sm:p-5"
-                            @click="openComplaintSheet({{ $complaint->id }})"
+                            class="space-y-3 p-4 transition-colors hover:bg-brand-50/30 sm:p-5"
                         >
                             {{-- Baris 1: Kode Tiket, Lampiran Foto & Badge Status --}}
                             <div class="flex items-start justify-between gap-2.5">
                                 <div class="min-w-0 flex-1">
                                     <div class="flex flex-wrap items-center gap-1.5">
-                                        <button
-                                            type="button"
-                                            @click.stop="openComplaintSheet({{ $complaint->id }})"
+                                        <a
+                                            href="{{ route($routePrefix . '.complaints.show', $complaint) }}"
                                             aria-label="{{ $rowActionLabel }} pengaduan {{ $complaint->complaint_code }}"
                                             title="{{ $rowActionLabel }}"
                                             class="rounded text-left font-mono text-sm font-bold tracking-tight text-brand-700 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 cursor-pointer"
                                         >
                                             {{ $complaint->complaint_code }}
-                                        </button>
+                                        </a>
                                         @if ($complaint->photo_path)
                                             <span class="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600">
                                                 <x-lucide-camera class="size-3" aria-hidden="true" />
@@ -382,235 +312,6 @@
             @endif
         </div>
 
-        {{-- Slide-Over Sheet Drawer: Tindak Lanjut Pengaduan --}}
-        <x-ui.sheet show="sheetOpen" maxWidth="xl">
-            <x-slot:header>
-                <div class="flex w-full flex-wrap items-center justify-between gap-2 pr-2">
-                    <div class="min-w-0">
-                        <div class="flex flex-wrap items-center gap-2">
-                            <span class="font-mono text-base font-bold tracking-tight text-slate-900" x-text="selectedComplaint?.complaint_code"></span>
-                            <template x-if="selectedComplaint?.status === 'Menunggu'">
-                                <span class="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-800 ring-1 ring-inset ring-amber-600/25">
-                                    <span class="size-1.5 rounded-full bg-amber-500"></span>
-                                    Menunggu
-                                </span>
-                            </template>
-                            <template x-if="selectedComplaint?.status === 'Diproses'">
-                                <span class="inline-flex items-center gap-1.5 rounded-full bg-sky-50 px-2 py-0.5 text-xs font-semibold text-sky-700 ring-1 ring-inset ring-sky-700/20">
-                                    <span class="size-1.5 rounded-full bg-sky-500 motion-safe:animate-pulse"></span>
-                                    Sedang Diproses
-                                </span>
-                            </template>
-                            <template x-if="selectedComplaint?.status === 'Selesai'">
-                                <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-600/20">
-                                    <span class="size-1.5 rounded-full bg-emerald-500"></span>
-                                    Selesai
-                                </span>
-                            </template>
-                        </div>
-                        <p class="mt-0.5 text-xs text-slate-500" x-text="'Diajukan: ' + (selectedComplaint?.created_at_formatted || '-')"></p>
-                    </div>
 
-                    <div class="shrink-0 text-right">
-                        <span
-                            class="inline-flex items-center text-xs font-semibold"
-                            :class="selectedComplaint?.is_overdue ? 'text-rose-700' : 'text-slate-600'"
-                            x-text="selectedComplaint?.is_overdue ? 'Melewati SLA' : selectedComplaint?.deadline_human"
-                        ></span>
-                    </div>
-                </div>
-            </x-slot:header>
-
-            <div class="space-y-5 text-sm">
-                {{-- 1. Kartu Detail Keluhan --}}
-                <div class="space-y-3.5 rounded-2xl border border-slate-200 bg-white p-4">
-                    <div>
-                        <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Subjek Keluhan</span>
-                        <h3 class="mt-1 text-base font-bold text-slate-900" x-text="selectedComplaint?.subject"></h3>
-                    </div>
-
-                    <div class="border-t border-slate-100 pt-3">
-                        <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Uraian Masalah / Kendala</span>
-                        <p class="mt-1 whitespace-pre-line leading-relaxed text-slate-700" x-text="selectedComplaint?.description"></p>
-                    </div>
-
-                    {{-- Bukti Foto Lampiran --}}
-                    <template x-if="selectedComplaint?.photo_url">
-                        <div class="border-t border-slate-100 pt-3">
-                            <div class="mb-2 flex items-center justify-between gap-2">
-                                <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Bukti Foto Kendala</span>
-                                <a
-                                    :href="selectedComplaint?.photo_url"
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    class="inline-flex min-h-9 pointer-coarse:min-h-11 items-center gap-1 rounded-lg px-2 text-xs font-semibold text-brand-700 transition hover:bg-brand-50 hover:text-brand-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
-                                >
-                                    <x-lucide-zoom-in class="size-3.5" aria-hidden="true" />
-                                    <span>Lihat Ukuran Penuh</span>
-                                </a>
-                            </div>
-                            <div class="overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
-                                <a x-show="!photoError" :href="selectedComplaint?.photo_url" target="_blank" rel="noopener noreferrer" class="block">
-                                    <img
-                                        :src="selectedComplaint?.photo_url"
-                                        alt="Foto Bukti Komplain"
-                                        x-on:error="photoError = true"
-                                        x-on:load="photoError = false"
-                                        class="mx-auto max-h-72 w-full object-contain"
-                                    >
-                                </a>
-                                <div x-show="photoError" x-cloak class="flex flex-col items-center justify-center gap-2 px-4 py-8 text-center">
-                                    <x-lucide-image-off class="size-6 text-slate-500" aria-hidden="true" />
-                                    <p class="text-xs font-medium text-slate-600">Pratinjau foto tidak dapat dimuat di browser.</p>
-                                    <a
-                                        :href="selectedComplaint?.photo_url"
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        class="inline-flex min-h-9 pointer-coarse:min-h-11 items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-brand-700 transition hover:bg-brand-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
-                                    >
-                                        <span>Buka Berkas Foto</span>
-                                        <x-lucide-external-link class="size-3.5" aria-hidden="true" />
-                                    </a>
-                                </div>
-                            </div>
-                        </div>
-                    </template>
-                </div>
-
-                {{-- 2. Kartu Rincian Transaksi Terkait --}}
-                <div class="space-y-3 rounded-2xl border border-slate-200 bg-slate-50/70 p-4">
-                    <div class="flex items-center justify-between gap-2">
-                        <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Nota Transaksi Terkait</span>
-                        <template x-if="selectedComplaint?.pos_url">
-                            <a
-                                :href="selectedComplaint?.pos_url"
-                                class="inline-flex min-h-9 pointer-coarse:min-h-11 items-center gap-1 rounded-lg px-2 text-xs font-semibold text-brand-700 transition hover:bg-brand-50 hover:text-brand-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
-                            >
-                                <span>Buka Nota POS</span>
-                                <x-lucide-external-link class="size-3.5" aria-hidden="true" />
-                            </a>
-                        </template>
-                    </div>
-
-                    <div class="grid grid-cols-1 gap-2.5 text-xs sm:grid-cols-2">
-                        <div class="rounded-xl border border-slate-200/80 bg-white p-2.5">
-                            <span class="block font-medium text-slate-500">Nomor Nota</span>
-                            <span class="mt-0.5 block font-mono text-sm font-bold text-slate-900" x-text="selectedComplaint?.transaction_code"></span>
-                        </div>
-                        <div class="rounded-xl border border-slate-200/80 bg-white p-2.5">
-                            <span class="block font-medium text-slate-500">Status Cucian</span>
-                            <span class="mt-0.5 block text-sm font-semibold text-slate-800" x-text="selectedComplaint?.transaction_status"></span>
-                        </div>
-                        <div class="min-w-0 rounded-xl border border-slate-200/80 bg-white p-2.5">
-                            <span class="block font-medium text-slate-500">Pelanggan</span>
-                            <span class="mt-0.5 block truncate font-semibold text-slate-900" x-text="selectedComplaint?.customer_name"></span>
-                        </div>
-                        <div class="min-w-0 rounded-xl border border-slate-200/80 bg-white p-2.5">
-                            <span class="block font-medium text-slate-500">No. Telepon / WA</span>
-                            <span class="mt-0.5 block break-all font-mono text-slate-800" x-text="selectedComplaint?.customer_phone"></span>
-                        </div>
-                    </div>
-
-                    <template x-if="selectedComplaint?.transaction_details?.length > 0">
-                        <div class="border-t border-slate-200/80 pt-2.5">
-                            <span class="mb-1.5 block text-xs font-medium text-slate-500">Layanan Cucian:</span>
-                            <div class="space-y-1">
-                                <template x-for="(item, idx) in selectedComplaint?.transaction_details" :key="idx">
-                                    <div class="flex items-center justify-between gap-2 rounded-lg border border-slate-100 bg-white px-2.5 py-1.5 text-xs">
-                                        <span class="min-w-0 truncate font-medium text-slate-800" x-text="item.name"></span>
-                                        <span class="shrink-0 font-mono text-slate-600" x-text="item.qty + ' ' + item.unit"></span>
-                                    </div>
-                                </template>
-                            </div>
-                        </div>
-                    </template>
-                </div>
-
-                {{-- 3. Formulir Tindak Lanjut & Tanggapan --}}
-                <div class="space-y-3.5 rounded-2xl border border-brand-200/80 bg-brand-50/30 p-4">
-                    <div>
-                        <h4
-                            class="text-sm font-bold tracking-tight text-slate-900"
-                            x-text="selectedComplaint?.status === 'Selesai' ? 'Rincian Penanganan &amp; Solusi' : 'Formulir Tindak Lanjut &amp; Solusi'"
-                        >
-                            Formulir Tindak Lanjut &amp; Solusi
-                        </h4>
-                        <p class="mt-0.5 text-xs text-slate-600">Perbarui status dan berikan pesan penjelasan untuk pelanggan.</p>
-                    </div>
-
-                    <form
-                        :action="selectedComplaint?.update_url"
-                        method="POST"
-                        class="space-y-3.5"
-                        @submit="isSubmitting = true"
-                    >
-                        @csrf
-                        @method('PATCH')
-
-                        <div>
-                            <label for="drawer_status" class="mb-1.5 block text-xs font-bold text-slate-700">
-                                Status Penanganan <span class="text-rose-600" aria-hidden="true">*</span>
-                            </label>
-                            <select
-                                id="drawer_status"
-                                name="status"
-                                x-model="statusValue"
-                                required
-                                class="min-h-11 w-full rounded-xl border border-slate-300 bg-white py-2.5 pl-3.5 pr-8 text-base font-semibold text-slate-800 transition focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-500/20 sm:text-sm"
-                            >
-                                <option value="Menunggu">Menunggu Tindak Lanjut</option>
-                                <option value="Diproses">Sedang Diproses</option>
-                                <option value="Selesai">Selesai Ditangani</option>
-                            </select>
-                        </div>
-
-                        <div>
-                            <label for="drawer_response" class="mb-1.5 block text-xs font-bold text-slate-700">
-                                Tanggapan / Solusi untuk Pelanggan
-                                <span x-show="statusValue === 'Selesai'" x-cloak class="text-rose-600" aria-hidden="true">*</span>
-                            </label>
-                            <textarea
-                                id="drawer_response"
-                                name="response"
-                                x-model="responseValue"
-                                :required="statusValue === 'Selesai'"
-                                rows="4"
-                                @keydown.ctrl.enter="submitWithShortcut($event)"
-                                @keydown.meta.enter="submitWithShortcut($event)"
-                                placeholder="Contoh: Kami telah memeriksa pakaian Anda dan akan melakukan pencucian ulang gratis..."
-                                class="w-full resize-y rounded-xl border border-slate-300 bg-white p-3 text-base text-slate-800 transition placeholder:text-slate-500 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-500/20 sm:text-sm"
-                            ></textarea>
-                            <p class="mt-1 text-xs text-slate-500">Tanggapan tampil di dashboard pelanggan (wajib diisi saat status Selesai). Tekan Ctrl+Enter untuk langsung menyimpan.</p>
-                        </div>
-
-                        <x-ui.button
-                            type="submit"
-                            x-bind:disabled="isSubmitting"
-                            class="w-full"
-                        >
-                            <template x-if="isSubmitting">
-                                <x-lucide-loader-2 class="size-4 animate-spin text-white" aria-hidden="true" />
-                            </template>
-                            <template x-if="!isSubmitting">
-                                <x-lucide-send class="size-4 text-white" aria-hidden="true" />
-                            </template>
-                            <span x-text="isSubmitting ? 'Menyimpan...' : (selectedComplaint?.status === 'Selesai' ? 'Simpan Perubahan' : 'Simpan Tindak Lanjut')">Simpan Tindak Lanjut</span>
-                        </x-ui.button>
-                    </form>
-                </div>
-            </div>
-
-            <x-slot:footer>
-                <div class="flex w-full items-center justify-start gap-3">
-                    <a
-                        :href="selectedComplaint?.show_url"
-                        class="inline-flex min-h-10 pointer-coarse:min-h-11 items-center gap-1.5 rounded-lg px-2 text-xs font-semibold text-slate-600 transition hover:text-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
-                    >
-                        <x-lucide-external-link class="size-3.5 text-slate-500" aria-hidden="true" />
-                        <span>Buka Halaman Penuh</span>
-                    </a>
-                </div>
-            </x-slot:footer>
-        </x-ui.sheet>
     </div>
 </x-layouts::app>

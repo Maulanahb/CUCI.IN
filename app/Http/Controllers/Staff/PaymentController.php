@@ -27,7 +27,7 @@ class PaymentController extends Controller
      *
      * @var list<string>
      */
-    private const VERIFICATION_FILTERS = ['Menunggu Verifikasi', 'Terverifikasi', 'Ditolak', 'Semua'];
+    private const VERIFICATION_FILTERS = ['Menunggu Verifikasi', 'Terverifikasi', 'Ditolak', 'Tidak Diperlukan', 'Semua'];
 
     /**
      * Panel verifikasi kasir: daftar pembayaran Transfer/QRIS beserta status verifikasinya.
@@ -121,7 +121,6 @@ class PaymentController extends Controller
     /**
      * Mencatat pembayaran baru dan mengunggah bukti jika diperlukan.
      */
-    
     public function store(
         StorePaymentRequest $request,
         Transaction $transaction
@@ -225,7 +224,6 @@ class PaymentController extends Controller
 
         return redirect()->back()->with('success', $successMessage);
     }
-
 
     /**
      * Memverifikasi (approve) atau menolak (reject) bukti pembayaran non-tunai.

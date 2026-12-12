@@ -169,7 +169,7 @@
                                 href="{{ $transactionRoute }}"
                                 class="inline-flex min-h-9 pointer-coarse:min-h-11 items-center gap-1.5 rounded-lg px-2 text-sm font-semibold text-brand-700 transition hover:bg-brand-50 hover:text-brand-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
                             >
-                                <span>Buka Nota POS</span>
+                                <span>Buka Detail Nota</span>
                                 <x-lucide-external-link class="size-3.5" aria-hidden="true" />
                             </a>
                         @endif

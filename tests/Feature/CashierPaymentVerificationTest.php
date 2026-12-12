@@ -92,8 +92,24 @@ class CashierPaymentVerificationTest extends TestCase
             ->assertSee('Antrean Bukti Pembayaran')
             ->assertSee($this->transaction->transaction_code)
             ->assertSee('Rina Wulandari')
-            ->assertSee('openPaymentSheet('.$this->pendingPayment->id.')', false)
+            ->assertSee(route('staff.payments.show', $this->pendingPayment), false)
+            ->assertDontSee('openPaymentSheet(', false)
             ->assertDontSee('Rp 12.345');
+    }
+
+    public function test_payments_without_verification_have_a_distinct_filter(): void
+    {
+        $payment = Payment::factory()->pendingProof()->create([
+            'transaction_id' => $this->transaction->id,
+            'verification_status' => 'Tidak Diperlukan',
+        ]);
+
+        $this->actingAs($this->staff)
+            ->get(route('staff.payments.index', ['status' => 'Tidak Diperlukan']))
+            ->assertOk()
+            ->assertSeeText('Tanpa Verifikasi')
+            ->assertSee(route('staff.payments.show', $payment), false)
+            ->assertDontSee(route('staff.payments.show', $this->pendingPayment), false);
     }
 
     public function test_rejected_tab_hides_pending_payments(): void
