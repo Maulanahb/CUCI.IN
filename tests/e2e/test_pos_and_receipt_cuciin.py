@@ -212,3 +212,35 @@ def test_pos_bayar_nanti_simpan_nota_belum_bayar_dan_persisten(
     expect(staff_page.locator("body")).to_contain_text(customer["name"])
     expect(staff_page.locator("body")).to_contain_text(customer["phone"])
     expect(staff_page.locator("body")).to_contain_text("Belum Bayar")
+
+@pytest.mark.pos
+def test_pos_quantity_uat(staff_page: Page, e2e_db: E2eDbFactory):
+    suffix = uuid.uuid4().hex[:6]
+    for unit in ("kg", "pcs"):
+        e2e_db.create_service(name=f"UAT {unit} {suffix}", unit=unit, price=10000)
+    staff_page.goto(f"{BASE_URL}/staff/transactions/create")
+    staff_page.get_by_role("button", name=f"Tambah UAT kg {suffix} ke nota").click()
+    kg = staff_page.locator("[data-pos-quantity]").first
+    for raw in ("2,5", "2.5"):
+        kg.fill(raw)
+        kg.blur()
+        expect(kg).to_have_value("2,50")
+        expect(staff_page.get_by_text(re.compile(r"Rp\s*25\.000")).first).to_be_visible()
+    kg.fill("2,345")
+    kg.press("Control+Enter")
+    expect(staff_page.locator("#quantity-error-0")).to_have_text("Kuantitas maksimal dua angka desimal.")
+    for raw in ("", "-1", "0"):
+        kg.fill(raw)
+        kg.blur()
+        expect(staff_page.locator("#quantity-error-0")).to_be_visible()
+        expect(staff_page.get_by_role("button", name=re.compile("Kurangi 0,5", re.I))).to_be_disabled()
+    staff_page.get_by_role("button", name=re.compile("Tambah 0,5", re.I)).click()
+    expect(kg).to_have_value("0,50")
+    staff_page.get_by_role("button", name=f"Tambah UAT pcs {suffix} ke nota").click()
+    pcs = staff_page.locator("[data-pos-quantity]").nth(1)
+    pcs.fill("1,50")
+    pcs.blur()
+    expect(staff_page.locator("#quantity-error-1")).to_have_text("Kuantitas Pcs harus bilangan bulat.")
+    pcs.fill("1")
+    staff_page.get_by_role("button", name="Tambah 1 Pcs", exact=True).click()
+    expect(pcs).to_have_value("2")

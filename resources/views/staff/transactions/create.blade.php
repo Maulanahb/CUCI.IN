@@ -56,7 +56,6 @@
             @endif
             <div class="flex items-center gap-1.5">
                 <kbd class="rounded-md border border-slate-200 bg-slate-100 px-1.5 py-0.5 font-mono text-xs font-bold text-slate-800">Alt+P</kbd>
-                <span class="font-mono text-xs text-slate-500">(F2)</span>
                 <span class="text-slate-700">Pelanggan Baru</span>
             </div>
             <span class="text-slate-500" aria-hidden="true">&middot;</span>
@@ -231,7 +230,7 @@
                                     <template x-if="getItemInCart(service.id)">
                                         <span class="inline-flex items-center gap-1 rounded-lg bg-emerald-100/90 px-2 py-1 font-mono text-xs font-bold tabular-nums text-emerald-800">
                                             <x-lucide-check class="size-3 text-emerald-700" aria-hidden="true" />
-                                            <span x-text="formatWeight(parseWeight(getItemInCart(service.id).weight)) + ' ' + (service.unit || 'kg')"></span>
+                                            <span x-text="formatInputQuantity(getCartQuantityForService(service.id), service.id) + ' ' + (service.unit || 'kg')"></span>
                                         </span>
                                     </template>
                                     <span
@@ -289,7 +288,7 @@
                     target="_self"
                     action="{{ route("{$currentRoutePrefix}.transactions.store") }}"
                     class="overflow-hidden rounded-2xl border border-slate-200 bg-white"
-                    @submit="if (isSubmitting) { $event.preventDefault(); return false; } isSubmitting = true;"
+                    @submit="handleQuantitySubmit($event)"
                 >
                     @csrf
                     <input type="hidden" name="idempotency_key" :value="idempotencyKey">
@@ -321,7 +320,7 @@
                                     id="btn-open-quick-customer"
                                     @click="openCustomerModal()"
                                     class="inline-flex min-h-9 pointer-coarse:min-h-11 items-center gap-1 rounded-lg px-2 text-xs font-bold text-brand-700 transition hover:bg-brand-50 hover:text-brand-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 sm:text-sm cursor-pointer"
-                                    title="Pintasan keyboard: Alt+P atau F2"
+                                    title="Pintasan keyboard: Alt+P"
                                 >
                                     <x-lucide-user-plus class="size-3.5" aria-hidden="true" />
                                     <span>Pelanggan Baru</span>
@@ -437,35 +436,42 @@
                                                 <div class="flex flex-1 items-center overflow-hidden rounded-lg border border-slate-300 bg-white focus-within:border-brand-600 focus-within:ring-2 focus-within:ring-brand-500/20">
                                                     <button
                                                         type="button"
-                                                        @click="stepWeight(index, -0.5)"
-                                                        aria-label="Kurangi berat 0.5 kg"
+                                                        @click="stepWeight(index, -1)"
+                                                        :aria-label="getStepAriaLabel(item.service_id, 'Kurangi')"
+                                                        :disabled="parseWeight(item.weight) <= 0"
                                                         class="inline-flex min-h-11 min-w-11 items-center justify-center text-sm font-bold text-slate-600 transition hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-600 cursor-pointer"
                                                     >
                                                         -
                                                     </button>
                                                     <input
-                                                        type="number"
-                                                        step="0.01"
-                                                        min="0.01"
+                                                        type="text"
                                                         inputmode="decimal"
+                                                        :inputmode="isPieceUnit(item.service_id) ? 'numeric' : 'decimal'"
                                                         :id="index === 0 ? 'weight' : null"
                                                         :name="'items[' + index + '][weight]'"
                                                         :aria-label="'Berat atau kuantitas item #' + (index + 1)"
                                                         x-model="item.weight"
-                                                        :required="Boolean(item.service_id) || parseWeight(item.weight) > 0"
-                                                        placeholder="0.00"
+                                                        data-pos-quantity
+                                                        @blur="item.quantityTouched = true; if (!getItemQuantityError(item)) item.weight = formatInputQuantity(parseWeight(item.weight), item.service_id)"
+                                                        :aria-invalid="(item.quantityTouched || quantitySubmitted) && getItemQuantityError(item) ? 'true' : null"
+                                                        :aria-describedby="(item.quantityTouched || quantitySubmitted) && getItemQuantityError(item) ? 'quantity-error-' + index : null"
+                                                        placeholder="0,00"
                                                         class="min-h-11 w-full border-0 p-1 text-center font-mono text-base font-bold tabular-nums text-slate-900 focus:outline-none sm:text-sm"
                                                     />
                                                     <span class="pr-2 text-xs font-semibold text-slate-500 sm:text-sm" x-text="getItemUnitLabel(item.service_id)"></span>
                                                     <button
                                                         type="button"
-                                                        @click="stepWeight(index, 0.5)"
-                                                        aria-label="Tambah berat 0.5 kg"
+                                                        @click="stepWeight(index, 1)"
+                                                        :aria-label="getStepAriaLabel(item.service_id, 'Tambah')"
                                                         class="inline-flex min-h-11 min-w-11 items-center justify-center text-sm font-bold text-slate-600 transition hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-600 cursor-pointer"
                                                     >
                                                         +
                                                     </button>
                                                 </div>
+
+                                                <p x-show="(item.quantityTouched || quantitySubmitted) && getItemQuantityError(item)" x-cloak
+                                                   :id="'quantity-error-' + index" x-text="getItemQuantityError(item)"
+                                                   aria-live="polite" class="text-xs font-semibold text-rose-700"></p>
 
                                                 {{-- Indikator Minimum Charge (CR-03 / BUG-08) --}}
                                                 <template x-if="isMinimumOrderApplied(item)">
@@ -868,6 +874,7 @@
                 selectedCategory: 'all',
                 searchQuery: '',
                 isSubmitting: false,
+                quantitySubmitted: false,
                 quickCustomerModalOpen: false,
                 items: @json(old('items', [])),
                 servicesList: @json($services),
@@ -941,9 +948,9 @@
                             return;
                         }
 
-                        // Alt+P (tanpa Ctrl/Meta) atau F2 (tanpa modifier) -> Buka Drawer Pelanggan Baru
+                        // Alt+P (tanpa Ctrl/Meta) -> Buka Drawer Pelanggan Baru
                         // Sengaja tidak membajak Ctrl+P / Cmd+P agar fungsi cetak browser tetap normal
-                        if ((noModifier && e.key === 'F2') || (e.altKey && !e.ctrlKey && !e.metaKey && (e.key === 'p' || e.key === 'P'))) {
+                        if ((e.altKey && !e.ctrlKey && !e.metaKey && (e.key === 'p' || e.key === 'P'))) {
                             e.preventDefault();
                             e.stopPropagation();
                             this.openCustomerModal();
@@ -1071,10 +1078,8 @@
                 parseWeight(raw) {
                     if (raw === null || raw === undefined || raw === '') return 0;
                     const str = String(raw).trim();
-                    const normalized = str.includes(',') && !str.includes('.')
-                        ? str.replace(',', '.')
-                        : str.replace(/,/g, '');
-                    const num = parseFloat(normalized);
+                    if (!/^[0-9]+(?:[.,][0-9]+)?$/.test(str)) return 0;
+                    const num = Number(str.replace(',', '.'));
                     if (!Number.isFinite(num) || num <= 0) return 0;
                     return Math.round(num * 100) / 100;
                 },
@@ -1091,9 +1096,9 @@
                     const existingIndex = this.items.findIndex(i => String(i.service_id) === String(service.id));
                     if (existingIndex !== -1) {
                         let currentWeight = this.parseWeight(this.items[existingIndex].weight);
-                        this.items[existingIndex].weight = (Math.round((currentWeight + 1) * 100) / 100).toFixed(2);
+                        this.items[existingIndex].weight = this.formatInputQuantity(currentWeight + 1, service.id);
                     } else {
-                        const initialWeight = Math.max(1, this.getMinimumOrder(service)).toFixed(2);
+                        const initialWeight = this.formatInputQuantity(Math.max(1, this.getMinimumOrder(service)), service.id);
                         const emptyIndex = this.items.findIndex(i => (!i.service_id || i.service_id === '') && this.parseWeight(i.weight) <= 0);
                         if (emptyIndex !== -1) {
                             this.items[emptyIndex].service_id = service.id;
@@ -1112,10 +1117,55 @@
                     this.items.splice(index, 1);
                 },
 
-                stepWeight(index, delta) {
-                    let current = this.parseWeight(this.items[index].weight);
-                    let updated = Math.max(0.1, Math.round((current + delta) * 100) / 100);
-                    this.items[index].weight = updated.toFixed(2);
+                isPieceUnit(serviceId) {
+                    return this.getService(serviceId)?.unit === 'pcs';
+                },
+
+                formatInputQuantity(quantity, serviceId) {
+                    return this.isPieceUnit(serviceId) ? String(quantity).replace('.', ',') : Number(quantity).toFixed(2).replace('.', ',');
+                },
+
+                getStepAriaLabel(serviceId, action) {
+                    return `${action} ${this.isPieceUnit(serviceId) ? '1' : '0,5'} ${this.getItemUnitLabel(serviceId)}`;
+                },
+
+                getCartQuantityForService(serviceId) {
+                    return this.items.reduce((total, item) => String(item.service_id) === String(serviceId)
+                        ? total + this.parseWeight(item.weight)
+                        : total, 0);
+                },
+
+                getItemQuantityError(item) {
+                    if (!item.service_id) return '';
+                    const raw = String(item.weight ?? '').trim();
+                    if (!raw) return 'Kuantitas wajib diisi.';
+                    if (!/^-?[0-9]+(?:[.,][0-9]+)?$/.test(raw)) return 'Kuantitas harus berupa angka.';
+                    if (/[.,][0-9]{3,}$/.test(raw)) return 'Kuantitas maksimal dua angka desimal.';
+                    if (this.parseWeight(raw) <= 0) return 'Kuantitas harus lebih dari 0.';
+                    if (this.isPieceUnit(item.service_id) && !Number.isInteger(Number(raw.replace(',', '.')))) {
+                        return 'Kuantitas Pcs harus bilangan bulat.';
+                    }
+                    return '';
+                },
+
+                handleQuantitySubmit(event) {
+                    this.quantitySubmitted = true;
+                    const invalidIndex = this.items.findIndex(item => this.getItemQuantityError(item));
+                    if (invalidIndex !== -1 || this.isSubmitting) {
+                        event.preventDefault();
+                        if (invalidIndex !== -1) event.currentTarget.querySelectorAll('[data-pos-quantity]')[invalidIndex]?.focus();
+                        return;
+                    }
+                    this.isSubmitting = true;
+                },
+
+                stepWeight(index, direction) {
+                    const item = this.items[index];
+                    const step = this.isPieceUnit(item.service_id) ? 1 : 0.5;
+                    const current = this.parseWeight(item.weight);
+                    const updated = Math.max(0, Math.round((current + step * direction) * 100) / 100);
+                    item.weight = this.formatInputQuantity(updated, item.service_id);
+                    item.quantityTouched = true;
                 },
 
                 getService(id) {

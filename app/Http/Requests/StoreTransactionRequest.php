@@ -2,9 +2,11 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Service;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
 
 class StoreTransactionRequest extends FormRequest
 {
@@ -97,6 +99,7 @@ class StoreTransactionRequest extends FormRequest
                 'required',
                 'numeric',
                 'gt:0',
+                'decimal:0,2',
             ],
             'pay_now' => [
                 'nullable',
@@ -135,6 +138,27 @@ class StoreTransactionRequest extends FormRequest
     }
 
     /**
+     * @return list<\Closure(Validator): void>
+     */
+    public function after(): array
+    {
+        return [function (Validator $validator): void {
+            if ($validator->errors()->isNotEmpty()) {
+                return;
+            }
+
+            $items = $this->input('items');
+            $units = Service::query()->whereIn('id', array_column($items, 'service_id'))->pluck('unit', 'id');
+
+            foreach ($items as $index => $item) {
+                if ($units->get($item['service_id']) === 'pcs' && fmod((float) $item['weight'], 1.0) !== 0.0) {
+                    $validator->errors()->add("items.{$index}.weight", 'Kuantitas Pcs harus bilangan bulat.');
+                }
+            }
+        }];
+    }
+
+    /**
      * Get custom error messages for validator errors.
      *
      * @return array<string, string>
@@ -151,9 +175,10 @@ class StoreTransactionRequest extends FormRequest
             'items.*.service_id.required' => 'Layanan cucian wajib dipilih.',
             'items.*.service_id.integer' => 'ID layanan tidak valid.',
             'items.*.service_id.exists' => 'Layanan tidak valid atau sedang tidak aktif.',
-            'items.*.weight.required' => 'Berat cucian wajib diisi.',
-            'items.*.weight.numeric' => 'Berat cucian harus berupa angka.',
-            'items.*.weight.gt' => 'Berat cucian harus lebih besar dari 0.',
+            'items.*.weight.required' => 'Kuantitas wajib diisi.',
+            'items.*.weight.numeric' => 'Kuantitas harus berupa angka.',
+            'items.*.weight.decimal' => 'Kuantitas maksimal dua angka desimal.',
+            'items.*.weight.gt' => 'Kuantitas harus lebih dari 0.',
             'payment_proof.file' => 'Bukti pembayaran harus berupa berkas.',
             'payment_proof.image' => 'Bukti pembayaran harus berupa gambar.',
             'payment_proof.mimes' => 'Bukti pembayaran harus berformat JPG, JPEG, PNG, atau WEBP.',

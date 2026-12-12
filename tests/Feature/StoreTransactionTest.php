@@ -633,24 +633,26 @@ class StoreTransactionTest extends TestCase
         $posResponse->assertOk();
         $posResponse->assertDontSee('.toFixed(1)', false);
 
-        $response = $this->actingAs($staff)->post(route('staff.transactions.store'), [
-            'customer_id' => $customer->id,
-            'items' => [
-                ['service_id' => $service->id, 'weight' => '2,55'],
-            ],
-        ]);
+        $posResponse->assertSee('inputmode="decimal"', false);
 
-        $transaction = Transaction::first();
-        $this->assertNotNull($transaction);
-        $response->assertRedirect(route('staff.transactions.show', $transaction));
+        foreach (['2,5', '2.5'] as $quantity) {
+            $response = $this->actingAs($staff)->post(route('staff.transactions.store'), [
+                'customer_id' => $customer->id,
+                'items' => [['service_id' => $service->id, 'weight' => $quantity]],
+            ]);
 
-        $this->assertEquals('25500.00', $transaction->total_amount);
-        $this->assertDatabaseHas('transaction_details', [
-            'transaction_id' => $transaction->id,
-            'service_id' => $service->id,
-            'weight' => '2.55',
-            'subtotal' => '25500.00',
-        ]);
+            $transaction = Transaction::latest('id')->firstOrFail();
+            $response->assertRedirect(route('staff.transactions.show', $transaction));
+            $this->assertEquals(25000, $transaction->total_amount);
+            $this->assertDatabaseHas('transaction_details', [
+                'transaction_id' => $transaction->id,
+                'service_id' => $service->id,
+                'weight' => '2.50',
+                'subtotal' => '25000.00',
+            ]);
+        }
+
+        $this->assertDatabaseCount('transactions', 2);
     }
 
     /**
@@ -698,5 +700,38 @@ class StoreTransactionTest extends TestCase
         $detailResponse->assertOk();
         $detailResponse->assertSee('Rp 30.000');
         $detailResponse->assertSee('Tagihan min. 3,00 kg');
+    }
+
+    public function test_pos_rejects_invalid_quantities_and_ignores_blank_rows(): void
+    {
+        $staff = User::factory()->staff()->create();
+        $customer = Customer::factory()->create();
+        $pieces = Service::factory()->create(['unit' => 'pcs']);
+
+        foreach ([
+            ['2,345', 'Kuantitas maksimal dua angka desimal.'],
+            ['1,5', 'Kuantitas Pcs harus bilangan bulat.'],
+            ['1.50', 'Kuantitas Pcs harus bilangan bulat.'],
+            ['0', 'Kuantitas harus lebih dari 0.'],
+            ['-1', 'Kuantitas harus lebih dari 0.'],
+            ['', 'Kuantitas wajib diisi.'],
+        ] as [$quantity, $message]) {
+            $this->actingAs($staff)->postJson(route('staff.transactions.store'), [
+                'customer_id' => $customer->id,
+                'items' => [['service_id' => $pieces->id, 'weight' => $quantity]],
+            ])->assertUnprocessable()->assertJsonValidationErrors(['items.0.weight' => $message]);
+        }
+
+        $this->assertDatabaseCount('transactions', 0);
+        $this->actingAs($staff)->postJson(route('staff.transactions.store'), [
+            'customer_id' => $customer->id,
+            'items' => [['service_id' => null, 'weight' => null], ['service_id' => $pieces->id, 'weight' => '2']],
+        ])->assertCreated();
+        $this->assertDatabaseCount('transaction_details', 1);
+
+        $this->get(route('staff.transactions.create'))->assertOk()
+            ->assertSee(':disabled="parseWeight(item.weight) <= 0"', false)
+            ->assertSee('Math.max(0, Math.round((current + step * direction)', false)
+            ->assertSee('aria-live="polite"', false);
     }
 }
