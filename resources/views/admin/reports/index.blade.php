@@ -470,10 +470,11 @@
                         </thead>
                         <tbody class="divide-y divide-slate-100">
                             @foreach ($transactions as $tx)
-                                <tr class="transition hover:bg-brand-50/30">
+                                <tr data-detail-row class="cursor-pointer transition hover:bg-brand-50/30">
                                     {{-- Kode Transaksi --}}
                                     <td class="whitespace-nowrap py-3.5 pl-4 pr-2.5">
                                         <a
+                                            data-detail-link
                                             href="{{ route('admin.transactions.show', $tx) }}"
                                             class="font-mono font-bold text-brand-700 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
                                         >
@@ -553,10 +554,11 @@
                 {{-- Kartu Mobile & Tablet (<xl) --}}
                 <div class="divide-y divide-slate-100 xl:hidden">
                     @foreach ($transactions as $tx)
-                        <div class="space-y-3 p-4 sm:p-5">
+                        <div data-detail-row class="cursor-pointer space-y-3 p-4 transition hover:bg-brand-50/30 sm:p-5">
                             <div class="flex items-start justify-between gap-2.5">
                                 <div class="min-w-0">
                                     <a
+                                        data-detail-link
                                         href="{{ route('admin.transactions.show', $tx) }}"
                                         class="inline-block rounded font-mono text-sm font-bold text-brand-700 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
                                     >

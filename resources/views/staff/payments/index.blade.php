@@ -116,12 +116,13 @@
                         </thead>
                         <tbody class="divide-y divide-slate-100">
                             @foreach ($payments as $payment)
-                                <tr class="transition-colors hover:bg-brand-50/30">
+                                <tr data-detail-row class="cursor-pointer transition-colors hover:bg-brand-50/30">
                                     <td class="whitespace-nowrap px-4 py-3.5 font-mono text-xs tabular-nums text-slate-600">
                                         {{ $payment->paid_at?->format('d M Y, H:i') ?? '-' }}
                                     </td>
                                     <td class="px-4 py-3.5">
                                         <a
+                                            data-detail-link
                                             href="{{ route($currentRoutePrefix . '.payments.show', $payment) }}"
                                             class="rounded text-left font-mono text-sm font-bold text-brand-700 hover:text-brand-800 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 cursor-pointer"
                                         >
@@ -147,12 +148,13 @@
                 <div class="divide-y divide-slate-100 xl:hidden">
                     @foreach ($payments as $payment)
                         <div
-                            class="space-y-3 p-4 transition-colors hover:bg-brand-50/30 sm:p-5"
+                            data-detail-row class="cursor-pointer space-y-3 p-4 transition-colors hover:bg-brand-50/30 sm:p-5"
                         >
                             {{-- Baris 1: Kode Nota & Status Verifikasi --}}
                             <div class="flex items-start justify-between gap-2.5">
                                 <div class="min-w-0 flex-1">
                                     <a
+                                        data-detail-link
                                         href="{{ route($currentRoutePrefix . '.payments.show', $payment) }}"
                                         class="rounded text-left font-mono text-sm font-bold tracking-tight text-brand-700 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 cursor-pointer"
                                     >

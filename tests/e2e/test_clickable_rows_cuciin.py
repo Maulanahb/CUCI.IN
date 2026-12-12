@@ -56,3 +56,21 @@ def test_complaints_row(actor, width, e2e_db):
     expect(page).to_have_url(f"{BASE_URL}/{role}/complaints")
     page.evaluate("window.getSelection().removeAllRanges()")
     check_row(page, link, target, f"{BASE_URL}/{role}/complaints/{ticket['complaint_id']}")
+
+
+def test_payments_row(actor, width, e2e_db):
+    page, role = actor
+    tx = e2e_db.create_transaction(payment_mode="pending_proof")
+    open_list(page, width, f"{role}/payments")
+    link = page.get_by_role("link").filter(has_text=tx["transaction_code"])
+    amount = page.locator("span.tabular-nums:visible").filter(has_text="Rp").first
+    check_row(page, link, amount, f"{BASE_URL}/{role}/payments/{tx['payment_id']}")
+
+
+def test_reports_row(admin_page, width, e2e_db):
+    tx = e2e_db.create_transaction(payment_mode="paid")
+    open_list(admin_page, width, "admin/reports")
+    link = admin_page.get_by_role("link").filter(has_text=tx["transaction_code"])
+    expect(admin_page.locator("tr[data-detail-row]:not(:has(a[href*='/transactions/']))")).to_have_count(0)
+    target = admin_page.get_by_text(tx["customer_name"], exact=True).filter(visible=True).first
+    check_row(admin_page, link, target, f"{BASE_URL}/admin/transactions/{tx['transaction_id']}")
