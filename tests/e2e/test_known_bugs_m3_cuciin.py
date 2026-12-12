@@ -120,7 +120,8 @@ def test_bug08_pos_menerapkan_batas_minimum_order_saat_berat_di_bawah_minimum(
     cust = e2e_db.create_customer(name="E2E Pelanggan MinOrder")
 
     staff_page.goto(f"{BASE_URL}/staff/transactions/create")
-    staff_page.locator("#customer_id").select_option(str(cust["customer_id"]))
+    staff_page.get_by_role("combobox", name="Data Pelanggan").fill(cust["phone"])
+    staff_page.get_by_role("option", name=f"{cust['name']} ({cust['phone']})").click()
     staff_page.locator('select[name="items[0][service_id]"]').select_option(str(svc["service_id"]))
     staff_page.locator('input[name="items[0][weight]"]').fill("1")
     staff_page.locator("#btn-submit-transaction").click()
@@ -140,7 +141,8 @@ def test_bug11_pembayaran_non_tunai_pos_dapat_masuk_antrean_verifikasi(
     svc = active_services[0]
 
     staff_page.goto(f"{BASE_URL}/staff/transactions/create")
-    staff_page.locator("#customer_id").select_option(str(cust["customer_id"]))
+    staff_page.get_by_role("combobox", name="Data Pelanggan").fill(cust["phone"])
+    staff_page.get_by_role("option", name=f"{cust['name']} ({cust['phone']})").click()
     staff_page.locator('select[name="items[0][service_id]"]').select_option(str(svc["id"]))
     staff_page.locator('input[name="items[0][weight]"]').fill("2")
     staff_page.get_by_role("button", name="Bayar Lunas").click()

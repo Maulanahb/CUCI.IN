@@ -42,10 +42,13 @@ def test_pos_checkout_multi_item_bayar_dp_dan_cetak_struk_thermal(
     staff_page.locator("#quick_customer_address").fill("Jl. Pos Merdeka No. 12")
     staff_page.locator("#btn-save-quick-customer").click()
 
-    # Tunggu preview pelanggan muncul dan select terisi
+    # Tunggu preview dan kolom pelanggan terisi
     preview_card = staff_page.locator("#customer-preview-card")
     expect(preview_card).to_be_visible()
     expect(preview_card).to_contain_text(quick_name)
+    expect(staff_page.get_by_role("combobox", name="Data Pelanggan")).to_have_value(
+        f"{quick_name} ({quick_phone})"
+    )
     selected_customer_id = staff_page.locator("#customer_id").input_value()
     assert selected_customer_id.isdigit()
     e2e_db.track_customer_id(int(selected_customer_id))
@@ -110,13 +113,61 @@ def test_pos_bayar_nanti_simpan_nota_belum_bayar_dan_persisten(
     active_services: list[dict],
 ):
     """Alur POS Bayar Nanti: menghasilkan status cucian Diterima & status pembayaran Belum Bayar."""
-    customer = e2e_db.create_customer(name="E2E Pelanggan Bayar Nanti")
+    name = f"E2E Budi Santoso {uuid.uuid4().hex[:6]}"
+    customer = e2e_db.create_customer(name=name)
+    other_customer = e2e_db.create_customer(name=name)
     svc = active_services[0]
 
-    staff_page.goto(f"{BASE_URL}/staff/transactions/create")
-    staff_page.locator("#customer_id").select_option(str(customer["customer_id"]))
-    staff_page.locator("#service_id").select_option(str(svc["id"]))
-    staff_page.locator("#weight").fill("4")
+    staff_page.goto(f"{BASE_URL}/staff/transactions")
+    staff_page.get_by_role("link", name="Kasir POS", exact=True).click()
+    search = staff_page.get_by_role("combobox", name="Data Pelanggan")
+    expect(search).to_have_attribute("placeholder", "Cari nama atau nomor HP")
+    search.click()
+    expect(staff_page.get_by_role("option", name=f"{name} ({customer['phone']})")).to_be_visible()
+    staff_page.get_by_role("link", name="Kelola Transaksi", exact=True).click()
+    staff_page.get_by_role("link", name="Kasir POS", exact=True).click()
+    search.fill(f"  {name.upper()}  ")
+    expect(staff_page.locator("#customer-search-options").get_by_role("option")).to_have_count(2)
+    expect(staff_page.get_by_role("option", name=f"{name} ({other_customer['phone']})")).to_be_visible()
+
+    search.fill("Nama yang tidak cocok")
+    expect(staff_page.get_by_text("Tidak ada pelanggan yang cocok")).to_be_visible()
+    search.press("Escape")
+    expect(staff_page.get_by_text("Tidak ada pelanggan yang cocok")).to_be_hidden()
+    search.fill("")
+    expect(staff_page.get_by_role("option", name=f"{name} ({other_customer['phone']})")).to_be_visible()
+
+    search.fill(customer["phone"])
+    search.press("ArrowDown")
+    search.press("Enter")
+    customer_id = staff_page.locator("#customer_id")
+    expect(customer_id).to_have_value(str(customer["customer_id"]))
+    expect(staff_page.locator("#customer-preview-card")).to_contain_text(customer["phone"])
+
+    staff_page.get_by_role("button", name="Ganti pelanggan terpilih").click()
+    expect(search).to_be_focused()
+    expect(search).to_have_value("")
+    expect(customer_id).to_have_value("")
+    search.fill(customer["phone"])
+    staff_page.get_by_role("option", name=f"{name} ({customer['phone']})").click()
+
+    # Lewati validasi browser untuk memastikan pilihan pulih setelah validasi server menolak item kosong.
+    with staff_page.expect_navigation(url=f"{BASE_URL}/staff/transactions/create"):
+        staff_page.locator("#transaction-form").evaluate("(form) => form.submit()")
+    expect(search).to_have_value(f"{name} ({customer['phone']})")
+    expect(customer_id).to_have_value(str(customer["customer_id"]))
+    expect(staff_page.locator("#customer-preview-card")).to_be_visible()
+
+    staff_page.locator('select[name="items[0][service_id]"]').select_option(str(svc["id"]))
+    staff_page.locator('input[name="items[0][weight]"]').fill("4")
+    search.fill(name)
+    expect(customer_id).to_have_value("")
+    expect(staff_page.locator("#customer-preview-card")).to_be_hidden()
+    staff_page.locator("#btn-submit-transaction").click()
+    assert search.evaluate("(input) => input.validationMessage") == "Pilih pelanggan dari daftar"
+    expect(staff_page).to_have_url(f"{BASE_URL}/staff/transactions/create")
+    search.fill(customer["phone"])
+    staff_page.get_by_role("option", name=f"{name} ({customer['phone']})").click()
 
     # Mode default adalah 'Bayar Nanti'; pastikan hidden idempotency_key UUID terisi
     idemp_key = staff_page.locator('input[name="idempotency_key"]').input_value()
@@ -127,8 +178,11 @@ def test_pos_bayar_nanti_simpan_nota_belum_bayar_dan_persisten(
 
     expect(staff_page.locator("body")).to_contain_text("Diterima")
     expect(staff_page.locator("body")).to_contain_text("Belum Bayar")
+    trx_code = staff_page.locator("p.font-mono.tabular-nums").first.inner_text().strip()
+    e2e_db.track_transaction_code(trx_code)
 
     # Lapisan 2: Reload halaman detail untuk verifikasi persistensi
     staff_page.reload()
     expect(staff_page.locator("body")).to_contain_text(customer["name"])
+    expect(staff_page.locator("body")).to_contain_text(customer["phone"])
     expect(staff_page.locator("body")).to_contain_text("Belum Bayar")

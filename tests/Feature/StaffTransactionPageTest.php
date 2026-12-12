@@ -93,6 +93,9 @@ class StaffTransactionPageTest extends TestCase
         $responseStaff->assertSee('Kasir POS — Transaksi Baru');
         $responseStaff->assertSee('Ani Lestari');
         $responseStaff->assertSee('Budi Santoso');
+        $responseStaff->assertSee('id="customer-search"', false)
+            ->assertSee('placeholder="Cari nama atau nomor HP"', false)
+            ->assertSee('name="customer_id"', false);
         $responseStaff->assertSee('Cuci Kering Kilat');
         $responseStaff->assertSee('10.000');
         $responseStaff->assertDontSee('Cuci Sepatu Premium Nonaktif');
@@ -102,6 +105,9 @@ class StaffTransactionPageTest extends TestCase
         $responseAdmin->assertOk();
         $responseAdmin->assertSee('Kasir POS — Transaksi Baru');
         $responseAdmin->assertSee('Ani Lestari');
+        $responseAdmin->assertSee('id="customer-search"', false)
+            ->assertSee('placeholder="Cari nama atau nomor HP"', false)
+            ->assertSee('name="customer_id"', false);
         $responseAdmin->assertSee('Cuci Kering Kilat');
         $responseAdmin->assertDontSee('Cuci Sepatu Premium Nonaktif');
 

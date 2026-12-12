@@ -11,6 +11,7 @@
             'address' => $c->address ?? '',
         ],
     ]);
+    $oldCustomerId = old('customer_id');
 @endphp
 
 <x-layouts::app title="Transaksi Baru (POS)">
@@ -310,7 +311,7 @@
                         {{-- Section 1: Data Pelanggan --}}
                         <div>
                             <div class="mb-1.5 flex flex-wrap items-center justify-between gap-2">
-                                <label for="customer_id" class="text-sm font-bold text-slate-800">
+                                <label for="customer-search" class="text-sm font-bold text-slate-800">
                                     Data Pelanggan <span class="text-rose-600" aria-hidden="true">*</span>
                                 </label>
                                 <button
@@ -326,11 +327,17 @@
                             </div>
 
                             <div class="relative">
-                                <select
-                                    id="customer_id"
-                                    name="customer_id"
+                                <input type="hidden" id="customer_id" name="customer_id" value="{{ is_scalar($oldCustomerId) ? $oldCustomerId : '' }}">
+                                <input
+                                    id="customer-search"
+                                    type="text"
+                                    role="combobox"
+                                    aria-autocomplete="list"
+                                    aria-expanded="false"
+                                    aria-controls="customer-search-options"
+                                    autocomplete="off"
+                                    placeholder="Cari nama atau nomor HP"
                                     required
-                                    onchange="onCustomerSelectChange(this.value)"
                                     @error('customer_id') aria-invalid="true" aria-describedby="customer_id-error" @enderror
                                     @class([
                                         'min-h-11 w-full rounded-xl border bg-white px-3 text-base text-slate-900 transition focus:outline-none focus:ring-2 sm:text-sm',
@@ -338,16 +345,14 @@
                                         'border-slate-300 focus:border-brand-600 focus:ring-brand-500/20' => ! $errors->has('customer_id'),
                                     ])
                                 >
-                                    <option value="">-- Pilih / Cari Pelanggan --</option>
-                                    @foreach ($customers as $customer)
-                                        <option
-                                            value="{{ $customer->id }}"
-                                            {{ (string) old('customer_id') === (string) $customer->id ? 'selected' : '' }}
-                                        >
-                                            {{ $customer->name }} ({{ $customer->phone }})
-                                        </option>
-                                    @endforeach
-                                </select>
+                                <ul
+                                    id="customer-search-options"
+                                    role="listbox"
+                                    aria-label="Hasil pencarian pelanggan"
+                                    class="absolute z-20 mt-1 max-h-60 w-full overflow-y-auto rounded-xl border border-slate-200 bg-white p-1 shadow-lg"
+                                    hidden
+                                ></ul>
+                                <p id="customer-search-status" aria-live="polite" class="text-xs text-slate-600"></p>
                             </div>
 
                             @error('customer_id')
@@ -1224,8 +1229,8 @@
             };
         }
 
-        // Direktori data pelanggan untuk update preview instan
-        const customersDirectory = @json($customerDirectory);
+        // Skrip halaman dapat dijalankan lagi saat kembali ke POS melalui Livewire.
+        var customersDirectory = @js((object) $customerDirectory->all());
 
         function getCustomerInitials(name) {
             if (!name) return 'PL';
@@ -1270,26 +1275,124 @@
             if (card) card.classList.remove('hidden');
         }
 
-        function onCustomerSelectChange(val) {
-            updateCustomerPreview(val);
+        function closeCustomerOptions() {
+            const search = document.getElementById('customer-search');
+            document.getElementById('customer-search-options').hidden = true;
+            document.getElementById('customer-search-status').textContent = '';
+            search.setAttribute('aria-expanded', 'false');
+            search.removeAttribute('aria-activedescendant');
+        }
+
+        function setSelectedCustomer(customerId) {
+            const search = document.getElementById('customer-search');
+            const customer = Object.hasOwn(customersDirectory, customerId) ? customersDirectory[customerId] : null;
+
+            document.getElementById('customer_id').value = customer?.id ?? '';
+            search.value = customer ? `${customer.name} (${customer.phone ?? ''})` : '';
+            search.setCustomValidity(customer ? '' : 'Pilih pelanggan dari daftar');
+            updateCustomerPreview(customer?.id);
+            closeCustomerOptions();
         }
 
         function resetCustomerSelection() {
-            const select = document.getElementById('customer_id');
-            if (select) {
-                select.value = '';
-                updateCustomerPreview('');
-                select.focus();
-            }
+            setSelectedCustomer('');
+            document.getElementById('customer-search').focus();
         }
 
-        // Tampilkan preview saat load jika ada opsi lama terpilih
-        document.addEventListener('DOMContentLoaded', function() {
-            const select = document.getElementById('customer_id');
-            if (select && select.value) {
-                updateCustomerPreview(select.value);
+        function initializeCustomerSearch() {
+            const search = document.getElementById('customer-search');
+            const customerId = document.getElementById('customer_id');
+            const list = document.getElementById('customer-search-options');
+            const status = document.getElementById('customer-search-status');
+
+            function renderCustomerOptions(query) {
+                const nameQuery = query.trim().toLocaleLowerCase('id-ID');
+                const phoneQuery = /^[+\d().\s-]+$/.test(query) ? query.replace(/\D/g, '') : '';
+                const customers = Object.values(customersDirectory)
+                    .filter((customer) => customer.name.toLocaleLowerCase('id-ID').includes(nameQuery)
+                        || (phoneQuery && String(customer.phone ?? '').replace(/\D/g, '').includes(phoneQuery)))
+                    .sort((left, right) => left.name.localeCompare(right.name, 'id-ID'));
+
+                const options = customers.map((customer) => {
+                    const option = document.createElement('li');
+                    option.id = `customer-option-${customer.id}`;
+                    option.dataset.customerId = customer.id;
+                    option.setAttribute('role', 'option');
+                    option.setAttribute('aria-selected', 'false');
+                    option.className = 'cursor-pointer rounded-lg px-3 py-2 text-sm text-slate-800 hover:bg-slate-100 aria-selected:bg-brand-50';
+                    option.textContent = `${customer.name} (${customer.phone ?? ''})`;
+                    return option;
+                });
+
+                list.replaceChildren(...options);
+                list.hidden = options.length === 0;
+                search.setAttribute('aria-expanded', String(!list.hidden));
+                search.removeAttribute('aria-activedescendant');
+                status.textContent = options.length ? '' : 'Tidak ada pelanggan yang cocok';
             }
-        });
+
+            setSelectedCustomer(customerId.value);
+            search.addEventListener('focus', () => renderCustomerOptions(customerId.value ? '' : search.value));
+            search.addEventListener('click', () => {
+                if (list.hidden) {
+                    renderCustomerOptions(customerId.value ? '' : search.value);
+                }
+            });
+            search.addEventListener('input', () => {
+                customerId.value = '';
+                search.setCustomValidity('Pilih pelanggan dari daftar');
+                updateCustomerPreview('');
+                renderCustomerOptions(search.value);
+            });
+            search.addEventListener('blur', closeCustomerOptions);
+            list.addEventListener('mousedown', (event) => event.preventDefault());
+            list.addEventListener('click', (event) => {
+                const option = event.target.closest('[role="option"]');
+                if (option) {
+                    setSelectedCustomer(option.dataset.customerId);
+                }
+            });
+
+            search.addEventListener('keydown', (event) => {
+                if (event.isComposing || event.keyCode === 229) {
+                    return;
+                }
+
+                const activeOption = document.getElementById(search.getAttribute('aria-activedescendant'));
+                if (event.key === 'Enter' && !event.ctrlKey && !event.metaKey) {
+                    event.preventDefault();
+                    if (activeOption) {
+                        setSelectedCustomer(activeOption.dataset.customerId);
+                    }
+                } else if (event.key === 'Escape' && (!list.hidden || status.textContent)) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    closeCustomerOptions();
+                } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+                    event.preventDefault();
+                    if (list.hidden) {
+                        renderCustomerOptions(customerId.value ? '' : search.value);
+                    }
+
+                    const options = Array.from(list.children);
+                    if (options.length === 0) {
+                        return;
+                    }
+
+                    const currentIndex = options.indexOf(activeOption);
+                    const nextIndex = event.key === 'ArrowDown'
+                        ? Math.min(currentIndex + 1, options.length - 1)
+                        : (currentIndex < 0 ? options.length - 1 : Math.max(currentIndex - 1, 0));
+                    const nextOption = options[nextIndex];
+                    activeOption?.setAttribute('aria-selected', 'false');
+                    nextOption.setAttribute('aria-selected', 'true');
+                    search.setAttribute('aria-activedescendant', nextOption.id);
+                    nextOption.scrollIntoView({ block: 'nearest' });
+                }
+            });
+        }
+
+        initializeCustomerSearch();
 
         function openQuickCustomerModal() {
             window.dispatchEvent(new CustomEvent('open-quick-customer-modal'));
@@ -1346,16 +1449,7 @@
                     const strId = String(cust.id);
                     customersDirectory[strId] = cust;
 
-                    const customerSelect = document.getElementById('customer_id');
-                    if (customerSelect) {
-                        const option = document.createElement('option');
-                        option.value = cust.id;
-                        option.textContent = `${cust.name} (${cust.phone})`;
-                        option.selected = true;
-                        customerSelect.appendChild(option);
-                        customerSelect.value = cust.id;
-                        updateCustomerPreview(strId);
-                    }
+                    setSelectedCustomer(strId);
 
                     closeQuickCustomerModal();
                 } else if (response.status === 422 && data.errors) {
