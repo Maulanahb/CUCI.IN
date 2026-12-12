@@ -37,16 +37,35 @@ class Customer extends Model
             return $query->whereRaw('1 = 0');
         }
 
-        $compact = 'customers.phone';
-        $bindings = [];
-        foreach (IndonesianMobileNumber::Separators as $separator) {
-            $compact = "replace({$compact}, ?, '')";
-            $bindings[] = $separator;
-        }
-
+        $compact = self::compactPhoneSql();
         $placeholders = implode(', ', array_fill(0, count($variants), '?'));
 
-        return $query->whereRaw("{$compact} in ({$placeholders})", [...$bindings, ...$variants]);
+        return $query->whereRaw("{$compact} in ({$placeholders})", [...IndonesianMobileNumber::Separators, ...$variants]);
+    }
+
+    /**
+     * @param  Builder<Customer>  $query
+     * @return Builder<Customer>
+     */
+    public function scopeWithPhoneSearch(Builder $query, string $search): Builder
+    {
+        return $query->where(function (Builder $phones) use ($search): void {
+            $phones->where('customers.phone', 'like', "%{$search}%");
+
+            $compact = self::compactPhoneSql();
+            foreach (IndonesianMobileNumber::searchPatterns($search) as $pattern) {
+                $phones->orWhereRaw("{$compact} like ?", [...IndonesianMobileNumber::Separators, $pattern]);
+            }
+        });
+    }
+
+    private static function compactPhoneSql(): string
+    {
+        return array_reduce(
+            IndonesianMobileNumber::Separators,
+            fn (string $sql): string => "replace({$sql}, ?, '')",
+            'customers.phone',
+        );
     }
 
     /**

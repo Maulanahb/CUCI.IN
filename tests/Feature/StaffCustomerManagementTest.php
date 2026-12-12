@@ -122,6 +122,34 @@ class StaffCustomerManagementTest extends TestCase
         $responsePhone->assertDontSee('Rina Kusuma');
     }
 
+    public function test_customer_lists_find_local_and_legacy_numbers_across_formats(): void
+    {
+        $this->withoutVite();
+
+        $admin = User::factory()->admin()->create();
+        $staff = User::factory()->staff()->create();
+        $local = Customer::factory()->create(['phone' => '081299990003']);
+        $legacy = Customer::factory()->create(['phone' => '+62 (895) 2398-9355']);
+        $partial = Customer::factory()->create(['phone' => '081234562890', 'address' => 'Jalan Kenanga Indah']);
+
+        foreach ([['admin.customers.index', $admin], ['staff.customers.index', $staff]] as [$route, $user]) {
+            foreach ([
+                ['081299990003', $local],
+                ['6281299990003', $local],
+                ['+6281299990003', $local],
+                ['089523989355', $legacy],
+                ['08952398', $legacy],
+                ['+6289523989355', $legacy],
+                ['62890', $partial],
+                ['kenanga indah', $partial],
+            ] as [$search, $customer]) {
+                $this->actingAs($user)->get(route($route, ['q' => $search]))
+                    ->assertOk()
+                    ->assertViewHas('customers', fn ($customers): bool => $customers->pluck('id')->all() === [$customer->id]);
+            }
+        }
+    }
+
     public function test_staff_can_select_specific_customer_to_view_detail(): void
     {
         $this->withoutVite();

@@ -57,7 +57,7 @@ class CustomerController extends Controller
             $searchLower = mb_strtolower($search);
             $customersQuery->where(function (Builder $query) use ($search, $searchLower) {
                 $query->whereRaw('LOWER(name) LIKE ?', ["%{$searchLower}%"])
-                    ->orWhere('phone', 'like', "%{$search}%")
+                    ->orWhere(fn (Builder $phones): Builder => $phones->withPhoneSearch($search))
                     ->orWhereRaw('LOWER(address) LIKE ?', ["%{$searchLower}%"]);
             });
         }
