@@ -258,10 +258,10 @@
                             @endphp
                             <tr
                                 class="group cursor-pointer transition-colors hover:bg-brand-50/30"
-                                @click="window.location.href = '{{ route($routePrefix . '.transactions.show', $transaction) }}'"
+                                data-detail-row
                             >
                                 {{-- Checkbox --}}
-                                <td class="w-10 py-3.5 pl-4 pr-2 text-center" @click.stop>
+                                <td class="w-10 py-3.5 pl-4 pr-2 text-center">
                                     <input
                                         type="checkbox"
                                         :checked="selectedIds.includes({{ $transaction->id }})"
@@ -274,8 +274,8 @@
                                 {{-- Kode Nota --}}
                                 <td class="whitespace-nowrap px-3 py-3.5">
                                     <a
+                                        data-detail-link
                                         href="{{ route($routePrefix . '.transactions.show', $transaction) }}"
-                                        @click.stop
                                         class="rounded font-mono text-sm font-bold tracking-tight text-brand-700 hover:text-brand-800 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
                                     >
                                         {{ $transaction->transaction_code }}
@@ -400,7 +400,7 @@
                                 </td>
 
                                 {{-- Aksi --}}
-                                <td class="whitespace-nowrap py-3.5 pl-3 pr-4 text-right" @click.stop>
+                                <td class="whitespace-nowrap py-3.5 pl-3 pr-4 text-right">
                                     <x-ui.button
                                         :href="route($routePrefix . '.transactions.print', $transaction)"
                                         variant="secondary"
@@ -459,14 +459,14 @@
                     @endphp
                     <div
                         class="space-y-3 p-4 transition-colors hover:bg-brand-50/30 sm:p-5 cursor-pointer"
-                        @click="window.location.href = '{{ route($routePrefix . '.transactions.show', $transaction) }}'"
+                        data-detail-row
                     >
                         {{-- Baris 1: Kode & Status Cucian --}}
                         <div class="flex items-start justify-between gap-3">
                             <div class="min-w-0">
                                 <a
+                                    data-detail-link
                                     href="{{ route($routePrefix . '.transactions.show', $transaction) }}"
-                                    @click.stop
                                     class="rounded font-mono text-sm font-bold tracking-tight text-brand-700 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
                                 >
                                     {{ $transaction->transaction_code }}
@@ -527,7 +527,7 @@
                         @endif
 
                         {{-- Baris 4: Total & Tombol Aksi --}}
-                        <div class="flex items-center justify-between gap-2 border-t border-slate-100 pt-3 sm:gap-3" @click.stop>
+                        <div class="flex items-center justify-between gap-2 border-t border-slate-100 pt-3 sm:gap-3">
                             <div class="min-w-0 flex-1">
                                 <x-ui.money :value="$transaction->total_amount" class="font-mono text-sm font-bold tabular-nums text-slate-900" />
                                 <div class="mt-1 flex flex-col items-start gap-1 sm:flex-row sm:flex-wrap sm:items-center sm:gap-1.5">

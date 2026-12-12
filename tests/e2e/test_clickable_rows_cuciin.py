@@ -15,18 +15,29 @@ def width(request):
 
 
 def open_list(page, width, path):
-    page.set_viewport_size({"width": width, "height": 844})
+    page.set_viewport_size({"width": width, "height": 900 if width == 1440 else 844})
     page.set_default_timeout(3500)
     page.goto(f"{BASE_URL}/{path}")
+
+
+def visible_row(page, link):
+    return page.locator("[data-detail-row]:visible").filter(has=link)
 
 
 def check_row(page, link, target, url):
     listing = page.url
     expect(link).to_have_attribute("href", url)
+    requests = []
+    page.on("request", lambda r: requests.append(r.url) if r.is_navigation_request() else None)
     target.click()
+    assert requests.count(url) == 1
     expect(page).to_have_url(url, timeout=2000)
     page.goto(listing)
-    row = page.locator("[data-detail-row]:visible").filter(has=link)
+    row = visible_row(page, link)
+    link.click()
+    expect(page).to_have_url(url)
+    assert requests.count(url) == 2
+    page.goto(listing)
     row.hover()
     expect(row).to_have_css("cursor", "pointer")
     expect(row).not_to_have_css("background-color", "rgba(0, 0, 0, 0)")
@@ -34,8 +45,7 @@ def check_row(page, link, target, url):
         link.click(modifiers=["ControlOrMeta"])
     expect(popup.value).to_have_url(url)
     popup.value.close()
-    requests = []
-    page.on("request", lambda r: requests.append(r.url) if r.is_navigation_request() else None)
+    requests.clear()
     link.press("Enter")
     expect(page).to_have_url(url)
     assert requests.count(url) == 1
@@ -63,7 +73,7 @@ def test_payments_row(actor, width, e2e_db):
     tx = e2e_db.create_transaction(payment_mode="pending_proof")
     open_list(page, width, f"{role}/payments")
     link = page.get_by_role("link").filter(has_text=tx["transaction_code"])
-    amount = page.locator("span.tabular-nums:visible").filter(has_text="Rp").first
+    amount = visible_row(page, link).locator("span.tabular-nums:not(:has(span))").filter(has_text="Rp")
     check_row(page, link, amount, f"{BASE_URL}/{role}/payments/{tx['payment_id']}")
 
 
@@ -72,7 +82,7 @@ def test_reports_row(admin_page, width, e2e_db):
     open_list(admin_page, width, "admin/reports")
     link = admin_page.get_by_role("link").filter(has_text=tx["transaction_code"])
     expect(admin_page.locator("tr[data-detail-row]:not(:has(a[href*='/transactions/']))")).to_have_count(0)
-    target = admin_page.get_by_text(tx["customer_name"], exact=True).filter(visible=True).first
+    target = visible_row(admin_page, link).get_by_text(tx["customer_name"], exact=True)
     check_row(admin_page, link, target, f"{BASE_URL}/admin/transactions/{tx['transaction_id']}")
 
 
@@ -87,14 +97,18 @@ def test_customers_row(actor, width, e2e_db):
     open_list(page, width, f"{role}/customers?q=Row&page={number}")
     listing = page.url
     title = page.locator("#customer-panel-title")
-    edit = page.get_by_role("button", name="Edit", exact=True)
+    link = page.get_by_role("link", name=name, exact=True)
+    row = visible_row(page, link)
+    edit = row.get_by_role("button", name="Edit", exact=True)
     area = edit.locator("xpath=../..")
     area.click(position={"x": 2, "y": 3})
     expect(title).to_be_visible()
     expect(title).to_have_text(name)
     page.goto(listing)
-    link = page.get_by_role("link", name=name, exact=True)
-    row = page.locator("[data-detail-row]:visible").filter(has=link)
+    if width == 1440:
+        row.locator("td").nth(1).click(position={"x": 2, "y": 3})
+        expect(title).to_be_visible()
+        page.goto(listing)
     row.hover()
     expect(row).to_have_css("cursor", "pointer")
     expect(row).not_to_have_css("background-color", "rgba(0, 0, 0, 0)")
@@ -122,3 +136,36 @@ def test_customers_row(actor, width, e2e_db):
     chat.value.close()
     expect(title).to_be_hidden()
     expect(page).to_have_url(listing)
+
+
+def test_transactions_row(actor, width, e2e_db):
+    page, role = actor
+    tx = e2e_db.create_transaction()
+    code = tx["transaction_code"]
+    detail = f"{BASE_URL}/{role}/transactions/{tx['transaction_id']}"
+    open_list(page, width, f"{role}/transactions")
+    listing = page.url
+    link = page.get_by_role("link").filter(has_text=code)
+    row = visible_row(page, link)
+    receipt = page.get_by_role("link", name=f"Cetak struk {code}", exact=True)
+    if width == 1440:
+        checkbox = page.get_by_role("checkbox", name=f"Pilih transaksi {code}")
+        checkbox.check()
+        expect(checkbox).to_be_checked()
+        checkbox.uncheck()
+        page.context.route("https://wa.me/**", lambda route: route.fulfill(body="WhatsApp"))
+        with page.context.expect_page() as chat:
+            row.locator('a[href*="wa.me"]').click()
+        chat.value.close()
+        expect(page).to_have_url(listing)
+    with page.context.expect_page() as popup:
+        receipt.locator("svg").click()
+    expect(popup.value).to_have_url(f"{detail}/print")
+    popup.value.close()
+    expect(page).to_have_url(listing)
+    area = receipt.locator("xpath=.." if width == 1440 else "xpath=../..")
+    area.click(position={"x": 2, "y": 3})
+    expect(page).to_have_url(detail)
+    page.goto(listing)
+    target = row.get_by_text(tx["customer_name"], exact=True)
+    check_row(page, link, target, detail)
