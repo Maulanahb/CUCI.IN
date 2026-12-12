@@ -7,7 +7,7 @@
         (string) $c->id => [
             'id' => (string) $c->id,
             'name' => $c->name,
-            'phone' => $c->phone,
+            'phone' => \App\Support\IndonesianMobileNumber::normalize($c->phone),
             'address' => $c->address ?? '',
         ],
     ]);
@@ -1308,9 +1308,14 @@
             function renderCustomerOptions(query) {
                 const nameQuery = query.trim().toLocaleLowerCase('id-ID');
                 const phoneQuery = /^[+\d().\s-]+$/.test(query) ? query.replace(/\D/g, '') : '';
+                const localPrefix = phoneQuery.startsWith('628') ? `0${phoneQuery.slice(2)}` : '';
                 const customers = Object.values(customersDirectory)
-                    .filter((customer) => customer.name.toLocaleLowerCase('id-ID').includes(nameQuery)
-                        || (phoneQuery && String(customer.phone ?? '').replace(/\D/g, '').includes(phoneQuery)))
+                    .filter((customer) => {
+                        const phone = customer.phone.replace(/\D/g, '');
+                        return customer.name.toLocaleLowerCase('id-ID').includes(nameQuery)
+                            || (phoneQuery && phone.includes(phoneQuery))
+                            || (localPrefix && phone.startsWith(localPrefix));
+                    })
                     .sort((left, right) => left.name.localeCompare(right.name, 'id-ID'));
 
                 const options = customers.map((customer) => {

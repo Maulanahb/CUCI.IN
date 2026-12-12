@@ -13,6 +13,32 @@ Mencakup TC-POS-001, TC-POS-002, TC-POS-003, TC-POS-004.
 """
 
 
+@pytest.mark.pos
+def test_pos_search_matches_local_and_international_phone_formats(
+    staff_page: Page, e2e_db: E2eDbFactory,
+):
+    suffix = uuid.uuid4().int % 100000000
+    legacy_phone = f"0817{suffix:08d}"
+    local_phone = f"0818628{suffix % 100000:05d}"
+    name = f"E2E Budi {suffix}"
+    legacy = e2e_db.create_customer(name=name, phone=f"+62{legacy_phone[1:]}")
+    local = e2e_db.create_customer(name=name, phone=local_phone)
+
+    staff_page.goto(f"{BASE_URL}/staff/transactions/create")
+    search = staff_page.get_by_role("combobox", name="Data Pelanggan")
+
+    for query, customer, expected in [
+        (legacy_phone[:-1], legacy, legacy_phone),
+        (f"+62{legacy_phone[1:-1]}", legacy, legacy_phone),
+        (f"62{local_phone[1:]}", local, local_phone),
+        (local_phone[4:], local, local_phone),
+    ]:
+        search.fill(query)
+        staff_page.get_by_role("option", name=f"{name} ({expected})", exact=True).click()
+        expect(staff_page.locator("#customer_id")).to_have_value(str(customer["customer_id"]))
+        expect(search).to_have_value(f"{name} ({expected})")
+
+
 @pytest.mark.smoke
 @pytest.mark.pos
 def test_pos_checkout_multi_item_bayar_dp_dan_cetak_struk_thermal(
