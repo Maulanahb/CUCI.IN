@@ -219,7 +219,7 @@ class RegisterTest extends TestCase
             'format_lokal' => ['081234567890', '081234567890'],
             'format_plus_62' => ['+6281234567891', '081234567891'],
             'format_62' => ['6281234567892', '081234567892'],
-            'format_berpemisah' => ['+62 (812) 3456-7893', '081234567893'],
+            'format_berpemisah' => ['+62 (812) 3456-789301', '08123456789301'],
         ];
 
         foreach ($validPhones as $key => [$phone, $expectedPhone]) {
@@ -244,5 +244,19 @@ class RegisterTest extends TestCase
             // Logout untuk iterasi pengujian berikutnya
             auth()->logout();
         }
+    }
+
+    public function test_registration_displays_phone_error_when_non_text_input_is_flashed(): void
+    {
+        $this->from(route('register'))->followingRedirects()->post(route('register.store'), [
+            'name' => 'Pelanggan Baru',
+            'phone' => ['081234567890'],
+            'email' => 'invalid-phone@example.com',
+            'password' => 'password123',
+            'password_confirmation' => 'password123',
+            '_hp_timestamp' => time() - 5,
+        ])->assertOk()->assertSee('id="phone-error"', false);
+
+        $this->assertDatabaseMissing('users', ['email' => 'invalid-phone@example.com']);
     }
 }

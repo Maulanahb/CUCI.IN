@@ -54,7 +54,7 @@ class CompleteGoogleProfileRequest extends FormRequest
                 'regex:'.IndonesianMobileNumber::LocalPattern,
                 function (string $attribute, mixed $value, Closure $fail): void {
                     $alreadyOwned = Customer::query()
-                        ->whereIn('phone', IndonesianMobileNumber::variants((string) $value))
+                        ->withMobileNumber((string) $value)
                         ->whereNotNull('user_id')
                         ->where('user_id', '!=', $this->user()?->id)
                         ->exists();

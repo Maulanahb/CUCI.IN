@@ -7,12 +7,12 @@ use App\Http\Requests\Customer\UpdateCustomerPasswordRequest;
 use App\Http\Requests\Customer\UpdateCustomerProfileRequest;
 use App\Models\Customer;
 use App\Models\User;
-use App\Support\IndonesianMobileNumber;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class ProfileController extends Controller
@@ -64,11 +64,25 @@ class ProfileController extends Controller
                 return;
             }
 
-            $unclaimedCustomer = Customer::query()
-                ->whereIn('phone', IndonesianMobileNumber::variants($phone))
-                ->whereNull('user_id')
+            $matchingCustomers = Customer::query()
+                ->withMobileNumber($phone)
+                ->orderBy('id')
                 ->lockForUpdate()
-                ->first();
+                ->get();
+
+            if ($matchingCustomers->contains(fn (Customer $match): bool => $match->user_id !== null)) {
+                throw ValidationException::withMessages([
+                    'phone' => 'Nomor WhatsApp / HP ini sudah terhubung dengan akun pelanggan lain.',
+                ]);
+            }
+
+            if ($matchingCustomers->count() > 1) {
+                throw ValidationException::withMessages([
+                    'phone' => 'Nomor WhatsApp / HP ini tercatat pada beberapa profil. Hubungi petugas untuk melanjutkan.',
+                ]);
+            }
+
+            $unclaimedCustomer = $matchingCustomers->first();
 
             if ($unclaimedCustomer !== null) {
                 $updateData = [

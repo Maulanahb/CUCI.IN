@@ -44,7 +44,7 @@ class CustomerRequest extends FormRequest
                 'regex:'.IndonesianMobileNumber::LocalPattern,
                 function (string $attribute, string $value, Closure $fail) use ($customer): void {
                     $duplicate = Customer::query()
-                        ->whereIn('phone', IndonesianMobileNumber::variants($value))
+                        ->withMobileNumber($value)
                         ->when($customer !== null, fn ($query) => $query->whereKeyNot($customer->id))
                         ->exists();
 

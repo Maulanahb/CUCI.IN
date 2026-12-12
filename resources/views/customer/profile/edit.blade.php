@@ -113,7 +113,7 @@
                             name="phone"
                             type="tel"
                             inputmode="tel"
-                            value="{{ old('phone', $customer?->phone ?? '') }}"
+                            value="{{ is_string(old('phone')) ? old('phone') : ($customer?->phone ?? '') }}"
                             required
                             autocomplete="tel"
                             enterkeyhint="next"

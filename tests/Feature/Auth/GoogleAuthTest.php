@@ -207,7 +207,7 @@ class GoogleAuthTest extends TestCase
         $otherOwner = User::factory()->customer()->create();
         Customer::factory()->create([
             'user_id' => $otherOwner->id,
-            'phone' => '6281299997777',
+            'phone' => '+62 (812) 9999-7777',
         ]);
 
         /** @var User $user */

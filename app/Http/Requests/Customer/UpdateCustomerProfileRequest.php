@@ -61,11 +61,9 @@ class UpdateCustomerProfileRequest extends FormRequest
                 'string',
                 'regex:'.IndonesianMobileNumber::LocalPattern,
                 function (string $attribute, mixed $value, Closure $fail) use ($user, $currentCustomer): void {
-                    $variants = IndonesianMobileNumber::variants((string) $value);
-
                     if ($currentCustomer !== null) {
                         $duplicateExists = Customer::query()
-                            ->whereIn('phone', $variants)
+                            ->withMobileNumber((string) $value)
                             ->where('id', '!=', $currentCustomer->id)
                             ->exists();
 
@@ -77,7 +75,7 @@ class UpdateCustomerProfileRequest extends FormRequest
                     }
 
                     $alreadyOwned = Customer::query()
-                        ->whereIn('phone', $variants)
+                        ->withMobileNumber((string) $value)
                         ->whereNotNull('user_id')
                         ->where('user_id', '!=', $user?->id)
                         ->exists();

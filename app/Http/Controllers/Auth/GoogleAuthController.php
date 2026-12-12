@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\CompleteGoogleProfileRequest;
 use App\Models\Customer;
 use App\Models\User;
-use App\Support\IndonesianMobileNumber;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -164,7 +163,7 @@ class GoogleAuthController extends Controller
 
         DB::transaction(function () use ($user, $phone, $address, &$linkedExisting): void {
             $matchingCustomers = Customer::query()
-                ->whereIn('phone', IndonesianMobileNumber::variants($phone))
+                ->withMobileNumber($phone)
                 ->orderBy('id')
                 ->lockForUpdate()
                 ->get();

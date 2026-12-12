@@ -391,7 +391,7 @@ class CustomerProfileTest extends TestCase
         $walkIn = Customer::factory()->create([
             'user_id' => null,
             'name' => 'Walk-in Kasir',
-            'phone' => '081355556666',
+            'phone' => '+62 (813) 5555-6666',
             'address' => 'Jl. Kasir Lama No. 1',
         ]);
 
@@ -411,6 +411,7 @@ class CustomerProfileTest extends TestCase
 
         $walkIn->refresh();
         $this->assertSame($googleUserA->id, $walkIn->user_id);
+        $this->assertSame('081355556666', $walkIn->phone);
         $this->assertSame('Google A Updated', $walkIn->name);
         $this->assertSame('Jl. Kasir Lama No. 1', $walkIn->address);
 
@@ -450,6 +451,21 @@ class CustomerProfileTest extends TestCase
                 'address' => 'Jl. Coba Rebut',
             ])
             ->assertSessionHasErrors('phone');
+    }
+
+    public function test_profile_update_does_not_claim_multiple_matching_walk_in_customers(): void
+    {
+        Customer::factory()->create(['user_id' => null, 'phone' => '+62 (813) 5555-6666']);
+        Customer::factory()->create(['user_id' => null, 'phone' => '081355556666']);
+        $customerUser = User::factory()->customer()->create();
+
+        $this->actingAs($customerUser)->patch(route('customer.profile.update'), [
+            'name' => 'Pelanggan Baru',
+            'phone' => '6281355556666',
+        ])->assertSessionHasErrors('phone');
+
+        $this->assertNull($customerUser->fresh()->customer);
+        $this->assertSame(2, Customer::query()->whereNull('user_id')->count());
     }
 
     public function test_registration_supports_optional_address_filled_omitted_and_max_length(): void

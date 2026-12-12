@@ -88,10 +88,9 @@
                         id="phone"
                         name="phone"
                         type="tel"
-                        value="{{ old('phone') }}"
+                        value="{{ is_string(old('phone')) ? old('phone') : '' }}"
                         required
                         minlength="10"
-                        maxlength="15"
                         inputmode="tel"
                         autocomplete="tel"
                         enterkeyhint="next"

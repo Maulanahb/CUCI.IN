@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Support\IndonesianMobileNumber;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -22,6 +24,30 @@ class Customer extends Model
         'phone',
         'address',
     ];
+
+    /**
+     * @param  Builder<Customer>  $query
+     * @return Builder<Customer>
+     */
+    public function scopeWithMobileNumber(Builder $query, string $phone): Builder
+    {
+        $variants = IndonesianMobileNumber::variants($phone);
+
+        if ($variants === []) {
+            return $query->whereRaw('1 = 0');
+        }
+
+        $compact = 'customers.phone';
+        $bindings = [];
+        foreach (IndonesianMobileNumber::Separators as $separator) {
+            $compact = "replace({$compact}, ?, '')";
+            $bindings[] = $separator;
+        }
+
+        $placeholders = implode(', ', array_fill(0, count($variants), '?'));
+
+        return $query->whereRaw("{$compact} in ({$placeholders})", [...$bindings, ...$variants]);
+    }
 
     /**
      * Relasi ke User (one-to-one inverse).

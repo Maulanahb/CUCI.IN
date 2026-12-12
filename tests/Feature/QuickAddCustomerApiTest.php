@@ -75,7 +75,7 @@ class QuickAddCustomerApiTest extends TestCase
 
     public function test_invalid_phone_and_existing_legacy_format_are_rejected(): void
     {
-        Customer::factory()->create(['phone' => '+6281234567890']);
+        Customer::factory()->create(['phone' => '+62 (812) 3456-7890']);
         $staff = User::factory()->staff()->create();
 
         foreach (['081234567890', ['081234567891'], '0812abc34567891', '0681', '+6581234567'] as $phone) {
