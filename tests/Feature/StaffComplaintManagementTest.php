@@ -144,6 +144,10 @@ class StaffComplaintManagementTest extends TestCase
         $response->assertSee($complaint->complaint_code);
         $response->assertSee('Pakaian tertukar dengan pelanggan lain');
         $response->assertSee($transaction->transaction_code);
+        $this->assertMatchesRegularExpression(
+            '/Status Transaksi Cucian\s+Sedang Diproses\b/u',
+            strip_tags($response->getContent())
+        );
         $response->assertSee('Tindak Lanjut');
     }
 

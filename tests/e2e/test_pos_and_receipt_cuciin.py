@@ -244,3 +244,20 @@ def test_pos_quantity_uat(staff_page: Page, e2e_db: E2eDbFactory):
     pcs.fill("1")
     staff_page.get_by_role("button", name="Tambah 1 Pcs", exact=True).click()
     expect(pcs).to_have_value("2")
+
+
+@pytest.mark.parametrize("role", ["staff", "admin"])
+def test_receipt_return_to_detail(role, request, e2e_db: E2eDbFactory):
+    page = request.getfixturevalue(f"{role}_page")
+    transaction = e2e_db.create_transaction()
+    detail = f"{BASE_URL}/{role}/transactions/{transaction['transaction_id']}"
+    page.goto(detail)
+    with page.expect_popup(timeout=5000) as popup:
+        page.locator("#btn-print-receipt").click(timeout=5000)
+    for receipt in (popup.value, page):
+        if receipt == page:
+            receipt.goto(f"{detail}/print")
+        expect(receipt).to_have_url(f"{detail}/print")
+        receipt.get_by_role("link", name="Kembali", exact=True).click(timeout=5000)
+        expect(receipt).to_have_url(detail)
+        expect(receipt.locator("#btn-print-receipt")).to_be_visible()

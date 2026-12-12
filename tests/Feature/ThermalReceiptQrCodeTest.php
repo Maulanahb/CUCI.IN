@@ -88,6 +88,7 @@ class ThermalReceiptQrCodeTest extends TestCase
             ->get(route('staff.transactions.print', $transaction));
 
         $response->assertOk();
+        $response->assertSee('href="'.route('staff.transactions.show', $transaction, false).'" target="_self"', false);
         $response->assertViewIs('staff.transactions.print');
         $response->assertSee($transaction->transaction_code);
         $response->assertSee('CUCI.IN');
@@ -104,6 +105,7 @@ class ThermalReceiptQrCodeTest extends TestCase
             ->get(route('admin.transactions.print', $transaction));
 
         $response->assertOk();
+        $response->assertSee('href="'.route('admin.transactions.show', $transaction, false).'" target="_self"', false);
         $response->assertViewIs('staff.transactions.print');
         $response->assertSee($transaction->transaction_code);
     }

@@ -182,7 +182,9 @@
                         </div>
                         <div class="min-w-0">
                             <p class="text-xs font-medium text-slate-500">Status Transaksi Cucian</p>
-                            <p class="mt-0.5 font-semibold text-slate-800">{{ $complaint->transaction?->status?->value ?? (string) $complaint->transaction?->status ?: '-' }}</p>
+                            <div class="mt-0.5">
+                                <x-ui.status-badge :status="$complaint->transaction?->status ?? '-'" />
+                            </div>
                         </div>
                         <div class="min-w-0">
                             <p class="text-xs font-medium text-slate-500">Nama Pelanggan</p>
