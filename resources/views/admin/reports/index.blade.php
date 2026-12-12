@@ -465,8 +465,7 @@
                                 <th scope="col" class="px-2.5 py-3.5">Layanan</th>
                                 <th scope="col" class="px-2.5 py-3.5 text-center">Status</th>
                                 <th scope="col" class="px-2.5 py-3.5 text-center">Bayar</th>
-                                <th scope="col" class="px-2.5 py-3.5 text-right">Total</th>
-                                <th scope="col" class="py-3.5 pl-2.5 pr-4 text-right">Aksi</th>
+                                <th scope="col" class="py-3.5 pl-2.5 pr-4 text-right">Total</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-slate-100">
@@ -545,14 +544,6 @@
                                             </div>
                                         @endif
                                     </td>
-
-                                    {{-- Aksi --}}
-                                    <td class="whitespace-nowrap py-3.5 pl-2.5 pr-4 text-right">
-                                        <x-ui.button :href="route('admin.transactions.show', $tx)" variant="soft" size="xs">
-                                            <span>Detail</span>
-                                            <x-lucide-chevron-right class="size-3.5" aria-hidden="true" />
-                                        </x-ui.button>
-                                    </td>
                                 </tr>
                             @endforeach
                         </tbody>
@@ -601,24 +592,17 @@
                             </div>
 
                             <div class="flex items-center justify-between gap-2 border-t border-slate-100 pt-2.5">
-                                <div>
-                                    <div class="flex flex-wrap items-center gap-1.5">
-                                        <span class="font-mono text-sm font-bold tabular-nums text-slate-900">
-                                            Rp {{ number_format($tx->total_amount, 0, ',', '.') }}
-                                        </span>
-                                        <x-ui.payment-badge :status="$tx->payment_status" size="sm" />
-                                    </div>
+                                <span class="font-mono text-sm font-bold tabular-nums text-slate-900">
+                                    Rp {{ number_format($tx->total_amount, 0, ',', '.') }}
+                                </span>
+                                <div class="flex items-center gap-2">
                                     @if ($tx->remaining_amount > 0)
-                                        <p class="mt-0.5 text-xs font-medium text-rose-700">
+                                        <span class="text-xs font-medium text-rose-700">
                                             Sisa: Rp {{ number_format($tx->remaining_amount, 0, ',', '.') }}
-                                        </p>
+                                        </span>
                                     @endif
+                                    <x-ui.payment-badge :status="$tx->payment_status" size="sm" />
                                 </div>
-
-                                <x-ui.button :href="route('admin.transactions.show', $tx)" variant="soft" size="sm" class="shrink-0">
-                                    <span>Detail</span>
-                                    <x-lucide-chevron-right class="size-3.5" aria-hidden="true" />
-                                </x-ui.button>
                             </div>
                         </div>
                     @endforeach

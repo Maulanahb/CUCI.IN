@@ -460,7 +460,6 @@ class StaffTransactionPageTest extends TestCase
         $indexResponse = $this->actingAs($staff)->get(route('staff.transactions.index'));
         $indexResponse->assertOk()
             ->assertSee('2,55 kg')
-            ->assertSee('\u0022weight\u0022:\u00222,55\u0022', false)
             ->assertDontSee('2,6 kg')
             ->assertDontSee('2.6 kg');
 

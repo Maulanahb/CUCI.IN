@@ -89,8 +89,8 @@ class DashboardController extends Controller
 
         $recentTransactions = Transaction::with(['customer', 'details.service'])
             ->latest('id')
-            ->paginate(5, ['*'], 'transactions_page')
-            ->withQueryString();
+            ->take(5)
+            ->get();
 
         $activeServices = Service::where('is_active', true)
             ->latest('id')
@@ -151,9 +151,9 @@ class DashboardController extends Controller
     /**
      * Pembaruan status terbaru beserta status sebelumnya untuk kebutuhan feed dashboard.
      *
-     * @return LengthAwarePaginator<int, LaundryStatusHistory>
+     * @return Collection<int, LaundryStatusHistory>
      */
-    private function recentActivities(int $perPage = 5): LengthAwarePaginator
+    private function recentActivities(int $limit = 5): Collection
     {
         $activities = LaundryStatusHistory::with([
             'changedBy:id,name',
@@ -163,10 +163,10 @@ class DashboardController extends Controller
         ])
             ->latest('changed_at')
             ->latest('id')
-            ->paginate($perPage, ['*'], 'activities_page')
-            ->withQueryString();
+            ->take($limit)
+            ->get();
 
-        $activities->getCollection()->each(function (LaundryStatusHistory $activity): void {
+        $activities->each(function (LaundryStatusHistory $activity): void {
             $activity->previous_status = $activity->transaction?->statusHistories
                 ->where('id', '<', $activity->id)
                 ->sortByDesc('id')
@@ -179,15 +179,15 @@ class DashboardController extends Controller
     /**
      * Pelanggan terbaru beserta jumlah transaksinya.
      *
-     * @return LengthAwarePaginator<int, Customer>
+     * @return Collection<int, Customer>
      */
-    private function recentCustomers(int $perPage = 5): LengthAwarePaginator
+    private function recentCustomers(int $limit = 5): Collection
     {
         return Customer::withCount('transactions')
             ->latest('created_at')
             ->latest('id')
-            ->paginate($perPage, ['*'], 'customers_page')
-            ->withQueryString();
+            ->take($limit)
+            ->get();
     }
 
     /**

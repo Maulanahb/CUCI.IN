@@ -15,26 +15,10 @@
                 <x-lucide-history class="size-4" aria-hidden="true" />
             </div>
             <div>
-                <div class="flex items-center gap-1.5">
-                    <h2 class="text-sm font-bold text-slate-900 sm:text-base">Aktivitas Cucian</h2>
-                    @if ($activities->isNotEmpty())
-                        <span class="inline-flex items-center rounded-full bg-brand-50 px-2 py-0.5 text-xs font-bold tabular-nums text-brand-700">
-                            {{ method_exists($activities, 'total') ? $activities->total() : $activities->count() }}
-                        </span>
-                    @endif
-                </div>
-                <p class="text-xs text-slate-500">
-                    {{ method_exists($activities, 'total') ? 'Pembaruan status terbaru oleh tim, 5 per halaman.' : 'Pembaruan status terbaru oleh tim.' }}
-                </p>
+                <h2 class="text-sm font-bold text-slate-900 sm:text-base">Aktivitas Cucian</h2>
+                <p class="text-xs text-slate-500">5 pembaruan status terbaru oleh tim.</p>
             </div>
         </div>
-        <a
-            href="{{ route($transactionsRoute) }}"
-            class="inline-flex min-h-9 pointer-coarse:min-h-11 shrink-0 items-center gap-1 rounded-lg px-2 text-xs font-semibold text-brand-700 hover:text-brand-800 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
-        >
-            <span>Transaksi</span>
-            <x-lucide-arrow-right class="size-3.5" aria-hidden="true" />
-        </a>
     </div>
 
     @if ($activities->isEmpty())
@@ -120,11 +104,5 @@
                 </li>
             @endforeach
         </ul>
-
-        @if (method_exists($activities, 'hasPages') && $activities->hasPages())
-            <div class="mt-auto border-t border-slate-100 pt-3">
-                {{ $activities->onEachSide(1)->links() }}
-            </div>
-        @endif
     @endif
 </div>

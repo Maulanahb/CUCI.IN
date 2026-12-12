@@ -75,38 +75,6 @@
             </x-ui.alert>
         @endif
 
-        {{-- Strip Ringkasan KPI --}}
-        <section aria-label="Ringkasan akun pengguna" class="grid grid-cols-2 overflow-hidden rounded-2xl border border-slate-200 bg-white lg:grid-cols-4">
-            <div class="border-b border-r border-slate-200 p-4 sm:p-5 lg:border-b-0 lg:p-6">
-                <p class="text-sm font-medium text-slate-600">Total akun</p>
-                <p class="mt-3 text-2xl font-semibold tracking-tight tabular-nums text-slate-900 sm:mt-4 sm:text-3xl">
-                    {{ number_format($counts['all'], 0, ',', '.') }}
-                </p>
-                <p class="mt-1.5 text-xs text-slate-500">Seluruh pengguna terdaftar</p>
-            </div>
-            <div class="border-b border-slate-200 p-4 sm:p-5 lg:border-b-0 lg:border-r lg:p-6">
-                <p class="text-sm font-medium text-slate-600">Administrator</p>
-                <p class="mt-3 text-2xl font-semibold tracking-tight tabular-nums text-brand-700 sm:mt-4 sm:text-3xl">
-                    {{ number_format($counts['admin'], 0, ',', '.') }}
-                </p>
-                <p class="mt-1.5 text-xs text-slate-500">Akses penuh sistem</p>
-            </div>
-            <div class="border-r border-slate-200 p-4 sm:p-5 lg:p-6">
-                <p class="text-sm font-medium text-slate-600">Staf &amp; kasir</p>
-                <p class="mt-3 text-2xl font-semibold tracking-tight tabular-nums text-sky-700 sm:mt-4 sm:text-3xl">
-                    {{ number_format($counts['staff'], 0, ',', '.') }}
-                </p>
-                <p class="mt-1.5 text-xs text-slate-500">Operasional outlet &amp; POS</p>
-            </div>
-            <div class="p-4 sm:p-5 lg:p-6">
-                <p class="text-sm font-medium text-slate-600">Akun aktif</p>
-                <p class="mt-3 text-2xl font-semibold tracking-tight tabular-nums text-emerald-700 sm:mt-4 sm:text-3xl">
-                    {{ number_format($counts['active'], 0, ',', '.') }}
-                </p>
-                <p class="mt-1.5 text-xs text-slate-500">Dapat masuk ke sistem</p>
-            </div>
-        </section>
-
         {{-- Daftar Pengguna --}}
         <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white">
             {{-- Header Tabel, Pencarian & Filter --}}
@@ -317,14 +285,15 @@
 
                                             @if (! $isSelf)
                                                 @if ($isLocked)
-                                                    <span
-                                                        class="inline-flex min-h-9 cursor-not-allowed select-none items-center justify-center gap-1 rounded-lg border border-slate-200 bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600"
+                                                    <x-ui.badge
+                                                        tone="neutral"
+                                                        size="sm"
                                                         title="Terkunci: Akun memiliki riwayat transaksi atau aktivitas operasional. Nonaktifkan akun sebagai gantinya."
                                                         aria-label="Akun {{ $user->name }} terkunci karena memiliki riwayat operasional"
                                                     >
-                                                        <x-lucide-lock class="size-3.5 text-slate-500" aria-hidden="true" />
+                                                        <x-lucide-lock class="size-3" aria-hidden="true" />
                                                         <span>Terkunci</span>
-                                                    </span>
+                                                    </x-ui.badge>
                                                 @else
                                                     <x-ui.button
                                                         type="button"
@@ -433,14 +402,15 @@
 
                                 @if (! $isSelf)
                                     @if ($isLocked)
-                                        <span
-                                            class="inline-flex min-h-10 pointer-coarse:min-h-11 cursor-not-allowed select-none items-center justify-center gap-1 rounded-xl border border-slate-200 bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-600"
+                                        <x-ui.badge
+                                            tone="neutral"
+                                            size="sm"
                                             title="Terkunci: Akun memiliki riwayat transaksi atau aktivitas operasional. Nonaktifkan akun sebagai gantinya."
                                             aria-label="Akun {{ $user->name }} terkunci karena memiliki riwayat operasional"
                                         >
-                                            <x-lucide-lock class="size-3.5 text-slate-500" aria-hidden="true" />
+                                            <x-lucide-lock class="size-3" aria-hidden="true" />
                                             <span>Terkunci</span>
-                                        </span>
+                                        </x-ui.badge>
                                     @else
                                         <x-ui.button
                                             type="button"

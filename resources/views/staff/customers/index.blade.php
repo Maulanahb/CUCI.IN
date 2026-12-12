@@ -35,29 +35,6 @@
             </x-ui.alert>
         @endif
 
-        <section aria-label="Ringkasan pelanggan" class="grid grid-cols-2 overflow-hidden rounded-2xl border border-slate-200 bg-white lg:grid-cols-4">
-            <div class="border-b border-r border-slate-200 p-4 sm:p-5 lg:border-b-0 lg:p-6">
-                <p class="text-sm font-medium text-slate-600">Total pelanggan</p>
-                <p class="mt-3 text-2xl font-semibold tracking-tight tabular-nums text-slate-900 sm:mt-4 sm:text-3xl">{{ $totalCustomersCount }}</p>
-                <p class="mt-2 text-xs text-slate-500">Kontak terdaftar</p>
-            </div>
-            <div class="border-b border-slate-200 p-4 sm:p-5 lg:border-b-0 lg:border-r lg:p-6">
-                <p class="text-sm font-medium text-slate-600">Sedang proses</p>
-                <p class="mt-3 text-2xl font-semibold tracking-tight tabular-nums text-amber-800 sm:mt-4 sm:text-3xl">{{ $counts['processing'] }}</p>
-                <p class="mt-2 text-xs text-slate-500">Sedang dicuci / disetrika</p>
-            </div>
-            <div class="border-r border-slate-200 p-4 sm:p-5 lg:p-6">
-                <p class="text-sm font-medium text-slate-600">Siap diambil</p>
-                <p class="mt-3 text-2xl font-semibold tracking-tight tabular-nums text-emerald-700 sm:mt-4 sm:text-3xl">{{ $counts['ready'] }}</p>
-                <p class="mt-2 text-xs text-slate-500">Selesai di rak simpan</p>
-            </div>
-            <div class="p-4 sm:p-5 lg:p-6">
-                <p class="text-sm font-medium text-slate-600">Sudah diambil</p>
-                <p class="mt-3 text-2xl font-semibold tracking-tight tabular-nums text-slate-900 sm:mt-4 sm:text-3xl">{{ $counts['completed'] }}</p>
-                <p class="mt-2 text-xs text-slate-500">Cucian sudah diserahkan</p>
-            </div>
-        </section>
-
         {{-- TABEL UTAMA PELANGGAN --}}
         <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white">
             {{-- Header Tabel & Kontrol Pencarian / Filter --}}
@@ -122,7 +99,7 @@
                         :active="$statusFilter === 'processing'"
                         :badge="$counts['processing']"
                     >
-                        Sedang Proses
+                        Sedang Diproses
                     </x-ui.tab>
                     <x-ui.tab
                         variant="segmented"
@@ -241,17 +218,7 @@
 
                                 {{-- Aksi Tombol --}}
                                 <td class="whitespace-nowrap px-4 py-3.5 text-right" @click.stop>
-                                    <div class="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-100/60 p-0.5">
-                                        <button
-                                            type="button"
-                                            @click="openDetail({{ $customer->id }})"
-                                            class="group/act inline-flex min-h-9 pointer-coarse:min-h-11 items-center justify-center gap-1 rounded-lg border border-brand-200/80 bg-brand-50/90 px-2.5 py-1 text-xs font-bold text-brand-800 transition hover:border-brand-700 hover:bg-brand-700 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 cursor-pointer"
-                                            title="Buka panel profil dan riwayat cucian"
-                                        >
-                                            <x-lucide-eye class="size-3.5 text-brand-700 transition-colors group-hover/act:text-white" aria-hidden="true" />
-                                            <span>Detail</span>
-                                        </button>
-
+                                    <div class="inline-flex items-center gap-1.5">
                                         <button
                                             type="button"
                                             @click="openEdit({{ $customer->id }})"
@@ -273,13 +240,10 @@
                                                 <span>Hapus</span>
                                             </button>
                                         @else
-                                            <span
-                                                class="inline-flex min-h-9 w-[78px] cursor-not-allowed select-none items-center justify-center gap-1 rounded-lg border border-slate-200 bg-slate-100 px-2 py-1 text-xs font-semibold text-slate-500"
-                                                title="Terkunci: Pelanggan memiliki riwayat transaksi aktif/selesai"
-                                            >
-                                                <x-lucide-lock class="size-3.5 text-slate-500" aria-hidden="true" />
+                                            <x-ui.badge tone="neutral" size="sm" title="Terkunci: Pelanggan memiliki riwayat transaksi aktif/selesai">
+                                                <x-lucide-lock class="size-3" aria-hidden="true" />
                                                 <span>Terkunci</span>
-                                            </span>
+                                            </x-ui.badge>
                                         @endif
                                     </div>
                                 </td>
@@ -336,7 +300,20 @@
                                     >
                                         {{ $customer->name }}
                                     </button>
-                                    <p class="mt-0.5 font-mono text-xs tabular-nums text-slate-500">{{ $customer->phone ?: 'Tanpa nomor' }}</p>
+                                    @if ($customer->phone)
+                                        <a
+                                            href="{{ $customer->whatsapp_url }}"
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            @click.stop
+                                            class="mt-0.5 inline-flex items-center gap-1 font-mono text-xs tabular-nums text-emerald-700 hover:underline"
+                                        >
+                                            <x-lucide-message-circle class="size-3 shrink-0 text-emerald-600" aria-hidden="true" />
+                                            <span>{{ $customer->phone }}</span>
+                                        </a>
+                                    @else
+                                        <p class="mt-0.5 font-mono text-xs tabular-nums text-slate-500">Tanpa nomor</p>
+                                    @endif
                                 </div>
                             </div>
                             <div class="flex shrink-0 items-center gap-1">
@@ -368,14 +345,16 @@
                                     <x-lucide-pencil class="size-3.5 shrink-0" aria-hidden="true" />
                                     <span>Edit</span>
                                 </button>
-                                <button
-                                    type="button"
-                                    @click="openDetail({{ $customer->id }})"
-                                    class="inline-flex min-h-10 pointer-coarse:min-h-11 items-center gap-1 whitespace-nowrap rounded-xl bg-brand-700 px-3 py-1.5 text-xs font-bold text-white transition hover:bg-brand-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 cursor-pointer"
-                                >
-                                    <x-lucide-eye class="size-3.5 shrink-0 text-brand-200" aria-hidden="true" />
-                                    <span>Detail</span>
-                                </button>
+                                @if ($customer->transactions_count === 0)
+                                    <button
+                                        type="button"
+                                        @click="openDelete({{ json_encode($cData) }})"
+                                        class="inline-flex min-h-10 pointer-coarse:min-h-11 items-center gap-1 whitespace-nowrap rounded-xl border border-rose-200 bg-rose-50/80 px-2.5 py-1.5 text-xs font-bold text-rose-900 transition hover:border-rose-600 hover:bg-rose-600 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600 sm:px-3 cursor-pointer"
+                                    >
+                                        <x-lucide-trash-2 class="size-3.5 shrink-0" aria-hidden="true" />
+                                        <span>Hapus</span>
+                                    </button>
+                                @endif
                             </div>
                         </div>
                     </div>
@@ -420,6 +399,7 @@
             show="drawerOpen"
             name="customer-panel"
             maxWidth="xl"
+            footerShow="drawerMode !== 'detail'"
             @close="closeDrawer()"
         >
             {{-- Custom Docked Header --}}
@@ -486,56 +466,22 @@
             {{-- ISI BODY 1: MODE DETAIL & RIWAYAT NOTA                        --}}
             {{-- ============================================================= --}}
             <div x-show="drawerMode === 'detail'" class="space-y-5">
-                {{-- Hero Quick Actions Bar --}}
-                <div class="flex flex-col items-stretch gap-2 sm:flex-row sm:items-center">
+                {{-- Hero Quick Action --}}
+                <div class="flex items-center">
                     <a
                         :href="selectedCustomer?.create_order_url"
                         class="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-brand-700 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-brand-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 cursor-pointer"
                         title="Buka Kasir POS untuk membuat nota cucian baru bagi pelanggan ini"
                     >
                         <x-lucide-plus-circle class="size-4 text-brand-200" aria-hidden="true" />
-                        <span>Buka Kasir POS</span>
+                        <span>Kasir POS</span>
                     </a>
-
-                    <template x-if="selectedCustomer?.whatsapp_url">
-                        <a
-                            :href="selectedCustomer?.whatsapp_url"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            class="inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-sm font-bold text-emerald-800 transition hover:bg-emerald-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 cursor-pointer"
-                            title="Buka obrolan WhatsApp"
-                        >
-                            <x-lucide-message-circle class="size-4 text-emerald-600" aria-hidden="true" />
-                            <span>Chat WhatsApp</span>
-                        </a>
-                    </template>
                 </div>
 
                 {{-- Kartu Ringkasan Informasi Profil Pelanggan --}}
                 <div class="space-y-3.5 rounded-2xl border border-slate-200 bg-white p-4">
                     <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
                         <span class="text-xs font-bold uppercase tracking-wider text-slate-700">Informasi Kontak</span>
-                        <div class="flex items-center gap-1.5">
-                            <button
-                                type="button"
-                                @click="openEdit(selectedCustomerId)"
-                                class="inline-flex min-h-9 pointer-coarse:min-h-11 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-bold text-slate-700 transition hover:border-amber-700 hover:bg-amber-50 hover:text-amber-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 cursor-pointer"
-                            >
-                                <x-lucide-pencil class="size-3.5 text-slate-500" aria-hidden="true" />
-                                <span>Edit Profil</span>
-                            </button>
-                            <template x-if="!selectedCustomer?.has_transactions">
-                                <button
-                                    type="button"
-                                    @click="openDelete(selectedCustomer)"
-                                    class="inline-flex min-h-9 pointer-coarse:min-h-11 items-center gap-1 rounded-lg border border-rose-200 bg-rose-50/70 px-2.5 py-1 text-xs font-bold text-rose-700 transition hover:bg-rose-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600 cursor-pointer"
-                                    title="Hapus data pelanggan"
-                                >
-                                    <x-lucide-trash-2 class="size-3.5" aria-hidden="true" />
-                                    <span>Hapus</span>
-                                </button>
-                            </template>
-                        </div>
                     </div>
 
                     <div class="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
@@ -811,18 +757,6 @@
 
             {{-- Custom Docked Sticky Footer --}}
             <x-slot:footer>
-                {{-- Footer Mode Detail --}}
-                <div x-show="drawerMode === 'detail'" class="flex w-full items-center justify-between gap-2">
-                    <span class="hidden font-mono text-xs text-slate-500 lg:inline">Tekan Esc untuk tutup</span>
-                    <button
-                        type="button"
-                        @click="closeDrawer()"
-                        class="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 sm:ml-auto sm:w-auto cursor-pointer"
-                    >
-                        Tutup Panel
-                    </button>
-                </div>
-
                 {{-- Footer Mode Edit --}}
                 <div x-show="drawerMode === 'edit'" class="flex w-full flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-end">
                     <button

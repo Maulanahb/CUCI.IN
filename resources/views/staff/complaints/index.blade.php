@@ -42,7 +42,7 @@
     $statusTabs = [
         '' => ['label' => 'Semua', 'count' => $stats['total']],
         'Menunggu' => ['label' => 'Menunggu', 'count' => $stats['pending']],
-        'Diproses' => ['label' => 'Diproses', 'count' => $stats['in_progress']],
+        'Diproses' => ['label' => 'Sedang Diproses', 'count' => $stats['in_progress']],
         'Selesai' => ['label' => 'Selesai', 'count' => $stats['resolved']],
     ];
 @endphp
@@ -101,45 +101,14 @@
             </x-ui.alert>
         @endif
 
-        {{-- Strip Ringkasan KPI --}}
-        <section aria-label="Ringkasan pengaduan" class="grid grid-cols-2 overflow-hidden rounded-2xl border border-slate-200 bg-white lg:grid-cols-4">
-            <div class="border-b border-r border-slate-200 p-4 sm:p-5 lg:border-b-0 lg:p-6">
-                <p class="text-sm font-medium text-slate-600">Total tiket</p>
-                <p class="mt-3 text-2xl font-semibold tracking-tight tabular-nums text-slate-900 sm:mt-4 sm:text-3xl">{{ $stats['total'] }}</p>
-                <p class="mt-1.5 text-xs text-slate-500">Seluruh pengaduan tercatat</p>
-            </div>
-            <div class="border-b border-slate-200 p-4 sm:p-5 lg:border-b-0 lg:border-r lg:p-6">
-                <p class="text-sm font-medium text-slate-600">Menunggu respons</p>
-                <p class="mt-3 text-2xl font-semibold tracking-tight tabular-nums text-amber-800 sm:mt-4 sm:text-3xl">{{ $stats['pending'] }}</p>
-                <p class="mt-1.5 text-xs text-slate-500">Belum ditindaklanjuti</p>
-            </div>
-            <div class="border-r border-slate-200 p-4 sm:p-5 lg:p-6">
-                <p class="text-sm font-medium text-slate-600">Sedang diproses</p>
-                <p class="mt-3 text-2xl font-semibold tracking-tight tabular-nums text-sky-700 sm:mt-4 sm:text-3xl">{{ $stats['in_progress'] }}</p>
-                <p class="mt-1.5 text-xs text-slate-500">Dalam penanganan staf</p>
-            </div>
-            <div class="p-4 sm:p-5 lg:p-6">
-                <p class="text-sm font-medium text-slate-600">Selesai ditangani</p>
-                <p class="mt-3 text-2xl font-semibold tracking-tight tabular-nums text-emerald-700 sm:mt-4 sm:text-3xl">{{ $stats['resolved'] }}</p>
-                <p class="mt-1.5 text-xs text-slate-500">Pengaduan selesai</p>
-            </div>
-        </section>
-
         {{-- Daftar Tiket Pengaduan --}}
         <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white">
             <div class="border-b border-slate-100 p-4 sm:p-5">
                 <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
                     <div>
-                        <div class="flex flex-wrap items-center gap-2">
-                            <h2 id="complaints-table-heading" class="text-base font-bold tracking-tight text-slate-900 sm:text-lg">
-                                Daftar Tiket Pengaduan
-                            </h2>
-                            @if ($stats['pending'] > 0)
-                                <x-ui.badge tone="warning" size="xs" dot>
-                                    {{ $stats['pending'] }} Menunggu
-                                </x-ui.badge>
-                            @endif
-                        </div>
+                        <h2 id="complaints-table-heading" class="text-base font-bold tracking-tight text-slate-900 sm:text-lg">
+                            Daftar Tiket Pengaduan
+                        </h2>
                         <p class="mt-0.5 text-xs text-slate-500 sm:text-sm">
                             Pilih tiket untuk memeriksa bukti lampiran dan memperbarui tindak lanjut.
                         </p>
@@ -244,15 +213,14 @@
                                 <th scope="col" class="px-3 py-3.5">Pelanggan &amp; Nota</th>
                                 <th scope="col" class="px-3 py-3.5">Kendala / Keluhan</th>
                                 <th scope="col" class="px-3 py-3.5">Batas SLA</th>
-                                <th scope="col" class="px-3 py-3.5">Status</th>
-                                <th scope="col" class="py-3.5 pl-3 pr-5 text-right">Aksi</th>
+                                <th scope="col" class="py-3.5 pl-3 pr-5">Status</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-slate-100 text-slate-700">
                             @foreach ($complaints as $complaint)
                                 @php
                                     $isOverdue = $complaint->status !== 'Selesai' && $complaint->deadline_at->isPast();
-                                    $showRoute = route("{$routePrefix}.complaints.show", $complaint);
+                                    $rowActionLabel = $complaint->status === 'Selesai' ? 'Lihat' : 'Tindak Lanjuti';
                                 @endphp
                                 <tr class="cursor-pointer transition hover:bg-brand-50/30" @click="openComplaintSheet({{ $complaint->id }})">
                                     <td class="whitespace-nowrap py-4 pl-5 pr-3">
@@ -260,6 +228,8 @@
                                             <button
                                                 type="button"
                                                 @click.stop="openComplaintSheet({{ $complaint->id }})"
+                                                aria-label="{{ $rowActionLabel }} pengaduan {{ $complaint->complaint_code }}"
+                                                title="{{ $rowActionLabel }}"
                                                 class="rounded text-left font-mono font-bold text-brand-700 hover:text-brand-800 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 cursor-pointer"
                                             >
                                                 {{ $complaint->complaint_code }}
@@ -302,25 +272,14 @@
                                         <p class="text-xs text-slate-500">{{ $complaint->deadline_at->diffForHumans() }}</p>
                                     </td>
 
-                                    <td class="whitespace-nowrap px-3 py-4">
+                                    <td class="whitespace-nowrap py-4 pl-3 pr-5">
                                         @if ($complaint->status === 'Menunggu')
                                             <x-ui.badge tone="warning" size="sm" dot>Menunggu</x-ui.badge>
                                         @elseif ($complaint->status === 'Diproses')
-                                            <x-ui.badge tone="info" size="sm" dot pulse>Diproses</x-ui.badge>
+                                            <x-ui.badge tone="info" size="sm" dot pulse>Sedang Diproses</x-ui.badge>
                                         @else
                                             <x-ui.badge tone="success" size="sm" dot>Selesai</x-ui.badge>
                                         @endif
-                                    </td>
-
-                                    <td class="whitespace-nowrap py-4 pl-3 pr-5 text-right" @click.stop>
-                                        <x-ui.button
-                                            :href="$showRoute"
-                                            size="row"
-                                            @click.stop.prevent="openComplaintSheet({{ $complaint->id }})"
-                                        >
-                                            <span>Tindak Lanjuti</span>
-                                            <x-lucide-arrow-right class="size-3.5" aria-hidden="true" />
-                                        </x-ui.button>
                                     </td>
                                 </tr>
                             @endforeach
@@ -333,7 +292,7 @@
                     @foreach ($complaints as $complaint)
                         @php
                             $isOverdue = $complaint->status !== 'Selesai' && $complaint->deadline_at->isPast();
-                            $showRoute = route("{$routePrefix}.complaints.show", $complaint);
+                            $rowActionLabel = $complaint->status === 'Selesai' ? 'Lihat' : 'Tindak Lanjuti';
                         @endphp
                         <div
                             class="cursor-pointer space-y-3 p-4 transition-colors hover:bg-brand-50/30 sm:p-5"
@@ -346,6 +305,8 @@
                                         <button
                                             type="button"
                                             @click.stop="openComplaintSheet({{ $complaint->id }})"
+                                            aria-label="{{ $rowActionLabel }} pengaduan {{ $complaint->complaint_code }}"
+                                            title="{{ $rowActionLabel }}"
                                             class="rounded text-left font-mono text-sm font-bold tracking-tight text-brand-700 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 cursor-pointer"
                                         >
                                             {{ $complaint->complaint_code }}
@@ -366,7 +327,7 @@
                                     @if ($complaint->status === 'Menunggu')
                                         <x-ui.badge tone="warning" size="sm" dot>Menunggu</x-ui.badge>
                                     @elseif ($complaint->status === 'Diproses')
-                                        <x-ui.badge tone="info" size="sm" dot pulse>Diproses</x-ui.badge>
+                                        <x-ui.badge tone="info" size="sm" dot pulse>Sedang Diproses</x-ui.badge>
                                     @else
                                         <x-ui.badge tone="success" size="sm" dot>Selesai</x-ui.badge>
                                     @endif
@@ -389,10 +350,10 @@
                                 </span>
                             </div>
 
-                            {{-- Baris 4: Batas SLA & Tombol Aksi --}}
-                            <div class="flex items-center justify-between gap-3 border-t border-slate-100 pt-3" @click.stop>
-                                <div class="min-w-0 flex-1">
-                                    <div class="flex flex-wrap items-center gap-1.5 text-xs">
+                            {{-- Baris 4: Batas SLA --}}
+                            <div class="border-t border-slate-100 pt-3">
+                                <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                                    <div class="flex flex-wrap items-center gap-1.5">
                                         <span class="text-slate-500">Batas SLA:</span>
                                         <span @class([
                                             'font-semibold',
@@ -405,18 +366,8 @@
                                             <x-ui.badge tone="danger" size="xs">Terlambat</x-ui.badge>
                                         @endif
                                     </div>
-                                    <p class="mt-0.5 text-xs text-slate-500">{{ $complaint->deadline_at->diffForHumans() }}</p>
+                                    <span class="text-slate-500">{{ $complaint->deadline_at->diffForHumans() }}</span>
                                 </div>
-
-                                <x-ui.button
-                                    :href="$showRoute"
-                                    size="sm"
-                                    @click.stop.prevent="openComplaintSheet({{ $complaint->id }})"
-                                    class="min-h-10 pointer-coarse:min-h-11 shrink-0 whitespace-nowrap"
-                                >
-                                    <span>Tindak Lanjuti</span>
-                                    <x-lucide-arrow-right class="size-3.5 shrink-0" aria-hidden="true" />
-                                </x-ui.button>
                             </div>
                         </div>
                     @endforeach
@@ -447,7 +398,7 @@
                             <template x-if="selectedComplaint?.status === 'Diproses'">
                                 <span class="inline-flex items-center gap-1.5 rounded-full bg-sky-50 px-2 py-0.5 text-xs font-semibold text-sky-700 ring-1 ring-inset ring-sky-700/20">
                                     <span class="size-1.5 rounded-full bg-sky-500 motion-safe:animate-pulse"></span>
-                                    Diproses
+                                    Sedang Diproses
                                 </span>
                             </template>
                             <template x-if="selectedComplaint?.status === 'Selesai'">
@@ -578,7 +529,12 @@
                 {{-- 3. Formulir Tindak Lanjut & Tanggapan --}}
                 <div class="space-y-3.5 rounded-2xl border border-brand-200/80 bg-brand-50/30 p-4">
                     <div>
-                        <h4 class="text-sm font-bold tracking-tight text-slate-900">Formulir Tindak Lanjut &amp; Solusi</h4>
+                        <h4
+                            class="text-sm font-bold tracking-tight text-slate-900"
+                            x-text="selectedComplaint?.status === 'Selesai' ? 'Rincian Penanganan &amp; Solusi' : 'Formulir Tindak Lanjut &amp; Solusi'"
+                        >
+                            Formulir Tindak Lanjut &amp; Solusi
+                        </h4>
                         <p class="mt-0.5 text-xs text-slate-600">Perbarui status dan berikan pesan penjelasan untuk pelanggan.</p>
                     </div>
 
@@ -638,14 +594,14 @@
                             <template x-if="!isSubmitting">
                                 <x-lucide-send class="size-4 text-white" aria-hidden="true" />
                             </template>
-                            <span x-text="isSubmitting ? 'Menyimpan...' : 'Simpan Tindak Lanjut'">Simpan Tindak Lanjut</span>
+                            <span x-text="isSubmitting ? 'Menyimpan...' : (selectedComplaint?.status === 'Selesai' ? 'Simpan Perubahan' : 'Simpan Tindak Lanjut')">Simpan Tindak Lanjut</span>
                         </x-ui.button>
                     </form>
                 </div>
             </div>
 
             <x-slot:footer>
-                <div class="flex w-full items-center justify-between gap-3">
+                <div class="flex w-full items-center justify-start gap-3">
                     <a
                         :href="selectedComplaint?.show_url"
                         class="inline-flex min-h-10 pointer-coarse:min-h-11 items-center gap-1.5 rounded-lg px-2 text-xs font-semibold text-slate-600 transition hover:text-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
@@ -653,16 +609,6 @@
                         <x-lucide-external-link class="size-3.5 text-slate-500" aria-hidden="true" />
                         <span>Buka Halaman Penuh</span>
                     </a>
-
-                    <x-ui.button
-                        type="button"
-                        variant="secondary"
-                        size="sm"
-                        @click="closeComplaintSheet()"
-                        class="min-h-10 pointer-coarse:min-h-11"
-                    >
-                        Tutup
-                    </x-ui.button>
                 </div>
             </x-slot:footer>
         </x-ui.sheet>

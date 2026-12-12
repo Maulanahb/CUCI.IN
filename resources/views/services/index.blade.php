@@ -168,29 +168,6 @@
             </x-ui.alert>
         @endif
 
-        <section aria-label="Ringkasan layanan" class="grid grid-cols-2 overflow-hidden rounded-2xl border border-slate-200 bg-white lg:grid-cols-4">
-            <div class="min-w-0 border-b border-r border-slate-200 p-4 sm:p-5 lg:border-b-0 lg:p-6">
-                <p class="text-sm font-medium text-slate-600">Total paket</p>
-                <p class="mt-3 text-2xl font-semibold tracking-tight tabular-nums text-slate-900 sm:mt-4 sm:text-3xl">{{ $stats['total'] }}</p>
-                <p class="mt-2 text-xs text-slate-500">Seluruh layanan</p>
-            </div>
-            <div class="min-w-0 border-b border-slate-200 p-4 sm:p-5 lg:border-b-0 lg:border-r lg:p-6">
-                <p class="text-sm font-medium text-slate-600">Layanan aktif</p>
-                <p class="mt-3 text-2xl font-semibold tracking-tight tabular-nums text-emerald-700 sm:mt-4 sm:text-3xl">{{ $stats['active'] }}</p>
-                <p class="mt-2 text-xs text-slate-500">Siap dipilih di kasir</p>
-            </div>
-            <div class="min-w-0 border-r border-slate-200 p-4 sm:p-5 lg:p-6">
-                <p class="text-sm font-medium text-slate-600">Paket kilat</p>
-                <p class="mt-3 text-2xl font-semibold tracking-tight tabular-nums text-slate-900 sm:mt-4 sm:text-3xl">{{ $stats['express'] ?? 0 }}</p>
-                <p class="mt-2 text-xs text-slate-500">Layanan express</p>
-            </div>
-            <div class="min-w-0 p-4 sm:p-5 lg:p-6">
-                <p class="text-sm font-medium text-slate-600">Rata-rata tarif</p>
-                <p class="mt-3 font-mono text-xl font-semibold tracking-tight tabular-nums text-slate-900 sm:mt-4 sm:text-2xl xl:text-3xl">Rp {{ number_format($stats['avg_price'], 0, ',', '.') }}</p>
-                <p class="mt-2 text-xs text-slate-500">Durasi tercepat: {{ $stats['min_duration'] > 0 ? $stats['min_duration'] . ' jam' : '-' }}</p>
-            </div>
-        </section>
-
         {{-- ============================================================
             FILTER & SEARCH TOOLBAR
         ============================================================= --}}
@@ -217,7 +194,7 @@
                         :badge="$stats['active']"
                         :badgeTone="$statusFilter === 'active' ? 'emerald' : 'neutral'"
                     >
-                        Aktif
+                        Tersedia
                     </x-ui.tab>
                     <x-ui.tab
                         variant="segmented"
@@ -470,17 +447,19 @@
                                                 <x-lucide-pencil class="size-4" aria-hidden="true" />
                                             </x-ui.button>
 
-                                            {{-- Tombol Hapus --}}
-                                            <x-ui.button
-                                                type="button"
-                                                variant="{{ $service->transaction_details_count > 0 ? 'muted' : 'danger-outline' }}"
-                                                size="icon"
-                                                @click="openDeleteModal({{ json_encode($service) }})"
-                                                aria-label="Hapus layanan {{ $service->name }}"
-                                                title="{{ $service->transaction_details_count > 0 ? 'Layanan memiliki riwayat transaksi (Gunakan nonaktifkan)' : 'Hapus Layanan' }}"
-                                            >
-                                                <x-lucide-trash-2 class="size-4" aria-hidden="true" />
-                                            </x-ui.button>
+                                            {{-- Tombol Hapus (hanya tampil jika layanan belum pernah digunakan dalam transaksi) --}}
+                                            @if ($service->transaction_details_count === 0)
+                                                <x-ui.button
+                                                    type="button"
+                                                    variant="danger-outline"
+                                                    size="icon"
+                                                    @click="openDeleteModal({{ json_encode($service) }})"
+                                                    aria-label="Hapus layanan {{ $service->name }}"
+                                                    title="Hapus Layanan"
+                                                >
+                                                    <x-lucide-trash-2 class="size-4" aria-hidden="true" />
+                                                </x-ui.button>
+                                            @endif
                                         @endif
                                     </div>
                                 </td>
@@ -1088,18 +1067,6 @@
                         </div>
                     </div>
                 </div>
-            </div>
-
-            <div class="mt-6 flex items-center justify-end border-t border-slate-100 pt-4">
-                <x-ui.button
-                    type="button"
-                    variant="secondary"
-                    size="md"
-                    @click="detailModalOpen = false"
-                    class="w-full sm:w-auto"
-                >
-                    Tutup
-                </x-ui.button>
             </div>
         </x-ui.modal>
 

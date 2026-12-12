@@ -16,13 +16,7 @@
             <div>
                 <h2 class="text-sm font-bold text-slate-900 sm:text-base">Pelanggan Baru</h2>
                 <p class="text-xs text-slate-500">
-                    @if ($customers->isEmpty())
-                        Pendaftar terbaru.
-                    @elseif (method_exists($customers, 'total'))
-                        {{ $customers->total() }} pelanggan terdaftar, 5 per halaman.
-                    @else
-                        {{ $customers->count() }} pendaftar terbaru.
-                    @endif
+                    {{ $customers->isEmpty() ? 'Pendaftar terbaru.' : '5 pelanggan terbaru.' }}
                 </p>
             </div>
         </div>
@@ -83,11 +77,5 @@
                 </li>
             @endforeach
         </ul>
-
-        @if (method_exists($customers, 'hasPages') && $customers->hasPages())
-            <div class="mt-auto border-t border-slate-100 pt-3">
-                {{ $customers->onEachSide(1)->links() }}
-            </div>
-        @endif
     @endif
 </div>

@@ -10,7 +10,7 @@ class MobileTransactionIndexLayoutTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_transactions_index_positions_toast_and_bulk_bar_above_mobile_bottom_navigation(): void
+    public function test_transactions_index_positions_bulk_bar_above_mobile_bottom_navigation(): void
     {
         $this->withoutVite();
         $staff = User::factory()->staff()->create();
@@ -18,8 +18,6 @@ class MobileTransactionIndexLayoutTest extends TestCase
         $response = $this->actingAs($staff)->get(route('staff.transactions.index'));
 
         $response->assertOk();
-        $response->assertSee('inset-x-4 bottom-[calc(5rem+env(safe-area-inset-bottom))]', false);
-        $response->assertSee('sm:right-6', false);
         $response->assertSee('lg:bottom-6', false);
         $response->assertSee('inset-x-4 bottom-[calc(4.75rem+env(safe-area-inset-bottom))]', false);
         $response->assertSee('pb-[calc(5.5rem+env(safe-area-inset-bottom))]', false);

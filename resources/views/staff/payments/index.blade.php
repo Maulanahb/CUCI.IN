@@ -95,14 +95,7 @@
             <div class="border-b border-slate-100 p-4 sm:p-5">
                 <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <div>
-                        <div class="flex flex-wrap items-center gap-2">
-                            <h2 id="payments-queue-heading" class="text-base font-bold tracking-tight text-slate-900 sm:text-lg">Antrean Bukti Pembayaran</h2>
-                            @if ($pendingCount > 0)
-                                <x-ui.badge tone="warning" size="xs" dot>
-                                    {{ $pendingCount }} Menunggu
-                                </x-ui.badge>
-                            @endif
-                        </div>
+                        <h2 id="payments-queue-heading" class="text-base font-bold tracking-tight text-slate-900 sm:text-lg">Antrean Bukti Pembayaran</h2>
                         <p class="mt-0.5 text-xs text-slate-500 sm:text-sm">Bukti yang paling lama menunggu ditampilkan paling atas.</p>
                     </div>
 
@@ -170,7 +163,6 @@
                                 <th scope="col" class="px-4 py-3">Metode</th>
                                 <th scope="col" class="px-4 py-3 text-right">Nominal</th>
                                 <th scope="col" class="px-4 py-3">Status</th>
-                                <th scope="col" class="px-4 py-3 text-right">Aksi</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-slate-100">
@@ -196,17 +188,6 @@
                                     </td>
                                     <td class="whitespace-nowrap px-4 py-3.5">
                                         <x-ui.verification-badge :status="$payment->verification_status" size="sm" />
-                                    </td>
-                                    <td class="whitespace-nowrap px-4 py-3.5 text-right" @click.stop>
-                                        <x-ui.button
-                                            :href="route($currentRoutePrefix . '.payments.show', $payment)"
-                                            :variant="$payment->isPendingVerification() ? 'primary' : 'soft'"
-                                            size="row"
-                                            @click.stop.prevent="openPaymentSheet({{ $payment->id }})"
-                                        >
-                                            <x-lucide-eye class="size-3.5" aria-hidden="true" />
-                                            <span>{{ $payment->isPendingVerification() ? 'Tinjau' : 'Detail' }}</span>
-                                        </x-ui.button>
                                     </td>
                                 </tr>
                             @endforeach
@@ -248,25 +229,12 @@
                                 </span>
                             </div>
 
-                            {{-- Baris 3: Nominal & Tombol Aksi --}}
-                            <div class="flex items-center justify-between gap-2 border-t border-slate-100 pt-3" @click.stop>
-                                <div class="min-w-0 flex-1">
-                                    <p class="text-xs text-slate-500">Nominal Bukti</p>
-                                    <p class="font-mono text-sm font-bold tabular-nums text-slate-900">
-                                        <x-ui.money :value="$payment->amount" />
-                                    </p>
-                                </div>
-
-                                <x-ui.button
-                                    :href="route($currentRoutePrefix . '.payments.show', $payment)"
-                                    :variant="$payment->isPendingVerification() ? 'primary' : 'soft'"
-                                    size="sm"
-                                    @click.stop.prevent="openPaymentSheet({{ $payment->id }})"
-                                    class="min-h-10 pointer-coarse:min-h-11 shrink-0 whitespace-nowrap px-3.5 text-xs"
-                                >
-                                    <x-lucide-eye class="size-3.5 shrink-0" aria-hidden="true" />
-                                    <span>{{ $payment->isPendingVerification() ? 'Tinjau' : 'Detail' }}</span>
-                                </x-ui.button>
+                            {{-- Baris 3: Nominal --}}
+                            <div class="flex items-center justify-between gap-2 border-t border-slate-100 pt-3">
+                                <span class="text-xs text-slate-500">Nominal Bukti</span>
+                                <span class="font-mono text-sm font-bold tabular-nums text-slate-900">
+                                    <x-ui.money :value="$payment->amount" />
+                                </span>
                             </div>
                         </div>
                     @endforeach
@@ -496,33 +464,23 @@
             </div>
 
             <x-slot:footer>
-                <div class="flex w-full flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                    <div class="flex flex-wrap items-center justify-center gap-3 sm:justify-start">
-                        <a
-                            :href="selectedPayment?.show_url"
-                            class="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-xs font-semibold text-slate-700 transition hover:text-slate-900 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 sm:text-sm"
-                        >
-                            <x-lucide-external-link class="size-3.5 shrink-0 text-slate-500" aria-hidden="true" />
-                            <span>Halaman Penuh</span>
-                        </a>
-                        <template x-if="selectedPayment?.transaction_show_url">
-                            <a
-                                :href="selectedPayment?.transaction_show_url"
-                                class="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-xs font-semibold text-brand-700 transition hover:text-brand-800 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 sm:text-sm"
-                            >
-                                <x-lucide-receipt class="size-3.5 shrink-0" aria-hidden="true" />
-                                <span>Lihat Nota</span>
-                            </a>
-                        </template>
-                    </div>
-
-                    <button
-                        type="button"
-                        @click="closePaymentSheet()"
-                        class="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 sm:w-auto cursor-pointer"
+                <div class="flex w-full flex-wrap items-center justify-start gap-3">
+                    <a
+                        :href="selectedPayment?.show_url"
+                        class="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-xs font-semibold text-slate-700 transition hover:text-slate-900 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 sm:text-sm"
                     >
-                        Tutup
-                    </button>
+                        <x-lucide-external-link class="size-3.5 shrink-0 text-slate-500" aria-hidden="true" />
+                        <span>Halaman Penuh</span>
+                    </a>
+                    <template x-if="selectedPayment?.transaction_show_url">
+                        <a
+                            :href="selectedPayment?.transaction_show_url"
+                            class="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-xs font-semibold text-brand-700 transition hover:text-brand-800 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 sm:text-sm"
+                        >
+                            <x-lucide-receipt class="size-3.5 shrink-0" aria-hidden="true" />
+                            <span>Lihat Nota</span>
+                        </a>
+                    </template>
                 </div>
             </x-slot:footer>
         </x-ui.sheet>

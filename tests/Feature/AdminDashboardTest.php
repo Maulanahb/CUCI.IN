@@ -200,31 +200,20 @@ class AdminDashboardTest extends TestCase
         $this->assertNotContains('Layanan Batal', $topServices->pluck('service_name'));
     }
 
-    public function test_recent_transactions_on_dashboard_are_paginated_five_per_page(): void
+    public function test_recent_transactions_on_dashboard_are_limited_to_five_latest_without_pagination(): void
     {
         $transactions = collect(range(1, 7))->map(fn (): Transaction => $this->transaction(50000));
 
-        $firstPage = $this->actingAs($this->admin)->get(route('admin.dashboard'));
+        $response = $this->actingAs($this->admin)->get(route('admin.dashboard'));
 
-        $firstPage->assertOk();
+        $response->assertOk();
 
-        $paginator = $firstPage->viewData('recentTransactions');
+        $recentTransactions = $response->viewData('recentTransactions');
 
-        $this->assertSame(5, $paginator->count());
-        $this->assertSame(5, $paginator->perPage());
-        $this->assertSame(7, $paginator->total());
-        $this->assertSame(2, $paginator->lastPage());
-
-        $secondPage = $this->actingAs($this->admin)
-            ->get(route('admin.dashboard', ['transactions_page' => 2]));
-
-        $secondPage->assertOk();
-
-        $secondPaginator = $secondPage->viewData('recentTransactions');
-
-        $this->assertSame(2, $secondPaginator->count());
-        $this->assertSame($transactions[1]->transaction_code, $secondPaginator->first()->transaction_code);
-        $this->assertSame($transactions[0]->transaction_code, $secondPaginator->last()->transaction_code);
+        $this->assertCount(5, $recentTransactions);
+        $this->assertSame($transactions[6]->transaction_code, $recentTransactions->first()->transaction_code);
+        $this->assertSame($transactions[2]->transaction_code, $recentTransactions->last()->transaction_code);
+        $response->assertDontSee('transactions_page=');
     }
 
     public function test_admin_dashboard_provides_recent_status_activities_and_customers(): void
@@ -302,7 +291,7 @@ class AdminDashboardTest extends TestCase
         $this->assertCount(5, $response->viewData('recentCustomers'));
     }
 
-    public function test_recent_activities_and_customers_support_independent_pagination(): void
+    public function test_recent_activities_and_customers_render_without_pagination_links(): void
     {
         $transaction = $this->transaction(75000);
 
@@ -318,24 +307,13 @@ class AdminDashboardTest extends TestCase
 
         Customer::factory()->count(6)->create();
 
-        $firstPage = $this->actingAs($this->admin)->get(route('admin.dashboard'));
+        $response = $this->actingAs($this->admin)->get(route('admin.dashboard'));
 
-        $firstPage->assertOk();
-        $this->assertSame(5, $firstPage->viewData('recentActivities')->count());
-        $this->assertSame(7, $firstPage->viewData('recentActivities')->total());
-        $this->assertSame(5, $firstPage->viewData('recentCustomers')->count());
-        $this->assertSame(7, $firstPage->viewData('recentCustomers')->total());
-
-        $secondPage = $this->actingAs($this->admin)->get(route('admin.dashboard', [
-            'activities_page' => 2,
-            'customers_page' => 2,
-        ]));
-
-        $secondPage->assertOk();
-        $this->assertSame(2, $secondPage->viewData('recentActivities')->count());
-        $this->assertSame(2, $secondPage->viewData('recentCustomers')->count());
-        $secondPage->assertSee('activities_page=1', false);
-        $secondPage->assertSee('customers_page=1', false);
+        $response->assertOk();
+        $this->assertCount(5, $response->viewData('recentActivities'));
+        $this->assertCount(5, $response->viewData('recentCustomers'));
+        $response->assertDontSee('activities_page=');
+        $response->assertDontSee('customers_page=');
     }
 
     public function test_admin_dashboard_renders_without_transactions(): void

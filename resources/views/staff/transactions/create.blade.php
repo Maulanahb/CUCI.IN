@@ -46,22 +46,18 @@
                 <x-lucide-keyboard class="size-4 text-brand-700" aria-hidden="true" />
                 <span>Pintasan POS:</span>
             </span>
-            <div class="flex items-center gap-1.5">
-                <kbd class="rounded-md border border-slate-200 bg-slate-100 px-1.5 py-0.5 font-mono text-xs font-bold text-slate-800">/</kbd>
-                <span class="font-mono text-xs text-slate-500">(F1)</span>
-                <span class="text-slate-700">Cari Layanan</span>
-            </div>
-            <span class="text-slate-500" aria-hidden="true">&middot;</span>
+            @if ($services->count() >= 15)
+                <div class="flex items-center gap-1.5">
+                    <kbd class="rounded-md border border-slate-200 bg-slate-100 px-1.5 py-0.5 font-mono text-xs font-bold text-slate-800">/</kbd>
+                    <span class="font-mono text-xs text-slate-500">(F1)</span>
+                    <span class="text-slate-700">Cari Layanan</span>
+                </div>
+                <span class="text-slate-500" aria-hidden="true">&middot;</span>
+            @endif
             <div class="flex items-center gap-1.5">
                 <kbd class="rounded-md border border-slate-200 bg-slate-100 px-1.5 py-0.5 font-mono text-xs font-bold text-slate-800">Alt+P</kbd>
                 <span class="font-mono text-xs text-slate-500">(F2)</span>
                 <span class="text-slate-700">Pelanggan Baru</span>
-            </div>
-            <span class="text-slate-500" aria-hidden="true">&middot;</span>
-            <div class="flex items-center gap-1.5">
-                <kbd class="rounded-md border border-slate-200 bg-slate-100 px-1.5 py-0.5 font-mono text-xs font-bold text-slate-800">Alt+T</kbd>
-                <span class="font-mono text-xs text-slate-500">(F4)</span>
-                <span class="text-slate-700">Tambah Baris</span>
             </div>
             <span class="text-slate-500" aria-hidden="true">&middot;</span>
             <div class="flex items-center gap-1.5">
@@ -89,88 +85,94 @@
             {{-- KOLOM KIRI (7/12): KATALOG CEPAT LAYANAN LAUNDRY         --}}
             {{-- ======================================================== --}}
             <div class="min-w-0 space-y-4 lg:col-span-7">
-                {{-- Search Bar & Filter Layanan --}}
-                <search class="block rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
-                    <h2 class="mb-3.5 text-base font-bold tracking-tight text-slate-900 sm:text-lg">Katalog Layanan</h2>
-                    <div class="flex flex-col gap-3">
-                        <div class="relative flex-1">
-                            <label for="service-search-input" class="sr-only">Cari layanan laundry</label>
-                            <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-500">
-                                <x-lucide-search class="size-4" aria-hidden="true" />
+                @if ($services->count() >= 15)
+                    {{-- Search Bar & Filter Layanan (hanya tampil jika katalog >= 15 layanan) --}}
+                    <search class="block rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
+                        <h2 class="mb-3.5 text-base font-bold tracking-tight text-slate-900 sm:text-lg">Katalog Layanan</h2>
+                        <div class="flex flex-col gap-3">
+                            <div class="relative flex-1">
+                                <label for="service-search-input" class="sr-only">Cari layanan laundry</label>
+                                <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-500">
+                                    <x-lucide-search class="size-4" aria-hidden="true" />
+                                </div>
+                                <input
+                                    type="search"
+                                    id="service-search-input"
+                                    x-model="searchQuery"
+                                    spellcheck="false"
+                                    autocomplete="off"
+                                    enterkeyhint="search"
+                                    placeholder="Cari nama layanan..."
+                                    class="min-h-11 w-full rounded-xl border border-slate-200 bg-slate-50/50 py-2.5 pl-10 pr-11 text-base text-slate-900 placeholder:text-slate-500 transition focus:border-brand-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 sm:text-sm"
+                                />
+                                <button
+                                    type="button"
+                                    x-show="searchQuery"
+                                    x-cloak
+                                    @click="searchQuery = ''; document.getElementById('service-search-input')?.focus()"
+                                    aria-label="Hapus pencarian layanan"
+                                    class="absolute inset-y-0 right-0 inline-flex size-11 items-center justify-center rounded-r-xl text-slate-500 transition hover:text-slate-800 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-600 cursor-pointer"
+                                >
+                                    <x-lucide-x class="size-4" aria-hidden="true" />
+                                </button>
                             </div>
-                            <input
-                                type="search"
-                                id="service-search-input"
-                                x-model="searchQuery"
-                                spellcheck="false"
-                                autocomplete="off"
-                                enterkeyhint="search"
-                                placeholder="Cari nama layanan..."
-                                class="min-h-11 w-full rounded-xl border border-slate-200 bg-slate-50/50 py-2.5 pl-10 pr-11 text-base text-slate-900 placeholder:text-slate-500 transition focus:border-brand-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 sm:text-sm"
-                            />
-                            <button
-                                type="button"
-                                x-show="searchQuery"
-                                x-cloak
-                                @click="searchQuery = ''; document.getElementById('service-search-input')?.focus()"
-                                aria-label="Hapus pencarian layanan"
-                                class="absolute inset-y-0 right-0 inline-flex size-11 items-center justify-center rounded-r-xl text-slate-500 transition hover:text-slate-800 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-600 cursor-pointer"
-                            >
-                                <x-lucide-x class="size-4" aria-hidden="true" />
-                            </button>
-                        </div>
 
-                        {{-- Category Filter Pills --}}
-                        <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Kategori layanan">
-                            <button
-                                type="button"
-                                @click="selectedCategory = 'all'; searchQuery = ''"
-                                :aria-pressed="(selectedCategory === 'all' && searchQuery === '').toString()"
-                                :class="selectedCategory === 'all' && searchQuery === '' ? 'bg-brand-700 text-white font-bold' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'"
-                                class="inline-flex min-h-9 pointer-coarse:min-h-11 shrink-0 items-center rounded-lg px-3 py-1.5 text-xs font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 sm:text-sm cursor-pointer"
-                            >
-                                Semua
-                            </button>
-                            <button
-                                type="button"
-                                @click="selectedCategory = 'express'; searchQuery = ''"
-                                :aria-pressed="(selectedCategory === 'express').toString()"
-                                :class="selectedCategory === 'express' ? 'bg-amber-600 text-white font-bold border-amber-600' : 'bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100'"
-                                class="inline-flex min-h-9 pointer-coarse:min-h-11 shrink-0 items-center gap-1 rounded-lg border px-3 py-1.5 text-xs font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 sm:text-sm cursor-pointer"
-                            >
-                                <x-lucide-zap class="size-3.5 text-amber-600" x-bind:class="selectedCategory === 'express' ? 'text-white' : 'text-amber-600'" aria-hidden="true" />
-                                <span>Paket Kilat</span>
-                            </button>
-                            <button
-                                type="button"
-                                @click="selectedCategory = 'kiloan'; searchQuery = ''"
-                                :aria-pressed="(selectedCategory === 'kiloan').toString()"
-                                :class="selectedCategory === 'kiloan' ? 'bg-brand-700 text-white font-bold' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'"
-                                class="inline-flex min-h-9 pointer-coarse:min-h-11 shrink-0 items-center rounded-lg px-3 py-1.5 text-xs font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 sm:text-sm cursor-pointer"
-                            >
-                                Kiloan (Kg)
-                            </button>
-                            <button
-                                type="button"
-                                @click="selectedCategory = 'satuan'; searchQuery = ''"
-                                :aria-pressed="(selectedCategory === 'satuan').toString()"
-                                :class="selectedCategory === 'satuan' ? 'bg-brand-700 text-white font-bold' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'"
-                                class="inline-flex min-h-9 pointer-coarse:min-h-11 shrink-0 items-center rounded-lg px-3 py-1.5 text-xs font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 sm:text-sm cursor-pointer"
-                            >
-                                Satuan (Pcs)
-                            </button>
-                            <button
-                                type="button"
-                                @click="selectedCategory = 'khusus'; searchQuery = ''"
-                                :aria-pressed="(selectedCategory === 'khusus').toString()"
-                                :class="selectedCategory === 'khusus' ? 'bg-brand-700 text-white font-bold' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'"
-                                class="inline-flex min-h-9 pointer-coarse:min-h-11 shrink-0 items-center rounded-lg px-3 py-1.5 text-xs font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 sm:text-sm cursor-pointer"
-                            >
-                                Khusus
-                            </button>
+                            {{-- Category Filter Pills --}}
+                            <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Kategori layanan">
+                                <button
+                                    type="button"
+                                    @click="selectedCategory = 'all'; searchQuery = ''"
+                                    :aria-pressed="(selectedCategory === 'all' && searchQuery === '').toString()"
+                                    :class="selectedCategory === 'all' && searchQuery === '' ? 'bg-brand-700 text-white font-bold' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'"
+                                    class="inline-flex min-h-9 pointer-coarse:min-h-11 shrink-0 items-center rounded-lg px-3 py-1.5 text-xs font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 sm:text-sm cursor-pointer"
+                                >
+                                    Semua
+                                </button>
+                                <button
+                                    type="button"
+                                    @click="selectedCategory = 'express'; searchQuery = ''"
+                                    :aria-pressed="(selectedCategory === 'express').toString()"
+                                    :class="selectedCategory === 'express' ? 'bg-amber-600 text-white font-bold border-amber-600' : 'bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100'"
+                                    class="inline-flex min-h-9 pointer-coarse:min-h-11 shrink-0 items-center gap-1 rounded-lg border px-3 py-1.5 text-xs font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 sm:text-sm cursor-pointer"
+                                >
+                                    <x-lucide-zap class="size-3.5 text-amber-600" x-bind:class="selectedCategory === 'express' ? 'text-white' : 'text-amber-600'" aria-hidden="true" />
+                                    <span>Paket Kilat</span>
+                                </button>
+                                <button
+                                    type="button"
+                                    @click="selectedCategory = 'kiloan'; searchQuery = ''"
+                                    :aria-pressed="(selectedCategory === 'kiloan').toString()"
+                                    :class="selectedCategory === 'kiloan' ? 'bg-brand-700 text-white font-bold' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'"
+                                    class="inline-flex min-h-9 pointer-coarse:min-h-11 shrink-0 items-center rounded-lg px-3 py-1.5 text-xs font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 sm:text-sm cursor-pointer"
+                                >
+                                    Kiloan (Kg)
+                                </button>
+                                <button
+                                    type="button"
+                                    @click="selectedCategory = 'satuan'; searchQuery = ''"
+                                    :aria-pressed="(selectedCategory === 'satuan').toString()"
+                                    :class="selectedCategory === 'satuan' ? 'bg-brand-700 text-white font-bold' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'"
+                                    class="inline-flex min-h-9 pointer-coarse:min-h-11 shrink-0 items-center rounded-lg px-3 py-1.5 text-xs font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 sm:text-sm cursor-pointer"
+                                >
+                                    Satuan (Pcs)
+                                </button>
+                                <button
+                                    type="button"
+                                    @click="selectedCategory = 'khusus'; searchQuery = ''"
+                                    :aria-pressed="(selectedCategory === 'khusus').toString()"
+                                    :class="selectedCategory === 'khusus' ? 'bg-brand-700 text-white font-bold' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'"
+                                    class="inline-flex min-h-9 pointer-coarse:min-h-11 shrink-0 items-center rounded-lg px-3 py-1.5 text-xs font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 sm:text-sm cursor-pointer"
+                                >
+                                    Khusus
+                                </button>
+                            </div>
                         </div>
+                    </search>
+                @else
+                    <div class="flex items-center justify-between px-0.5">
+                        <h2 class="text-base font-bold tracking-tight text-slate-900 sm:text-lg">Katalog Layanan</h2>
                     </div>
-                </search>
+                @endif
 
                 {{-- Grid Cards Katalog Layanan --}}
                 <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-2">
@@ -391,18 +393,13 @@
                         <div>
                             <div class="mb-2 flex items-center justify-between gap-2">
                                 <span class="text-sm font-bold text-slate-800">Item Cucian</span>
-                                <button
-                                    type="button"
-                                    @click="addItem()"
-                                    class="inline-flex min-h-9 pointer-coarse:min-h-11 items-center gap-1 rounded-lg px-2 text-xs font-bold text-brand-700 transition hover:bg-brand-50 hover:text-brand-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 sm:text-sm cursor-pointer"
-                                    title="Pintasan keyboard: Alt+T atau F4"
-                                >
-                                    <x-lucide-plus class="size-3.5" aria-hidden="true" />
-                                    <span>Tambah Baris</span>
-                                </button>
                             </div>
 
                             <div class="space-y-2.5 lg:max-h-[380px] lg:overflow-y-auto lg:pr-1">
+                                <div x-show="items.length === 0" class="rounded-xl border border-dashed border-slate-200 bg-slate-50/60 px-4 py-6 text-center text-xs text-slate-500 sm:text-sm">
+                                    Klik kartu layanan di sebelah kiri untuk menambahkan item cucian.
+                                </div>
+
                                 <template x-for="(item, index) in items" :key="index">
                                     <div class="rounded-xl border border-slate-200 bg-slate-50/60 p-3 transition-colors hover:border-slate-300">
                                         <div class="mb-2 flex items-center justify-between gap-2">
@@ -421,26 +418,21 @@
                                         </div>
 
                                         <div class="space-y-2">
-                                            {{-- Dropdown Layanan --}}
+                                            {{-- Layanan Terpilih --}}
                                             <div>
-                                                <select
+                                                <input
+                                                    type="hidden"
                                                     :id="index === 0 ? 'service_id' : null"
                                                     :name="'items[' + index + '][service_id]'"
-                                                    :aria-label="'Layanan item #' + (index + 1)"
-                                                    x-model="item.service_id"
-                                                    :required="items.length === 1 || Boolean(item.service_id) || parseWeight(item.weight) > 0"
-                                                    class="min-h-11 w-full rounded-lg border border-slate-300 bg-white px-2.5 text-base text-slate-900 transition focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-500/20 sm:text-sm"
-                                                >
-                                                    <option value="">-- Pilih Layanan --</option>
-                                                    @foreach ($services as $service)
-                                                        <option value="{{ $service->id }}">
-                                                            {{ $service->name }} (Rp {{ number_format($service->price, 0, ',', '.') }}/{{ $service->unit_label }}{{ (float) ($service->minimum_order ?? 0) > 1 ? ', Min. ' . number_format((float) $service->minimum_order, 2, ',', '.') . ' ' . $service->unit_label : '' }}) {{ $service->is_express ? '[KILAT ' . $service->estimated_duration . ' Jam]' : '[' . $service->estimated_duration . ' Jam]' }}
-                                                        </option>
-                                                    @endforeach
-                                                </select>
+                                                    :value="item.service_id"
+                                                />
+                                                <div class="flex items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2">
+                                                    <span class="min-w-0 truncate text-sm font-bold text-slate-900" x-text="getService(item.service_id)?.name || 'Layanan'"></span>
+                                                    <span class="shrink-0 font-mono text-xs font-medium tabular-nums text-slate-500" x-text="formatRupiah(getService(item.service_id)?.price || 0) + '/' + getItemUnitLabel(item.service_id)"></span>
+                                                </div>
                                             </div>
 
-                                            {{-- Stepper Input Berat/Kuantitas & Quick Chips --}}
+                                            {{-- Stepper Input Berat/Kuantitas --}}
                                             <div class="flex flex-col gap-2">
                                                 <div class="flex flex-1 items-center overflow-hidden rounded-lg border border-slate-300 bg-white focus-within:border-brand-600 focus-within:ring-2 focus-within:ring-brand-500/20">
                                                     <button
@@ -460,7 +452,7 @@
                                                         :name="'items[' + index + '][weight]'"
                                                         :aria-label="'Berat atau kuantitas item #' + (index + 1)"
                                                         x-model="item.weight"
-                                                        :required="items.length === 1 || Boolean(item.service_id) || parseWeight(item.weight) > 0"
+                                                        :required="Boolean(item.service_id) || parseWeight(item.weight) > 0"
                                                         placeholder="0.00"
                                                         class="min-h-11 w-full border-0 p-1 text-center font-mono text-base font-bold tabular-nums text-slate-900 focus:outline-none sm:text-sm"
                                                     />
@@ -483,20 +475,6 @@
                                                         (berat fisik tetap dicatat).
                                                     </p>
                                                 </template>
-
-                                                {{-- Quick Weight Presets (+1, +2, +3, +5) --}}
-                                                <div class="flex shrink-0 flex-wrap items-center gap-1.5">
-                                                    <template x-for="w in [1, 2, 3, 5]" :key="w">
-                                                        <button
-                                                            type="button"
-                                                            @click="stepWeight(index, w)"
-                                                            class="inline-flex min-h-9 pointer-coarse:min-h-11 items-center justify-center rounded-md border border-slate-200 bg-white px-2.5 py-1 font-mono text-xs font-bold tabular-nums text-slate-700 transition hover:border-brand-500 hover:bg-brand-50 hover:text-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 cursor-pointer"
-                                                            :aria-label="'Tambah ' + w + ' ke item #' + (index + 1)"
-                                                        >
-                                                            <span x-text="'+' + w"></span>
-                                                        </button>
-                                                    </template>
-                                                </div>
                                             </div>
                                         </div>
                                     </div>
@@ -891,7 +869,7 @@
                 searchQuery: '',
                 isSubmitting: false,
                 quickCustomerModalOpen: false,
-                items: @json(old('items', [['service_id' => '', 'weight' => '']])),
+                items: @json(old('items', [])),
                 servicesList: @json($services),
                 servicesMap: @json($services->keyBy('id')),
                 paymentChoice: @js(old('payment_choice', old('pay_now') ? (old('payment_amount') ? 'dp' : 'full') : 'unpaid')),
@@ -972,20 +950,12 @@
                             return;
                         }
 
-                        // Alt+T (tanpa Ctrl/Meta) atau F4 (tanpa modifier, agar Alt+F4 tetap aman) -> Tambah Baris Layanan
-                        if ((noModifier && e.key === 'F4') || (e.altKey && !e.ctrlKey && !e.metaKey && (e.key === 't' || e.key === 'T'))) {
-                            e.preventDefault();
-                            e.stopPropagation();
-                            this.addItem();
-                            return;
-                        }
-
-                        // / (di luar input) atau F1 (tanpa modifier) -> Fokus Kolom Cari Layanan
+                        // / (di luar input) atau F1 (tanpa modifier) -> Fokus Kolom Cari Layanan (jika tampil)
                         if ((noModifier && e.key === 'F1') || (noModifier && e.key === '/' && !isTypingField)) {
-                            e.preventDefault();
-                            e.stopPropagation();
                             const searchInput = document.getElementById('service-search-input');
                             if (searchInput) {
+                                e.preventDefault();
+                                e.stopPropagation();
                                 searchInput.focus();
                                 searchInput.select();
                             }
@@ -1138,16 +1108,8 @@
                     return this.items.find(i => String(i.service_id) === String(serviceId));
                 },
 
-                addItem() {
-                    this.items.push({ service_id: '', weight: '' });
-                },
-
                 removeItem(index) {
-                    if (this.items.length > 1) {
-                        this.items.splice(index, 1);
-                    } else {
-                        this.items[0] = { service_id: '', weight: '' };
-                    }
+                    this.items.splice(index, 1);
                 },
 
                 stepWeight(index, delta) {

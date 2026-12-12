@@ -92,7 +92,7 @@ class CashierPaymentVerificationTest extends TestCase
             ->assertSee('Antrean Bukti Pembayaran')
             ->assertSee($this->transaction->transaction_code)
             ->assertSee('Rina Wulandari')
-            ->assertSee('Tinjau')
+            ->assertSee('openPaymentSheet('.$this->pendingPayment->id.')', false)
             ->assertDontSee('Rp 12.345');
     }
 

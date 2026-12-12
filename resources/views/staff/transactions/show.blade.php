@@ -129,25 +129,6 @@
     >
 
         <div>
-            <nav aria-label="Breadcrumb" class="mb-2 text-xs font-medium text-slate-500">
-                <ol class="flex flex-wrap items-center gap-1.5">
-                    <li><span class="font-semibold text-brand-700">CUCI.IN</span></li>
-                    <li aria-hidden="true">/</li>
-                    <li>
-                        <a
-                            href="{{ route($currentRoutePrefix . '.transactions.index') }}"
-                            class="rounded transition hover:text-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
-                        >
-                            Transaksi
-                        </a>
-                    </li>
-                    <li aria-hidden="true">/</li>
-                    <li>
-                        <span class="font-mono font-semibold text-slate-700" aria-current="page">{{ $transaction->transaction_code }}</span>
-                    </li>
-                </ol>
-            </nav>
-
             <h1 class="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Detail Transaksi</h1>
             <p class="mt-1.5 text-sm text-slate-600">Rincian layanan, pembayaran, dan perjalanan cucian dalam satu nota.</p>
         </div>
@@ -330,8 +311,7 @@
                             class="inline-flex items-center gap-1.5 cursor-pointer"
                         >
                             <x-lucide-printer class="size-4 {{ ($isCancelled || $isPickedUp) ? 'text-white' : 'text-slate-500' }}" aria-hidden="true" />
-                            <span>Cetak Nota</span>
-                            <span class="rounded px-1.5 py-0.5 font-mono text-xs font-bold {{ ($isCancelled || $isPickedUp) ? 'bg-white/20 text-white' : 'bg-slate-200/80 text-slate-700' }}">Thermal</span>
+                            <span>Cetak Struk</span>
                         </x-ui.button>
 
                         <x-ui.button
@@ -398,28 +378,17 @@
             <x-ui.alert variant="success" dismissible>
                 <div class="space-y-2">
                     <p class="font-medium text-slate-800">{{ session('success') }}</p>
-                    @if (! $isCancelled)
+                    @if (! $isCancelled && $waShareUrl)
                         <div class="flex flex-wrap items-center gap-2 pt-1">
                             <a
-                                href="{{ route($currentRoutePrefix . '.transactions.print', $transaction) }}"
+                                href="{{ $waShareUrl }}"
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                class="inline-flex min-h-9 pointer-coarse:min-h-11 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-bold text-slate-700 transition hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 cursor-pointer"
+                                class="inline-flex min-h-9 pointer-coarse:min-h-11 items-center gap-1.5 rounded-lg border border-emerald-700 bg-emerald-700 px-2.5 py-1 text-xs font-bold text-white transition hover:bg-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 cursor-pointer"
                             >
-                                <x-lucide-printer class="size-3.5 text-slate-600" aria-hidden="true" />
-                                <span>Cetak Nota Thermal</span>
+                                <x-lucide-message-circle class="size-3.5 text-white" aria-hidden="true" />
+                                <span>Kirim Nota via WhatsApp</span>
                             </a>
-                            @if ($waShareUrl)
-                                <a
-                                    href="{{ $waShareUrl }}"
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    class="inline-flex min-h-9 pointer-coarse:min-h-11 items-center gap-1.5 rounded-lg border border-emerald-700 bg-emerald-700 px-2.5 py-1 text-xs font-bold text-white transition hover:bg-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 cursor-pointer"
-                                >
-                                    <x-lucide-message-circle class="size-3.5 text-white" aria-hidden="true" />
-                                    <span>Kirim Nota via WhatsApp</span>
-                                </a>
-                            @endif
                         </div>
                     @endif
                 </div>

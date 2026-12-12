@@ -7,6 +7,7 @@
     'maxWidth' => 'xl',
     'closable' => true,
     'closeTitle' => 'Tutup panel',
+    'footerShow' => null,
 ])
 
 @php
@@ -104,7 +105,10 @@
 
                 {{-- Footer / Actions --}}
                 @if (isset($footer))
-                    <div class="shrink-0 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 bg-slate-50/90 px-4 pt-3.5 pb-[max(0.875rem,env(safe-area-inset-bottom))] backdrop-blur-xs sm:px-6">
+                    <div
+                        @if ($footerShow) x-show="{{ $footerShow }}" @endif
+                        class="shrink-0 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 bg-slate-50/90 px-4 pt-3.5 pb-[max(0.875rem,env(safe-area-inset-bottom))] backdrop-blur-xs sm:px-6"
+                    >
                         {{ $footer }}
                     </div>
                 @endif

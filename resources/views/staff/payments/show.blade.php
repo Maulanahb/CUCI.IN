@@ -35,72 +35,41 @@
             }
         }"
     >
-        {{-- Breadcrumb & Header --}}
-        <div>
-            <nav aria-label="Breadcrumb" class="mb-2 text-xs font-medium text-slate-500">
-                <ol class="flex flex-wrap items-center gap-1.5">
-                    <li><span class="font-semibold text-brand-700">CUCI.IN</span></li>
-                    <li aria-hidden="true">/</li>
-                    <li>
-                        <a
-                            href="{{ $indexRoute }}"
-                            class="rounded transition hover:text-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
-                        >
-                            Verifikasi Pembayaran
-                        </a>
-                    </li>
-                    <li aria-hidden="true">/</li>
-                    <li>
-                        <span class="font-mono font-semibold text-slate-700" aria-current="page">{{ $transaction->transaction_code }}</span>
-                    </li>
-                </ol>
-            </nav>
-
-            <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                <div class="flex items-start gap-3">
-                    <a
-                        href="{{ $indexRoute }}"
-                        class="flex size-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
-                        title="Kembali ke Verifikasi Pembayaran"
-                        aria-label="Kembali ke Verifikasi Pembayaran"
+        {{-- Header --}}
+        <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <h1 class="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Tinjau Pembayaran</h1>
+                    <x-ui.verification-badge :status="$payment->verification_status" size="md" />
+                </div>
+                <div class="mt-1 flex flex-wrap items-center gap-2">
+                    <span class="font-mono text-sm font-bold text-brand-700 sm:text-base">{{ $transaction->transaction_code }}</span>
+                    <button
+                        type="button"
+                        @click="copyCode(@js($transaction->transaction_code))"
+                        class="inline-flex min-h-8 pointer-coarse:min-h-11 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2 py-0.5 text-xs font-semibold text-slate-700 transition hover:border-brand-300 hover:bg-slate-50 hover:text-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 cursor-pointer"
                     >
-                        <x-lucide-arrow-left class="size-4.5" aria-hidden="true" />
-                    </a>
-                    <div class="min-w-0">
-                        <div class="flex flex-wrap items-center gap-2.5">
-                            <h1 class="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Tinjau Pembayaran</h1>
-                            <x-ui.verification-badge :status="$payment->verification_status" size="md" />
-                        </div>
-                        <div class="mt-1 flex flex-wrap items-center gap-2">
-                            <span class="font-mono text-sm font-bold text-brand-700 sm:text-base">{{ $transaction->transaction_code }}</span>
-                            <button
-                                type="button"
-                                @click="copyCode(@js($transaction->transaction_code))"
-                                class="inline-flex min-h-8 pointer-coarse:min-h-11 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2 py-0.5 text-xs font-semibold text-slate-700 transition hover:border-brand-300 hover:bg-slate-50 hover:text-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 cursor-pointer"
-                            >
-                                <x-lucide-copy class="size-3 shrink-0" aria-hidden="true" />
-                                <span x-text="copied ? 'Tersalin' : 'Salin kode'">Salin kode</span>
-                            </button>
-                            <span class="sr-only" role="status" aria-live="polite" x-text="copied ? 'Kode nota disalin ke papan klip.' : ''"></span>
-                        </div>
-                        <p class="mt-1 text-xs text-slate-600 sm:text-sm">
-                            Bukti {{ $payment->method }} dari <span class="font-semibold text-slate-800">{{ $transaction->customer?->name ?? 'Pelanggan' }}</span>
-                            <span class="mx-1 text-slate-500" aria-hidden="true">&middot;</span>
-                            diunggah {{ $payment->paid_at?->format('d M Y, H:i') ?? '-' }}
-                        </p>
-                    </div>
+                        <x-lucide-copy class="size-3 shrink-0" aria-hidden="true" />
+                        <span x-text="copied ? 'Tersalin' : 'Salin kode'">Salin kode</span>
+                    </button>
+                    <span class="sr-only" role="status" aria-live="polite" x-text="copied ? 'Kode nota disalin ke papan klip.' : ''"></span>
                 </div>
+                <p class="mt-1 text-xs text-slate-600 sm:text-sm">
+                    Bukti {{ $payment->method }} dari <span class="font-semibold text-slate-800">{{ $transaction->customer?->name ?? 'Pelanggan' }}</span>
+                    <span class="mx-1 text-slate-500" aria-hidden="true">&middot;</span>
+                    diunggah {{ $payment->paid_at?->format('d M Y, H:i') ?? '-' }}
+                </p>
+            </div>
 
-                <div class="flex w-full items-center gap-2 sm:w-auto">
-                    <x-ui.button :href="$transactionRoute" variant="secondary" size="md" class="flex-1 whitespace-nowrap sm:flex-initial">
-                        <x-lucide-receipt class="size-4 shrink-0" aria-hidden="true" />
-                        <span>Lihat Nota</span>
-                    </x-ui.button>
-                    <x-ui.button :href="$indexRoute" variant="ghost" size="md" class="flex-1 whitespace-nowrap sm:flex-initial">
-                        <x-lucide-arrow-left class="size-4 shrink-0" aria-hidden="true" />
-                        <span>Kembali</span>
-                    </x-ui.button>
-                </div>
+            <div class="flex w-full items-center gap-2 sm:w-auto">
+                <x-ui.button :href="$transactionRoute" variant="secondary" size="md" class="flex-1 whitespace-nowrap sm:flex-initial">
+                    <x-lucide-receipt class="size-4 shrink-0" aria-hidden="true" />
+                    <span>Lihat Nota</span>
+                </x-ui.button>
+                <x-ui.button :href="$indexRoute" variant="ghost" size="md" class="flex-1 whitespace-nowrap sm:flex-initial">
+                    <x-lucide-arrow-left class="size-4 shrink-0" aria-hidden="true" />
+                    <span>Kembali</span>
+                </x-ui.button>
             </div>
         </div>
 

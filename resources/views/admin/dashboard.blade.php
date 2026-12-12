@@ -36,7 +36,7 @@
                     </x-ui.button>
                     <x-ui.button :href="route('admin.services.index')" variant="secondary" size="md">
                         <x-lucide-sparkles class="size-4 text-brand-600" aria-hidden="true" />
-                        <span>Kelola Layanan</span>
+                        <span>Master Layanan</span>
                     </x-ui.button>
                     <x-ui.button :href="route('admin.customers.index')" variant="secondary" size="md">
                         <x-lucide-users class="size-4 text-slate-500" aria-hidden="true" />
@@ -49,10 +49,7 @@
         {{-- Ringkasan Master Data Monolitik --}}
         <section aria-label="Ringkasan master data" class="grid grid-cols-2 overflow-hidden rounded-2xl border border-slate-200 bg-white lg:grid-cols-4">
             {{-- Total Pengguna --}}
-            <a
-                href="{{ route('admin.users.index') }}"
-                class="block border-b border-r border-slate-200 p-4 transition hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-600 sm:p-5 lg:border-b-0"
-            >
+            <div class="border-b border-r border-slate-200 p-4 sm:p-5 lg:border-b-0">
                 <div class="flex items-center justify-between gap-2">
                     <span class="text-xs font-medium text-slate-600">Total Pengguna</span>
                     <div class="flex size-7 items-center justify-center rounded-lg bg-slate-100 text-slate-600">
@@ -62,17 +59,10 @@
                 <p class="mt-2 font-mono text-xl font-bold tabular-nums text-slate-900 sm:text-2xl">
                     {{ number_format($stats['total_users'], 0, ',', '.') }}
                 </p>
-                <p class="mt-1 flex items-center gap-1 text-xs font-semibold text-slate-700">
-                    <span>Kelola akun</span>
-                    <x-lucide-arrow-right class="size-3.5" aria-hidden="true" />
-                </p>
-            </a>
+            </div>
 
             {{-- Total Pelanggan --}}
-            <a
-                href="{{ route('admin.customers.index') }}"
-                class="block border-b border-slate-200 p-4 transition hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-600 sm:p-5 lg:border-b-0 lg:border-r"
-            >
+            <div class="border-b border-slate-200 p-4 sm:p-5 lg:border-b-0 lg:border-r">
                 <div class="flex items-center justify-between gap-2">
                     <span class="text-xs font-medium text-slate-600">Total Pelanggan</span>
                     <div class="flex size-7 items-center justify-center rounded-lg bg-brand-50 text-brand-600">
@@ -82,17 +72,10 @@
                 <p class="mt-2 font-mono text-xl font-bold tabular-nums text-slate-900 sm:text-2xl">
                     {{ number_format($stats['total_customers'], 0, ',', '.') }}
                 </p>
-                <p class="mt-1 flex items-center gap-1 text-xs font-semibold text-brand-700">
-                    <span>Lihat direktori</span>
-                    <x-lucide-arrow-right class="size-3.5" aria-hidden="true" />
-                </p>
-            </a>
+            </div>
 
             {{-- Layanan Aktif --}}
-            <a
-                href="{{ route('admin.services.index') }}"
-                class="block border-r border-slate-200 p-4 transition hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-600 sm:p-5"
-            >
+            <div class="border-r border-slate-200 p-4 sm:p-5">
                 <div class="flex items-center justify-between gap-2">
                     <span class="text-xs font-medium text-slate-600">Layanan Aktif</span>
                     <div class="flex size-7 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600">
@@ -102,17 +85,10 @@
                 <p class="mt-2 font-mono text-xl font-bold tabular-nums text-slate-900 sm:text-2xl">
                     {{ number_format($stats['total_services'], 0, ',', '.') }}
                 </p>
-                <p class="mt-1 flex items-center gap-1 text-xs font-semibold text-emerald-700">
-                    <span>Katalog paket</span>
-                    <x-lucide-arrow-right class="size-3.5" aria-hidden="true" />
-                </p>
-            </a>
+            </div>
 
             {{-- Total Transaksi --}}
-            <a
-                href="{{ route('admin.transactions.index') }}"
-                class="block p-4 transition hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-600 sm:p-5"
-            >
+            <div class="p-4 sm:p-5">
                 <div class="flex items-center justify-between gap-2">
                     <span class="text-xs font-medium text-slate-600">Total Transaksi</span>
                     <div class="flex size-7 items-center justify-center rounded-lg bg-sky-50 text-sky-600">
@@ -122,11 +98,7 @@
                 <p class="mt-2 font-mono text-xl font-bold tabular-nums text-slate-900 sm:text-2xl">
                     {{ number_format($stats['total_transactions'], 0, ',', '.') }}
                 </p>
-                <p class="mt-1 flex items-center gap-1 text-xs font-semibold text-sky-700">
-                    <span>Riwayat nota</span>
-                    <x-lucide-arrow-right class="size-3.5" aria-hidden="true" />
-                </p>
-            </a>
+            </div>
         </section>
 
         {{-- KPI Keuangan Utama Monolitik --}}
@@ -607,21 +579,12 @@
 
         {{-- Pipeline Status Cucian Real-Time --}}
         <div class="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
-            <div class="mb-4 flex flex-col gap-2 border-b border-slate-100 pb-3 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                    <div class="flex items-center gap-2">
-                        <x-lucide-activity class="size-4 text-brand-600" aria-hidden="true" />
-                        <h2 class="text-sm font-bold text-slate-900 sm:text-base">Antrean &amp; Status Operasional Cucian</h2>
-                    </div>
-                    <p class="mt-0.5 text-xs text-slate-500">Distribusi status pengerjaan cucian di seluruh sistem.</p>
+            <div class="mb-4 border-b border-slate-100 pb-3">
+                <div class="flex items-center gap-2">
+                    <x-lucide-activity class="size-4 text-brand-600" aria-hidden="true" />
+                    <h2 class="text-sm font-bold text-slate-900 sm:text-base">Antrean &amp; Status Operasional Cucian</h2>
                 </div>
-                <a
-                    href="{{ route('admin.transactions.index') }}"
-                    class="inline-flex min-h-9 pointer-coarse:min-h-11 items-center gap-1 rounded-lg px-2 text-xs font-semibold text-brand-700 hover:text-brand-800 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
-                >
-                    <span>Lihat Seluruh Transaksi</span>
-                    <x-lucide-arrow-right class="size-3.5" aria-hidden="true" />
-                </a>
+                <p class="mt-0.5 text-xs text-slate-500">Distribusi status pengerjaan cucian di seluruh sistem.</p>
             </div>
 
             <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -702,7 +665,7 @@
                         </div>
                         <div>
                             <h2 id="admin-recent-transactions-heading" class="text-sm font-bold text-slate-900 sm:text-base">Transaksi Terbaru</h2>
-                            <p class="text-xs text-slate-500">Riwayat penerimaan laundry terbaru, 5 per halaman.</p>
+                            <p class="text-xs text-slate-500">5 transaksi terbaru.</p>
                         </div>
                     </div>
                     <a
@@ -723,7 +686,7 @@
                         <p class="mt-1 text-xs text-slate-500">Gunakan kasir POS untuk menginput penerimaan laundry baru.</p>
                         <x-ui.button :href="route('admin.transactions.create')" size="md" class="mt-4">
                             <x-lucide-plus class="size-4" aria-hidden="true" />
-                            <span>Buat Transaksi POS</span>
+                            <span>Kasir POS</span>
                         </x-ui.button>
                     </div>
                 @else
@@ -752,27 +715,17 @@
                                     <span class="font-mono text-sm font-bold tabular-nums text-slate-900">
                                         Rp {{ number_format($trx->total_amount, 0, ',', '.') }}
                                     </span>
-                                    <div class="flex items-center gap-1.5">
-                                        <x-ui.button
-                                            :href="route('admin.transactions.show', $trx)"
-                                            variant="soft"
-                                            size="xs"
-                                        >
-                                            <x-lucide-eye class="size-3.5" aria-hidden="true" />
-                                            <span>Detail</span>
-                                        </x-ui.button>
-                                        <x-ui.button
-                                            :href="route('admin.transactions.print', $trx)"
-                                            variant="secondary"
-                                            size="xs"
-                                            target="_blank"
-                                            rel="noopener"
-                                            aria-label="Cetak struk nota {{ $trx->transaction_code }}"
-                                        >
-                                            <x-lucide-printer class="size-3.5" aria-hidden="true" />
-                                            <span>Cetak</span>
-                                        </x-ui.button>
-                                    </div>
+                                    <x-ui.button
+                                        :href="route('admin.transactions.print', $trx)"
+                                        variant="secondary"
+                                        size="xs"
+                                        target="_blank"
+                                        rel="noopener"
+                                        aria-label="Cetak struk nota {{ $trx->transaction_code }}"
+                                    >
+                                        <x-lucide-printer class="size-3.5" aria-hidden="true" />
+                                        <span>Cetak Struk</span>
+                                    </x-ui.button>
                                 </div>
                             </li>
                         @endforeach
@@ -818,59 +771,34 @@
                                             <x-ui.status-badge :status="$trx->status" size="sm" />
                                         </td>
                                         <td class="whitespace-nowrap py-3 pl-3 text-right">
-                                            <div class="flex items-center justify-end gap-1.5">
-                                                <x-ui.button
-                                                    :href="route('admin.transactions.show', $trx)"
-                                                    variant="soft"
-                                                    size="xs"
-                                                >
-                                                    <x-lucide-eye class="size-3.5" aria-hidden="true" />
-                                                    <span>Detail</span>
-                                                </x-ui.button>
-                                                <x-ui.button
-                                                    :href="route('admin.transactions.print', $trx)"
-                                                    variant="secondary"
-                                                    size="xs"
-                                                    target="_blank"
-                                                    rel="noopener"
-                                                    aria-label="Cetak struk nota {{ $trx->transaction_code }}"
-                                                >
-                                                    <x-lucide-printer class="size-3.5" aria-hidden="true" />
-                                                    <span>Cetak</span>
-                                                </x-ui.button>
-                                            </div>
+                                            <x-ui.button
+                                                :href="route('admin.transactions.print', $trx)"
+                                                variant="secondary"
+                                                size="xs"
+                                                target="_blank"
+                                                rel="noopener"
+                                                aria-label="Cetak struk nota {{ $trx->transaction_code }}"
+                                            >
+                                                <x-lucide-printer class="size-3.5" aria-hidden="true" />
+                                                <span>Cetak Struk</span>
+                                            </x-ui.button>
                                         </td>
                                     </tr>
                                 @endforeach
                             </tbody>
                         </table>
                     </div>
-
-                    @if ($recentTransactions->hasPages())
-                        <div class="mt-auto border-t border-slate-100 pt-3">
-                            {{ $recentTransactions->links() }}
-                        </div>
-                    @endif
                 @endif
             </div>
 
             {{-- Card Layanan Terlaris 30 Hari --}}
             <div class="flex min-w-0 flex-col rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 lg:col-span-1">
-                <div class="mb-4 flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
-                    <div class="flex items-center gap-2">
-                        <x-lucide-trophy class="size-4 text-brand-600" aria-hidden="true" />
-                        <div>
-                            <h2 class="text-sm font-bold text-slate-900 sm:text-base">Layanan Terlaris</h2>
-                            <p class="text-xs text-slate-500">Kontribusi 30 hari terakhir.</p>
-                        </div>
+                <div class="mb-4 flex items-center gap-2 border-b border-slate-100 pb-3">
+                    <x-lucide-trophy class="size-4 text-brand-600" aria-hidden="true" />
+                    <div>
+                        <h2 class="text-sm font-bold text-slate-900 sm:text-base">Layanan Terlaris</h2>
+                        <p class="text-xs text-slate-500">Kontribusi 30 hari terakhir.</p>
                     </div>
-                    <a
-                        href="{{ route('admin.transactions.index') }}"
-                        class="inline-flex min-h-9 pointer-coarse:min-h-11 shrink-0 items-center gap-1 rounded-lg px-2 text-xs font-semibold text-brand-700 hover:text-brand-800 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
-                    >
-                        <span>Transaksi</span>
-                        <x-lucide-arrow-right class="size-3.5" aria-hidden="true" />
-                    </a>
                 </div>
 
                 @if ($topServices->isEmpty())
@@ -919,7 +847,7 @@
                 </div>
                 <x-ui.button :href="route('admin.services.index')" variant="soft" size="sm">
                     <x-lucide-plus class="size-4" aria-hidden="true" />
-                    <span>Kelola Layanan</span>
+                    <span>Master Layanan</span>
                 </x-ui.button>
             </div>
 

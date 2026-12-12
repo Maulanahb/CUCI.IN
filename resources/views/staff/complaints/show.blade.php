@@ -24,79 +24,48 @@
             }
         }"
     >
-        {{-- Breadcrumb & Header --}}
-        <div>
-            <nav aria-label="Breadcrumb" class="mb-2 text-xs font-medium text-slate-500">
-                <ol class="flex flex-wrap items-center gap-1.5">
-                    <li><span class="font-semibold text-brand-700">CUCI.IN</span></li>
-                    <li aria-hidden="true">/</li>
-                    <li>
-                        <a
-                            href="{{ $indexRoute }}"
-                            class="rounded transition hover:text-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
-                        >
-                            Kelola Pengaduan
-                        </a>
-                    </li>
-                    <li aria-hidden="true">/</li>
-                    <li>
-                        <span class="font-mono font-semibold text-slate-700" aria-current="page">{{ $complaint->complaint_code }}</span>
-                    </li>
-                </ol>
-            </nav>
+        {{-- Header --}}
+        <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <h1 class="font-mono text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+                        {{ $complaint->complaint_code }}
+                    </h1>
 
-            <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                <div class="flex items-start gap-3">
-                    <a
-                        href="{{ $indexRoute }}"
-                        class="flex size-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
-                        title="Kembali ke Daftar Pengaduan"
-                        aria-label="Kembali ke Daftar Pengaduan"
+                    @if ($complaint->status === 'Menunggu')
+                        <x-ui.badge tone="warning" size="md" dot>
+                            Menunggu
+                        </x-ui.badge>
+                    @elseif ($complaint->status === 'Diproses')
+                        <x-ui.badge tone="info" size="md" dot pulse>
+                            Sedang Diproses
+                        </x-ui.badge>
+                    @else
+                        <x-ui.badge tone="success" size="md" dot>
+                            Selesai
+                        </x-ui.badge>
+                    @endif
+
+                    <button
+                        type="button"
+                        @click="copyCode(@js($complaint->complaint_code))"
+                        class="inline-flex min-h-8 pointer-coarse:min-h-11 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 transition hover:border-brand-300 hover:bg-slate-50 hover:text-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 cursor-pointer"
                     >
-                        <x-lucide-arrow-left class="size-4.5" aria-hidden="true" />
-                    </a>
-                    <div class="min-w-0">
-                        <div class="flex flex-wrap items-center gap-2.5">
-                            <h1 class="font-mono text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-                                {{ $complaint->complaint_code }}
-                            </h1>
-
-                            @if ($complaint->status === 'Menunggu')
-                                <x-ui.badge tone="warning" size="md" dot>
-                                    Menunggu
-                                </x-ui.badge>
-                            @elseif ($complaint->status === 'Diproses')
-                                <x-ui.badge tone="info" size="md" dot pulse>
-                                    Sedang Diproses
-                                </x-ui.badge>
-                            @else
-                                <x-ui.badge tone="success" size="md" dot>
-                                    Selesai
-                                </x-ui.badge>
-                            @endif
-
-                            <button
-                                type="button"
-                                @click="copyCode(@js($complaint->complaint_code))"
-                                class="inline-flex min-h-8 pointer-coarse:min-h-11 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 transition hover:border-brand-300 hover:bg-slate-50 hover:text-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 cursor-pointer"
-                            >
-                                <x-lucide-copy class="size-3.5 shrink-0" aria-hidden="true" />
-                                <span x-text="copied ? 'Tersalin' : 'Salin kode'">Salin kode</span>
-                            </button>
-                            <span class="sr-only" role="status" aria-live="polite" x-text="copied ? 'Kode tiket pengaduan disalin ke papan klip.' : ''"></span>
-                        </div>
-                        <p class="mt-1 text-xs text-slate-500 sm:text-sm">
-                            Diajukan pada {{ $complaint->created_at->translatedFormat('l, d F Y - H:i') }} WIB
-                        </p>
-                    </div>
+                        <x-lucide-copy class="size-3.5 shrink-0" aria-hidden="true" />
+                        <span x-text="copied ? 'Tersalin' : 'Salin kode'">Salin kode</span>
+                    </button>
+                    <span class="sr-only" role="status" aria-live="polite" x-text="copied ? 'Kode tiket pengaduan disalin ke papan klip.' : ''"></span>
                 </div>
+                <p class="mt-1 text-xs text-slate-500 sm:text-sm">
+                    Diajukan pada {{ $complaint->created_at->translatedFormat('l, d F Y - H:i') }} WIB
+                </p>
+            </div>
 
-                <div class="hidden shrink-0 sm:block">
-                    <x-ui.button :href="$indexRoute" variant="secondary" size="md">
-                        <x-lucide-arrow-left class="size-4" aria-hidden="true" />
-                        <span>Daftar Pengaduan</span>
-                    </x-ui.button>
-                </div>
+            <div class="shrink-0">
+                <x-ui.button :href="$indexRoute" variant="secondary" size="md">
+                    <x-lucide-arrow-left class="size-4" aria-hidden="true" />
+                    <span>Kembali</span>
+                </x-ui.button>
             </div>
         </div>
 

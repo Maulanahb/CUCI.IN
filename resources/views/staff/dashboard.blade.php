@@ -33,7 +33,7 @@
                 </x-ui.button>
                 <x-ui.button :href="route('staff.transactions.create')" class="flex-1 whitespace-nowrap sm:flex-initial">
                     <x-lucide-plus class="size-4 shrink-0" aria-hidden="true" />
-                    <span>Buka Kasir POS</span>
+                    <span>Kasir POS</span>
                     <kbd class="ml-1 hidden rounded border border-white/30 px-1.5 py-0.5 text-xs text-white sm:inline">F2</kbd>
                 </x-ui.button>
             </div>
@@ -156,7 +156,7 @@
                     <div class="mt-4">
                         <x-ui.button :href="route('staff.transactions.create')" size="sm">
                             <x-lucide-plus class="size-4" aria-hidden="true" />
-                            <span>Buka Kasir POS Baru</span>
+                            <span>Kasir POS</span>
                         </x-ui.button>
                     </div>
                 </div>
@@ -244,8 +244,8 @@
                                                 size="icon"
                                                 target="_blank"
                                                 rel="noopener noreferrer"
-                                                title="Cetak Struk Thermal Kasir"
-                                                aria-label="Cetak nota {{ $trx->transaction_code }}"
+                                                title="Cetak Struk"
+                                                aria-label="Cetak struk {{ $trx->transaction_code }}"
                                             >
                                                 <x-lucide-printer class="size-3.5" aria-hidden="true" />
                                             </x-ui.button>
@@ -317,10 +317,10 @@
                                     size="sm"
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    aria-label="Cetak nota {{ $trx->transaction_code }}"
+                                    aria-label="Cetak struk {{ $trx->transaction_code }}"
                                 >
                                     <x-lucide-printer class="size-3.5" aria-hidden="true" />
-                                    <span>Cetak</span>
+                                    <span>Cetak Struk</span>
                                 </x-ui.button>
                             </div>
                         </div>
@@ -442,7 +442,7 @@
                 <div class="mt-auto border-t border-slate-100 pt-4">
                     <x-ui.button :href="route('staff.transactions.create')" size="sm" class="w-full">
                         <x-lucide-plus class="size-4" aria-hidden="true" />
-                        <span>Buka Kasir POS Baru</span>
+                        <span>Kasir POS</span>
                     </x-ui.button>
                 </div>
             </div>

@@ -305,11 +305,11 @@ class SeoAndBugNotesTest extends TestCase
         $this->assertSame(1, substr_count($cancelRes->getContent(), 'Status transaksi berhasil diperbarui.'));
     }
 
-    public function test_pos_create_page_starts_with_blank_item_and_ignores_trailing_empty_rows(): void
+    public function test_pos_create_page_starts_with_empty_items_and_ignores_trailing_empty_rows(): void
     {
         $posPage = $this->actingAs($this->admin)->get(route('admin.transactions.create'));
         $posPage->assertOk();
-        $posPage->assertSee('[{"service_id":"","weight":""}]', false);
+        $posPage->assertSee('items: []', false);
 
         // Kirim 1 item valid plus 1 baris kosong 0.00 -> baris kosong diabaikan, transaksi sukses
         $storeResponse = $this->actingAs($this->admin)->post(route('admin.transactions.store'), [

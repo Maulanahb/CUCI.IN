@@ -141,7 +141,7 @@ class TransactionStatusHistoryAndPrintTest extends TestCase
         $response = $this->actingAs($staff)->get(route('staff.transactions.show', $transaction));
 
         $response->assertOk();
-        $response->assertSee('Cetak Nota');
+        $response->assertSee('Cetak Struk');
         $response->assertSee(route('staff.transactions.print', $transaction));
         $response->assertSee('Riwayat Pembaruan Status');
         $response->assertSee('Rina Staff');
