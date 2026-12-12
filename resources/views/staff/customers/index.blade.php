@@ -137,7 +137,7 @@
                                 $cData = $customersPayloadMap[$customer->id] ?? null;
                             @endphp
                             <tr
-                                @click="openDetail({{ $customer->id }})"
+                                data-detail-row
                                 class="group cursor-pointer transition hover:bg-brand-50/30"
                             >
                                 {{-- Pelanggan --}}
@@ -147,13 +147,14 @@
                                             {{ $cData['initials'] ?? 'CU' }}
                                         </div>
                                         <div class="min-w-0">
-                                            <button
-                                                type="button"
-                                                @click.stop="openDetail({{ $customer->id }})"
+                                            <a
+                                                data-detail-link
+                                                href="{{ request()->fullUrlWithQuery(['customer_id' => $customer->id]) }}"
+                                                @click="openCustomerLink($event, {{ $customer->id }})"
                                                 class="block max-w-full truncate rounded text-left font-bold text-slate-900 transition hover:text-brand-700 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 cursor-pointer"
                                             >
                                                 {{ $customer->name }}
-                                            </button>
+                                            </a>
                                             <p class="mt-0.5 text-xs text-slate-500">
                                                 Terdaftar {{ $cData['registered_at'] ?? '-' }}
                                             </p>
@@ -162,7 +163,7 @@
                                 </td>
 
                                 {{-- Kontak --}}
-                                <td class="whitespace-nowrap px-4 py-3.5" @click.stop>
+                                <td class="whitespace-nowrap px-4 py-3.5">
                                     @if ($customer->phone)
                                         <a
                                             href="{{ $customer->whatsapp_url }}"
@@ -208,7 +209,7 @@
                                 </td>
 
                                 {{-- Aksi Tombol --}}
-                                <td class="whitespace-nowrap px-4 py-3.5 text-right" @click.stop>
+                                <td class="whitespace-nowrap px-4 py-3.5 text-right">
                                     <div class="inline-flex items-center gap-1.5">
                                         <button
                                             type="button"
@@ -275,7 +276,7 @@
                         $cData = $customersPayloadMap[$customer->id] ?? null;
                     @endphp
                     <div
-                        @click="openDetail({{ $customer->id }})"
+                        data-detail-row
                         class="cursor-pointer space-y-3 p-4 transition hover:bg-brand-50/30 sm:p-5"
                     >
                         <div class="flex items-start justify-between gap-2.5">
@@ -284,13 +285,14 @@
                                     {{ $cData['initials'] ?? 'CU' }}
                                 </div>
                                 <div class="min-w-0">
-                                    <button
-                                        type="button"
-                                        @click.stop="openDetail({{ $customer->id }})"
+                                    <a
+                                        data-detail-link
+                                        href="{{ request()->fullUrlWithQuery(['customer_id' => $customer->id]) }}"
+                                        @click="openCustomerLink($event, {{ $customer->id }})"
                                         class="block max-w-full truncate rounded text-left text-sm font-bold text-slate-900 hover:text-brand-700 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 cursor-pointer"
                                     >
                                         {{ $customer->name }}
-                                    </button>
+                                    </a>
                                     @if ($customer->phone)
                                         <a
                                             href="{{ $customer->whatsapp_url }}"
@@ -325,7 +327,7 @@
                             <span class="truncate">{{ $customer->address ?: 'Alamat belum dicatat' }}</span>
                         </p>
 
-                        <div class="flex items-center justify-between gap-2 border-t border-slate-100 pt-3" @click.stop>
+                        <div class="flex items-center justify-between gap-2 border-t border-slate-100 pt-3">
                             <span class="min-w-0 flex-1 truncate text-xs font-medium text-slate-500">Terdaftar {{ $cData['registered_at'] ?? '-' }}</span>
                             <div class="flex shrink-0 items-center gap-1.5 sm:gap-2">
                                 <button
@@ -863,6 +865,15 @@
                             return '0' + cleaned;
                         }
                         return cleaned.replace(/^\+/, '');
+                    },
+
+                    openCustomerLink(event, id) {
+                        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) {
+                            return;
+                        }
+
+                        event.preventDefault();
+                        this.openDetail(id);
                     },
 
                     openDetail(id) {
