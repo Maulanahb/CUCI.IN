@@ -2,7 +2,7 @@
     $routePrefix = request()->routeIs('admin.*') ? 'admin' : 'staff';
     $currentStatus = request('status');
     $currentPayment = request('payment');
-    $hasFilters = request()->filled('search') || request()->filled('status') || request()->filled('payment');
+    $hasFilters = request()->query('date') === 'today' || request()->filled('search') || request()->filled('status') || request()->filled('payment');
     $allTransactionIds = $transactions->pluck('id')->all();
 @endphp
 
@@ -102,6 +102,9 @@
                 action="{{ route($routePrefix . '.transactions.index') }}"
                 class="flex flex-col gap-3 sm:flex-row sm:items-end"
             >
+                @if (request()->query('date') === 'today')
+                    <input type="hidden" name="date" value="today">
+                @endif
                 @if (request()->filled('status'))
                     <input type="hidden" name="status" value="{{ request('status') }}">
                 @endif
@@ -157,6 +160,12 @@
                 </div>
             </form>
         </search>
+
+        @if (request()->query('date') === 'today' || in_array($currentStatus, ['active', 'overdue'], true))
+            <p class="text-sm font-semibold text-slate-700">
+                Filter aktif: {{ request()->query('date') === 'today' ? 'Nota masuk hari ini' : ($currentStatus === 'active' ? 'Perlu dikerjakan' : 'Terlambat') }}
+            </p>
+        @endif
 
         {{-- Quick Status Filter Tabs --}}
         <nav aria-label="Filter status cucian" class="-mx-1 flex items-center gap-2 overflow-x-auto px-1 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">

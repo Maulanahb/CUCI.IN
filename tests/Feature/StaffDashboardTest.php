@@ -246,4 +246,34 @@ class StaffDashboardTest extends TestCase
             'created_by' => $this->staff->id,
         ]);
     }
+
+    public function test_staff_dashboard_links_to_filtered_transaction_lists(): void
+    {
+        $this->withoutVite();
+        $staff = User::factory()->staff()->create();
+        $customer = Customer::factory()->create();
+        $old = Transaction::factory()->create([
+            'created_by' => $staff->id, 'customer_id' => $customer->id,
+            'status' => 'Diproses', 'created_at' => today()->subDay(), 'estimated_completed_at' => today()->subDay(),
+        ]);
+        $ready = Transaction::factory()->create([
+            'created_by' => $staff->id, 'customer_id' => $customer->id,
+            'status' => 'Selesai', 'created_at' => today(), 'estimated_completed_at' => today()->subDay(),
+        ]);
+
+        $dashboard = $this->actingAs($staff)->get(route('staff.dashboard'));
+        foreach ([
+            [['date' => 'today'], $ready],
+            [['status' => 'active'], $old],
+            [['status' => 'overdue'], $old],
+            [['status' => 'Selesai'], $ready],
+        ] as [$filter, $transaction]) {
+            $url = route('staff.transactions.index', $filter);
+            $dashboard->assertSee($url, false);
+            $this->get($url)->assertOk()->assertViewHas(
+                'transactions',
+                fn ($transactions): bool => $transactions->pluck('id')->all() === [$transaction->id],
+            );
+        }
+    }
 }

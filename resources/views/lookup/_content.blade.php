@@ -807,10 +807,11 @@
                     } elseif ($outletWhatsapp !== '' && str_starts_with($outletWhatsapp, '8')) {
                         $outletWhatsapp = '62'.$outletWhatsapp;
                     }
-                    $waBaseUrl = $outletWhatsapp !== '' ? 'https://wa.me/'.$outletWhatsapp : 'https://wa.me/';
+                    $waBaseUrl = preg_match('/^[1-9][0-9]{8,14}$/', $outletWhatsapp) ? 'https://wa.me/'.$outletWhatsapp : null;
                     $waMessage = rawurlencode('Halo Kasir CUCI.IN, saya ingin menanyakan status cucian untuk nomor nota: '.$transaction->transaction_code);
                 @endphp
 
+                @if ($waBaseUrl)
                 <x-ui.button
                     :href="$waBaseUrl.'?text='.$waMessage"
                     target="_blank"
@@ -821,6 +822,7 @@
                     <x-lucide-message-circle class="size-4 text-emerald-600" aria-hidden="true" />
                     <span>Tanya Kasir</span>
                 </x-ui.button>
+                @endif
             </div>
         </div>
 

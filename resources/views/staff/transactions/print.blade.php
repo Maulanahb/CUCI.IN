@@ -437,16 +437,10 @@
             {{-- Tombol Cetak Struk --}}
             <button type="button" onclick="window.print()" class="btn btn-primary" title="Cetak struk kasir (Ctrl+P)">
                 <x-lucide-printer style="width:14px;height:14px;" />
-                Print Struk
+                Cetak Struk
                 <span class="btn-kbd" style="background:rgba(255,255,255,0.25);">Ctrl+P</span>
             </button>
 
-            {{-- Tombol Tutup --}}
-            <button type="button" onclick="window.close()" class="btn" title="Tutup jendela cetak (Esc)">
-                <x-lucide-x style="width:14px;height:14px;" />
-                Tutup
-                <span class="btn-kbd">Esc</span>
-            </button>
         </div>
     </div>
 
@@ -456,7 +450,10 @@
         <div class="text-center">
             <h1 class="header-title">CUCI.IN LAUNDRY</h1>
             <p class="header-subtitle">Layanan Laundry Bersih, Cepat & Terpercaya</p>
-            <p class="header-subtitle">Telp/WA: 0812-3456-7890</p>
+            @php($outletPhone = preg_replace('/[^0-9]+/', '', (string) config('app.outlet_whatsapp')))
+            @if (preg_match('/^[1-9][0-9]{8,14}$/', $outletPhone))
+                <p class="header-subtitle">Telp/WA: {{ $outletPhone }}</p>
+            @endif
         </div>
 
         <div class="divider"></div>
@@ -619,13 +616,11 @@
             setPaperSize(savedSize);
         })();
 
-        // Keyboard Shortcuts: Ctrl+P (Print), Esc (Close), 1 (58mm), 2 (80mm)
+        // Keyboard Shortcuts: Ctrl+P (Print), 1 (58mm), 2 (80mm)
         window.addEventListener('keydown', function(e) {
             if ((e.ctrlKey || e.metaKey) && (e.key === 'p' || e.key === 'P')) {
                 e.preventDefault();
                 window.print();
-            } else if (e.key === 'Escape') {
-                window.close();
             } else if (e.key === '1' && !e.ctrlKey && !e.metaKey && !e.altKey && document.activeElement.tagName !== 'INPUT') {
                 setPaperSize('58mm');
             } else if (e.key === '2' && !e.ctrlKey && !e.metaKey && !e.altKey && document.activeElement.tagName !== 'INPUT') {

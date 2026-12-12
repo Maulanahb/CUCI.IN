@@ -27,10 +27,6 @@
                 </p>
             </div>
             <div class="flex w-full items-center gap-2 sm:w-auto">
-                <x-ui.button :href="route('transactions.lookup')" variant="secondary" class="flex-1 whitespace-nowrap sm:flex-initial">
-                    <x-lucide-search class="size-4 shrink-0" aria-hidden="true" />
-                    <span>Cek Nota</span>
-                </x-ui.button>
                 <x-ui.button :href="route('staff.transactions.create')" class="flex-1 whitespace-nowrap sm:flex-initial">
                     <x-lucide-plus class="size-4 shrink-0" aria-hidden="true" />
                     <span>Kasir POS</span>
@@ -41,7 +37,7 @@
 
         {{-- Strip Ringkasan KPI --}}
         <section aria-label="Ringkasan operasional" class="grid grid-cols-2 overflow-hidden rounded-2xl border border-slate-200 bg-white lg:grid-cols-4">
-            <a href="{{ route('staff.transactions.index') }}" class="group border-b border-r border-slate-200 p-4 transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-600 sm:p-5 lg:border-b-0 lg:p-6">
+            <a href="{{ route('staff.transactions.index', ['date' => 'today']) }}" class="group border-b border-r border-slate-200 p-4 transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-600 sm:p-5 lg:border-b-0 lg:p-6">
                 <p class="text-sm font-medium text-slate-600">Nota masuk hari ini</p>
                 <div class="mt-3 flex items-end justify-between gap-2 sm:mt-4">
                     <p class="text-2xl font-semibold tracking-tight tabular-nums text-slate-900 sm:text-3xl">
@@ -52,7 +48,7 @@
                 <p class="mt-1.5 text-xs text-slate-500">Transaksi baru hari ini</p>
             </a>
 
-            <a href="{{ route('staff.transactions.index', ['status' => 'Diterima']) }}" class="group border-b border-slate-200 p-4 transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-600 sm:p-5 lg:border-b-0 lg:border-r lg:p-6">
+            <a href="{{ route('staff.transactions.index', ['status' => 'active']) }}" class="group border-b border-slate-200 p-4 transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-600 sm:p-5 lg:border-b-0 lg:border-r lg:p-6">
                 <p class="text-sm font-medium text-slate-600">Perlu dikerjakan</p>
                 <div class="mt-3 flex items-end justify-between gap-2 sm:mt-4">
                     <p class="text-2xl font-semibold tracking-tight tabular-nums text-slate-900 sm:text-3xl">
@@ -74,7 +70,7 @@
                 <p class="mt-1.5 text-xs text-slate-500">Menunggu pelanggan</p>
             </a>
 
-            <a href="#antrean-prioritas" @class([
+            <a href="{{ route('staff.transactions.index', ['status' => 'overdue']) }}" @class([
                 'group p-4 transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-600 sm:p-5 lg:p-6',
                 'bg-rose-50 hover:bg-rose-100/70' => $stats['overdue'] > 0,
                 'hover:bg-slate-50' => $stats['overdue'] === 0,
@@ -87,7 +83,7 @@
                     <p class="text-2xl font-semibold tracking-tight tabular-nums sm:text-3xl {{ $stats['overdue'] > 0 ? 'text-rose-700' : 'text-slate-900' }}">
                         {{ number_format($stats['overdue'], 0, ',', '.') }}
                     </p>
-                    <x-lucide-arrow-down class="mb-0.5 size-4 shrink-0 text-slate-500" aria-hidden="true" />
+                    <x-lucide-arrow-up-right class="mb-0.5 size-4 shrink-0 text-slate-500" aria-hidden="true" />
                 </div>
                 <p class="mt-1.5 text-xs {{ $stats['overdue'] > 0 ? 'font-medium text-rose-700' : 'text-slate-500' }}">
                     {{ $stats['overdue'] > 0 ? 'Dahulukan pengerjaannya' : 'Tidak ada cucian terlambat' }}
@@ -128,7 +124,7 @@
                             href="{{ route('staff.transactions.index', ['status' => $statusLabel]) }}"
                             class="inline-flex min-h-11 items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2 text-xs font-medium text-slate-700 transition-colors hover:border-brand-700 hover:bg-brand-50 hover:text-brand-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 sm:justify-start sm:text-sm"
                         >
-                            <span>{{ $statusLabel }}</span>
+                            <span>{{ $statusLabel === 'Diproses' ? 'Sedang Diproses' : $statusLabel }}</span>
                             <span class="inline-flex items-center gap-1.5">
                                 <span class="rounded bg-slate-200/70 px-1.5 py-0.5 text-xs font-semibold tabular-nums text-slate-800">
                                     {{ $statusCounts[$statusKey] }}

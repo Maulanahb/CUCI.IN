@@ -46,10 +46,20 @@ class TransactionController extends Controller
             });
         }
 
+        if ($request->query('date') === 'today') {
+            $query->whereBetween('created_at', [today(), today()->endOfDay()]);
+        }
+
         // Filter berdasarkan status cucian
         if ($request->filled('status')) {
             if ($request->status === 'unclaimed') {
                 $query->unclaimedStorage(14);
+            } elseif (in_array($request->status, ['active', 'overdue'], true)) {
+                $query->whereIn('status', ['Diterima', 'Diproses']);
+
+                if ($request->status === 'overdue') {
+                    $query->where('estimated_completed_at', '<', now());
+                }
             } else {
                 $query->where('status', $request->status);
             }
