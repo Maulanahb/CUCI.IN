@@ -155,10 +155,11 @@
                                     $isOverdue = $complaint->status !== 'Selesai' && $complaint->deadline_at->isPast();
                                     $rowActionLabel = $complaint->status === 'Selesai' ? 'Lihat' : 'Tindak Lanjuti';
                                 @endphp
-                                <tr class="transition hover:bg-brand-50/30">
+                                <tr data-detail-row class="cursor-pointer transition hover:bg-brand-50/30">
                                     <td class="whitespace-nowrap py-4 pl-5 pr-3">
                                         <div class="flex items-center gap-2">
                                             <a
+                                                data-detail-link
                                                 href="{{ route($routePrefix . '.complaints.show', $complaint) }}"
                                                 aria-label="{{ $rowActionLabel }} pengaduan {{ $complaint->complaint_code }}"
                                                 title="{{ $rowActionLabel }}"
@@ -227,13 +228,14 @@
                             $rowActionLabel = $complaint->status === 'Selesai' ? 'Lihat' : 'Tindak Lanjuti';
                         @endphp
                         <div
-                            class="space-y-3 p-4 transition-colors hover:bg-brand-50/30 sm:p-5"
+                            data-detail-row class="cursor-pointer space-y-3 p-4 transition-colors hover:bg-brand-50/30 sm:p-5"
                         >
                             {{-- Baris 1: Kode Tiket, Lampiran Foto & Badge Status --}}
                             <div class="flex items-start justify-between gap-2.5">
                                 <div class="min-w-0 flex-1">
                                     <div class="flex flex-wrap items-center gap-1.5">
                                         <a
+                                            data-detail-link
                                             href="{{ route($routePrefix . '.complaints.show', $complaint) }}"
                                             aria-label="{{ $rowActionLabel }} pengaduan {{ $complaint->complaint_code }}"
                                             title="{{ $rowActionLabel }}"
