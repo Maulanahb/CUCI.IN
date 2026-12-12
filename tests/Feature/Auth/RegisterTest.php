@@ -216,12 +216,13 @@ class RegisterTest extends TestCase
     public function test_registration_succeeds_with_various_valid_indonesian_phone_formats(): void
     {
         $validPhones = [
-            'format_lokal' => '081234567890',
-            'format_plus_62' => '+6281234567891',
-            'format_62' => '6281234567892',
+            'format_lokal' => ['081234567890', '081234567890'],
+            'format_plus_62' => ['+6281234567891', '081234567891'],
+            'format_62' => ['6281234567892', '081234567892'],
+            'format_berpemisah' => ['+62 (812) 3456-7893', '081234567893'],
         ];
 
-        foreach ($validPhones as $key => $phone) {
+        foreach ($validPhones as $key => [$phone, $expectedPhone]) {
             $email = "user_{$key}@example.com";
 
             $response = $this->post('/register', [
@@ -238,7 +239,7 @@ class RegisterTest extends TestCase
             $response->assertRedirect(route('customer.dashboard'));
 
             $this->assertDatabaseHas('users', ['email' => $email]);
-            $this->assertDatabaseHas('customers', ['phone' => $phone]);
+            $this->assertSame($expectedPhone, auth()->user()->customer->phone);
 
             // Logout untuk iterasi pengujian berikutnya
             auth()->logout();

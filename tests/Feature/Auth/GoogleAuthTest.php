@@ -130,7 +130,7 @@ class GoogleAuthTest extends TestCase
 
         $response = $this->actingAs($user)
             ->post(route('auth.google.complete-profile.store'), [
-                'phone' => '081234567890',
+                'phone' => '+6281234567890',
             ]);
 
         $response->assertRedirect(route('customer.dashboard'));
@@ -179,7 +179,7 @@ class GoogleAuthTest extends TestCase
         $unclaimedCustomer = Customer::factory()->create([
             'user_id' => null,
             'name' => 'Pelanggan Kasir Lama',
-            'phone' => '081399998888',
+            'phone' => '+6281399998888',
         ]);
 
         /** @var User $user */
@@ -199,6 +199,7 @@ class GoogleAuthTest extends TestCase
         $response->assertSessionHas('status');
         $this->assertDatabaseCount('customers', 1);
         $this->assertSame($user->id, $unclaimedCustomer->fresh()->user_id);
+        $this->assertSame('081399998888', $unclaimedCustomer->fresh()->phone);
     }
 
     public function test_google_complete_profile_rejects_short_invalid_phone_and_phone_owned_by_another_user(): void
@@ -206,7 +207,7 @@ class GoogleAuthTest extends TestCase
         $otherOwner = User::factory()->customer()->create();
         Customer::factory()->create([
             'user_id' => $otherOwner->id,
-            'phone' => '081299997777',
+            'phone' => '6281299997777',
         ]);
 
         /** @var User $user */
@@ -228,6 +229,20 @@ class GoogleAuthTest extends TestCase
             ->assertSessionHasErrors('phone');
 
         $this->assertNull($user->fresh()->customer);
+    }
+
+    public function test_google_completion_does_not_claim_ambiguous_phone_records(): void
+    {
+        Customer::factory()->create(['user_id' => null, 'phone' => '+6281234567890']);
+        Customer::factory()->create(['user_id' => null, 'phone' => '081234567890']);
+        $user = User::factory()->customer()->create(['google_id' => 'google-sub-ambiguous']);
+
+        $this->actingAs($user)->post(route('auth.google.complete-profile.store'), [
+            'phone' => '6281234567890',
+        ])->assertSessionHasErrors('phone');
+
+        $this->assertNull($user->fresh()->customer);
+        $this->assertSame(2, Customer::query()->whereNull('user_id')->count());
     }
 
     public function test_existing_active_customer_auto_links_google_id_and_skips_complete_profile(): void

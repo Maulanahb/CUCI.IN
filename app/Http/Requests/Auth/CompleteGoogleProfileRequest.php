@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Auth;
 
 use App\Models\Customer;
+use App\Support\IndonesianMobileNumber;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -25,7 +26,7 @@ class CompleteGoogleProfileRequest extends FormRequest
         $normalized = [];
 
         if ($this->has('phone') && is_string($this->input('phone'))) {
-            $normalized['phone'] = trim($this->input('phone'));
+            $normalized['phone'] = IndonesianMobileNumber::normalize($this->input('phone'));
         }
 
         if ($this->has('address') && is_string($this->input('address'))) {
@@ -47,12 +48,13 @@ class CompleteGoogleProfileRequest extends FormRequest
     {
         return [
             'phone' => [
+                'bail',
                 'required',
                 'string',
-                'regex:/^(?:\+62|62|0)8[1-9][0-9]{7,11}$/',
+                'regex:'.IndonesianMobileNumber::LocalPattern,
                 function (string $attribute, mixed $value, Closure $fail): void {
                     $alreadyOwned = Customer::query()
-                        ->where('phone', (string) $value)
+                        ->whereIn('phone', IndonesianMobileNumber::variants((string) $value))
                         ->whereNotNull('user_id')
                         ->where('user_id', '!=', $this->user()?->id)
                         ->exists();

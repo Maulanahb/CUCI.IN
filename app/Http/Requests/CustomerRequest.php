@@ -2,8 +2,10 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Customer;
+use App\Support\IndonesianMobileNumber;
+use Closure;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
 
 class CustomerRequest extends FormRequest
 {
@@ -18,43 +20,9 @@ class CustomerRequest extends FormRequest
      */
     protected function prepareForValidation(): void
     {
-        if ($this->has('phone')) {
-            $this->merge([
-                'phone' => static::normalizePhoneNumber(
-                    $this->input('phone')
-                ),
-            ]);
+        if (is_string($this->input('phone'))) {
+            $this->merge(['phone' => IndonesianMobileNumber::normalize($this->input('phone'))]);
         }
-    }
-
-    /**
-     * Mengubah nomor telepon ke format lokal 08...
-     */
-    public static function normalizePhoneNumber(?string $phone): ?string
-    {
-        if (! $phone) {
-            return $phone;
-        }
-
-        $cleaned = preg_replace('/[^\d+]/', '', trim($phone));
-
-        if (str_starts_with($cleaned, '+62')) {
-            $cleaned = substr($cleaned, 3);
-
-            if (! str_starts_with($cleaned, '0')) {
-                $cleaned = '0'.$cleaned;
-            }
-        } elseif (str_starts_with($cleaned, '62')) {
-            $cleaned = substr($cleaned, 2);
-
-            if (! str_starts_with($cleaned, '0')) {
-                $cleaned = '0'.$cleaned;
-            }
-        } elseif (str_starts_with($cleaned, '8')) {
-            $cleaned = '0'.$cleaned;
-        }
-
-        return ltrim($cleaned, '+');
     }
 
     public function rules(): array
@@ -70,13 +38,20 @@ class CustomerRequest extends FormRequest
             ],
 
             'phone' => [
+                'bail',
                 'required',
                 'string',
-                'regex:/^(?:\+62|62|0)8[1-9][0-9]{7,11}$/',
+                'regex:'.IndonesianMobileNumber::LocalPattern,
+                function (string $attribute, string $value, Closure $fail) use ($customer): void {
+                    $duplicate = Customer::query()
+                        ->whereIn('phone', IndonesianMobileNumber::variants($value))
+                        ->when($customer !== null, fn ($query) => $query->whereKeyNot($customer->id))
+                        ->exists();
 
-                // Nomor telepon tidak boleh digunakan pelanggan lain.
-                Rule::unique('customers', 'phone')
-                    ->ignore($customer?->id),
+                    if ($duplicate) {
+                        $fail('Nomor telepon sudah terdaftar. Gunakan nomor telepon lain.');
+                    }
+                },
             ],
 
             'address' => [
@@ -95,8 +70,6 @@ class CustomerRequest extends FormRequest
 
             'phone.required' => 'Nomor telepon wajib diisi.',
             'phone.regex' => 'Nomor telepon harus berupa nomor seluler Indonesia yang valid (contoh: 081234567890).',
-            'phone.unique' => 'Nomor telepon sudah terdaftar. Gunakan nomor telepon lain.',
-
             'address.max' => 'Alamat maksimal 500 karakter.',
         ];
     }

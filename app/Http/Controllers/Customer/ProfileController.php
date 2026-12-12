@@ -7,6 +7,7 @@ use App\Http\Requests\Customer\UpdateCustomerPasswordRequest;
 use App\Http\Requests\Customer\UpdateCustomerProfileRequest;
 use App\Models\Customer;
 use App\Models\User;
+use App\Support\IndonesianMobileNumber;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -64,7 +65,7 @@ class ProfileController extends Controller
             }
 
             $unclaimedCustomer = Customer::query()
-                ->whereIn('phone', UpdateCustomerProfileRequest::phoneVariants($phone))
+                ->whereIn('phone', IndonesianMobileNumber::variants($phone))
                 ->whereNull('user_id')
                 ->lockForUpdate()
                 ->first();

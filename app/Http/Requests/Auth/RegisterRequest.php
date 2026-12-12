@@ -4,6 +4,7 @@ namespace App\Http\Requests\Auth;
 
 use App\Rules\ValidTurnstileToken;
 use App\Services\TurnstileVerifier;
+use App\Support\IndonesianMobileNumber;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\ValidationException;
@@ -30,7 +31,7 @@ class RegisterRequest extends FormRequest
         }
 
         if (is_string($this->input('phone'))) {
-            $normalized['phone'] = trim($this->input('phone'));
+            $normalized['phone'] = IndonesianMobileNumber::normalize($this->input('phone'));
         }
 
         if (is_string($this->input('email'))) {
@@ -61,7 +62,7 @@ class RegisterRequest extends FormRequest
             'phone' => [
                 'required',
                 'string',
-                'regex:/^(?:\+62|62|0)8[1-9][0-9]{7,11}$/',
+                'regex:'.IndonesianMobileNumber::LocalPattern,
             ],
             'email' => ['required', 'string', $emailRule, 'max:150', 'unique:users,email'],
             'address' => ['nullable', 'string', 'max:500'],

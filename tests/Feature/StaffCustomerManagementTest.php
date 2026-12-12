@@ -336,7 +336,6 @@ class StaffCustomerManagementTest extends TestCase
         $this->assertSame('https://wa.me/6281234567890', $customer->whatsapp_url);
     }
 
-    
     public function test_staff_cannot_create_customer_with_duplicate_phone_number(): void
     {
         $staff = User::factory()->staff()->create();
@@ -370,14 +369,14 @@ class StaffCustomerManagementTest extends TestCase
 
         Customer::create([
             'name' => 'Pelanggan Pertama',
-            'phone' => '081234567890',
+            'phone' => '+6281234567890',
         ]);
 
         $response = $this->actingAs($staff)->post(
             route('staff.customers.store'),
             [
                 'name' => 'Pelanggan Kedua',
-                'phone' => '+6281234567890',
+                'phone' => '081234567890',
             ]
         );
 
@@ -388,5 +387,4 @@ class StaffCustomerManagementTest extends TestCase
             'phone' => '081234567890',
         ]);
     }
-
 }

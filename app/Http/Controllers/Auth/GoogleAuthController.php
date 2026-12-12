@@ -6,12 +6,14 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\CompleteGoogleProfileRequest;
 use App\Models\Customer;
 use App\Models\User;
+use App\Support\IndonesianMobileNumber;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use Laravel\Socialite\Facades\Socialite;
 use Throwable;
@@ -156,19 +158,33 @@ class GoogleAuthController extends Controller
             return redirect()->route('customer.dashboard');
         }
 
-        $phone = trim((string) $request->validated('phone'));
+        $phone = $request->validated('phone');
         $address = $request->validated('address');
         $linkedExisting = false;
 
         DB::transaction(function () use ($user, $phone, $address, &$linkedExisting): void {
-            $unclaimedCustomer = Customer::query()
-                ->where('phone', $phone)
-                ->whereNull('user_id')
+            $matchingCustomers = Customer::query()
+                ->whereIn('phone', IndonesianMobileNumber::variants($phone))
+                ->orderBy('id')
                 ->lockForUpdate()
-                ->first();
+                ->get();
+
+            if ($matchingCustomers->contains(fn (Customer $customer): bool => $customer->user_id !== null)) {
+                throw ValidationException::withMessages([
+                    'phone' => 'Nomor WhatsApp / HP ini sudah terhubung dengan akun pelanggan lain.',
+                ]);
+            }
+
+            if ($matchingCustomers->count() > 1) {
+                throw ValidationException::withMessages([
+                    'phone' => 'Nomor WhatsApp / HP ini tercatat pada beberapa profil. Hubungi petugas untuk melanjutkan.',
+                ]);
+            }
+
+            $unclaimedCustomer = $matchingCustomers->first();
 
             if ($unclaimedCustomer !== null) {
-                $updateData = ['user_id' => $user->id];
+                $updateData = ['user_id' => $user->id, 'phone' => $phone];
 
                 if (is_string($address) && $address !== '') {
                     $updateData['address'] = $address;

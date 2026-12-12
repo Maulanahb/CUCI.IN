@@ -231,7 +231,7 @@ class CustomerProfileTest extends TestCase
             ->assertRedirect(route('customer.profile.edit'))
             ->assertSessionHasNoErrors();
 
-        $this->assertSame('+6281255556666', $customer->fresh()->phone);
+        $this->assertSame('081255556666', $customer->fresh()->phone);
     }
 
     public function test_non_google_customer_can_update_password_and_invalidates_other_sessions(): void

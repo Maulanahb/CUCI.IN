@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Customer;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -70,6 +71,21 @@ class QuickAddCustomerApiTest extends TestCase
 
         $response->assertStatus(422)
             ->assertJsonValidationErrors(['name', 'phone']);
+    }
+
+    public function test_invalid_phone_and_existing_legacy_format_are_rejected(): void
+    {
+        Customer::factory()->create(['phone' => '+6281234567890']);
+        $staff = User::factory()->staff()->create();
+
+        foreach (['081234567890', ['081234567891'], '0812abc34567891', '0681', '+6581234567'] as $phone) {
+            $this->actingAs($staff)->postJson(route('staff.customers.store'), [
+                'name' => 'Budi Santoso',
+                'phone' => $phone,
+            ])->assertUnprocessable()->assertJsonValidationErrors('phone');
+        }
+
+        $this->assertDatabaseCount('customers', 1);
     }
 
     public function test_unauthorized_users_cannot_create_customer(): void
