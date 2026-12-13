@@ -888,11 +888,11 @@
                 dpAmount: @js(old('payment_amount', '')),
 
                 init() {
-                    // Reset submitting state and refresh idempotency key on bfcache restore
                     window.addEventListener('pageshow', (event) => {
-                        this.isSubmitting = false;
-                        if (event.persisted) {
-                            this.idempotencyKey = generateUuidV4();
+                        if (history.state?.posSubmitted || (event.persisted && this.isSubmitting)) {
+                            this.isSubmitting = true;
+                            history.replaceState({ ...history.state, posSubmitted: false }, '');
+                            window.location.replace(@js(route($currentRoutePrefix.'.transactions.create')));
                         }
                     });
 
@@ -1157,6 +1157,7 @@
                         return;
                     }
                     this.isSubmitting = true;
+                    history.replaceState({ ...history.state, posSubmitted: true }, '');
                 },
 
                 stepWeight(index, direction) {

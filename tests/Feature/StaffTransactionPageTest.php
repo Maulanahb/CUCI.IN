@@ -491,4 +491,13 @@ class StaffTransactionPageTest extends TestCase
             session()->forget('_old_input');
         }
     }
+
+    public function test_restored_pos_discards_submitted_form_without_rotating_a_draft_key(): void
+    {
+        $this->actingAs(User::factory()->staff()->create())->get(route('staff.transactions.create'))
+            ->assertOk()->assertSee('posSubmitted: true', false)
+            ->assertSee('history.state?.posSubmitted', false)
+            ->assertSee('window.location.replace(', false)
+            ->assertDontSee('this.idempotencyKey = generateUuidV4()', false);
+    }
 }
