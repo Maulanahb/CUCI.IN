@@ -151,6 +151,7 @@ class StaffTransactionPageTest extends TestCase
         $response = $this->actingAs($staff)->get(route('staff.transactions.show', $transaction));
         $response->assertOk();
         $response->assertSee('TRK-20261014-777');
+        $response->assertSee('x-effect="if (showPaymentModal) $nextTick(() => $el.focus())"', false);
         $response->assertSee('Dewi Sartika');
         $response->assertSee('081234567890');
         $response->assertSee('Cuci Komplit Reguler');
