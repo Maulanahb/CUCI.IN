@@ -623,7 +623,7 @@
                     <div>
                         <div class="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
                             <label for="edit_customer_phone" class="text-sm font-bold text-slate-700">Nomor Telepon / WhatsApp&nbsp;<span class="text-rose-600" aria-hidden="true">*</span></label>
-                            <span class="whitespace-nowrap text-xs text-slate-500">Format: 08xxx</span>
+                            <span class="whitespace-nowrap text-xs text-slate-500">10-14 digit (08 / +628)</span>
                         </div>
                         <div class="relative mt-1.5">
                             <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-500">
@@ -636,9 +636,8 @@
                                 inputmode="tel"
                                 autocomplete="tel"
                                 required
-                                maxlength="20"
+                                maxlength="24"
                                 x-model="editForm.phone"
-                                @input="editForm.phone = formatPhone($event.target.value)"
                                 placeholder="081234567890"
                                 class="min-h-11 w-full rounded-xl border border-slate-300 bg-white py-2.5 pl-10 pr-3.5 font-mono text-base font-bold tabular-nums text-slate-900 placeholder:font-sans placeholder:font-normal placeholder:text-slate-500 transition focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-500/20 sm:text-sm"
                             />
@@ -705,7 +704,7 @@
                     <div>
                         <div class="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
                             <label for="create_customer_phone" class="text-sm font-bold text-slate-700">Nomor Telepon / WhatsApp&nbsp;<span class="text-rose-600" aria-hidden="true">*</span></label>
-                            <span class="whitespace-nowrap text-xs text-slate-500">Format: 08xxx</span>
+                            <span class="whitespace-nowrap text-xs text-slate-500">10-14 digit (08 / +628)</span>
                         </div>
                         <div class="relative mt-1.5">
                             <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-500">
@@ -718,14 +717,13 @@
                                 inputmode="tel"
                                 autocomplete="tel"
                                 required
-                                maxlength="20"
+                                maxlength="24"
                                 x-model="createForm.phone"
-                                @input="createForm.phone = formatPhone($event.target.value)"
                                 placeholder="081234567890"
                                 class="min-h-11 w-full rounded-xl border border-slate-300 bg-white py-2.5 pl-10 pr-3.5 font-mono text-base font-bold tabular-nums text-slate-900 placeholder:font-sans placeholder:font-normal placeholder:text-slate-500 transition focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-500/20 sm:text-sm"
                             />
                         </div>
-                        <p class="mt-1 text-xs text-slate-500">Format otomatis 08xxx untuk pembuatan link WhatsApp nota.</p>
+                        <p class="mt-1 text-xs text-slate-500">Gunakan nomor seluler Indonesia aktif. Saat disimpan, awalan +628 otomatis diubah menjadi 08.</p>
                     </div>
 
                     <div>
@@ -850,21 +848,6 @@
 
                     get selectedCustomer() {
                         return this.selectedCustomerId ? (this.customersMap[this.selectedCustomerId] || null) : null;
-                    },
-
-                    formatPhone(val) {
-                        if (!val) return '';
-                        let cleaned = val.toString().trim().replace(/[^\d+]/g, '');
-                        if (cleaned.startsWith('+62')) {
-                            let rest = cleaned.substring(3).replace(/^0+/, '');
-                            return '0' + rest;
-                        } else if (cleaned.startsWith('62')) {
-                            let rest = cleaned.substring(2).replace(/^0+/, '');
-                            return '0' + rest;
-                        } else if (cleaned.startsWith('8')) {
-                            return '0' + cleaned;
-                        }
-                        return cleaned.replace(/^\+/, '');
                     },
 
                     openCustomerLink(event, id) {

@@ -156,6 +156,9 @@ Data minimal:
 Ketentuan:
 
 * Email harus unik.
+* Nomor seluler Indonesia memiliki 10–14 digit setelah dinormalisasi ke format lokal `08` dengan digit ketiga 1–9. Formulir menerima awalan `08`, `+628`, `628`, atau `8` serta pemisah spasi, titik, tanda hubung dan kurung. Pesan kesalahan membedakan panjang, awalan dan karakter.
+* Pada registrasi email dan kata sandi, satu nomor yang sudah terhubung ke akun pelanggan tidak boleh didaftarkan lagi. Jika hanya ada pelanggan walk-in tanpa akun, sistem membuat profil baru dan membiarkan profil serta riwayat lama tetap terpisah.
+* Turnstile membantu membatasi pendaftaran otomatis. Validasi format dan pemeriksaan duplikasi tidak membuktikan kepemilikan nomor. OTP WhatsApp masih dalam backlog U-13.
 * Data harus tervalidasi.
 * Akun customer dibuat setelah registrasi berhasil.
 

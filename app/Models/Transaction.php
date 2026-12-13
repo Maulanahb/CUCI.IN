@@ -290,6 +290,18 @@ class Transaction extends Model
             "- Total Tagihan: *Rp {$totalAmount}*",
         ];
 
+        $this->loadMissing('details.service');
+        $minimumNotes = [];
+        foreach ($this->details as $detail) {
+            $minimum = $detail->chargedMinimumLabel();
+            if ($minimum !== null) {
+                $minimumNotes[] = ($detail->service?->name ?? 'Layanan')." (min. {$minimum})";
+            }
+        }
+        if ($minimumNotes !== []) {
+            $lines[] = '- Catatan: Termasuk tagihan minimum '.implode(', ', $minimumNotes);
+        }
+
         if ($remainingAmount > 0) {
             $lines[] = '- Sisa Tagihan: Rp '.number_format($remainingAmount, 0, ',', '.');
         }

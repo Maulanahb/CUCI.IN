@@ -65,7 +65,6 @@
             openPayment(event) {
                 this.triggerEl = event?.currentTarget ?? null;
                 this.showPaymentModal = true;
-                setTimeout(() => this.$refs.paymentAmount?.focus(), 80);
             },
             closePayment() {
                 if (this.submitting) {
@@ -836,7 +835,7 @@
                                 type="number"
                                 name="amount"
                                 id="payment-amount"
-                                x-ref="paymentAmount"
+                                x-effect="if (showPaymentModal) $nextTick(() => $el.focus())"
                                 x-model="paymentAmount"
                                 @input="syncCashToAmount($event)"
                                 min="1"

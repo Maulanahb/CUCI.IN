@@ -151,6 +151,7 @@ class StaffTransactionPageTest extends TestCase
         $response = $this->actingAs($staff)->get(route('staff.transactions.show', $transaction));
         $response->assertOk();
         $response->assertSee('TRK-20261014-777');
+        $response->assertSee('x-effect="if (showPaymentModal) $nextTick(() => $el.focus())"', false);
         $response->assertSee('Dewi Sartika');
         $response->assertSee('081234567890');
         $response->assertSee('Cuci Komplit Reguler');
@@ -472,5 +473,32 @@ class StaffTransactionPageTest extends TestCase
             ->assertOk()
             ->assertSee('2,55 kg')
             ->assertDontSee('2.55 kg');
+    }
+
+    public function test_create_form_prefills_valid_customer_id_from_query_and_ignores_invalid_values(): void
+    {
+        $customer = Customer::factory()->create();
+        $other = Customer::factory()->create();
+        foreach (['staff', 'admin'] as $role) {
+            $this->actingAs(User::factory()->create(['role' => $role]));
+            $url = route($role.'.transactions.create');
+            $field = 'id="customer_id" name="customer_id" value="';
+            $this->get($url.'?customer_id='.$customer->id)->assertOk()->assertSee($field.$customer->id.'"', false);
+            foreach (['999999', 'abc', $customer->id.'abc', '1%5B%5D'] as $invalid) {
+                $this->get($url.'?customer_id='.$invalid)->assertOk()->assertSee($field.'"', false);
+            }
+            $this->withSession(['_old_input' => ['customer_id' => $other->id]])
+                ->get($url.'?customer_id='.$customer->id)->assertSee($field.$other->id.'"', false);
+            session()->forget('_old_input');
+        }
+    }
+
+    public function test_restored_pos_discards_submitted_form_without_rotating_a_draft_key(): void
+    {
+        $this->actingAs(User::factory()->staff()->create())->get(route('staff.transactions.create'))
+            ->assertOk()->assertSee('posSubmitted: true', false)
+            ->assertSee('history.state?.posSubmitted', false)
+            ->assertSee('window.location.replace(', false)
+            ->assertDontSee('this.idempotencyKey = generateUuidV4()', false);
     }
 }

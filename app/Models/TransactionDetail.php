@@ -45,6 +45,23 @@ class TransactionDetail extends Model
     }
 
     /**
+     * Gunakan nominal nota karena batas minimum katalog bisa berubah.
+     */
+    public function chargedMinimumLabel(): ?string
+    {
+        if ((float) $this->unit_price <= 0) {
+            return null;
+        }
+
+        $quantity = round((float) $this->subtotal / (float) $this->unit_price, 2);
+        if ($quantity <= (float) $this->weight) {
+            return null;
+        }
+
+        return number_format($quantity, 2, ',', '.').' '.($this->service?->unit ?? 'kg');
+    }
+
+    /**
      * Relasi ke Transaction (many-to-one).
      */
     public function transaction(): BelongsTo

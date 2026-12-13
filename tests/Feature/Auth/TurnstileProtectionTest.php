@@ -264,4 +264,24 @@ class TurnstileProtectionTest extends TestCase
         ]);
         $dup->assertSessionHasErrors('email');
     }
+
+    public function test_turnstile_can_be_explicitly_disabled_via_config_even_when_keys_exist(): void
+    {
+        Http::fake();
+        $this->enableTurnstile();
+        config(['services.turnstile.enabled' => false]);
+
+        $this->assertFalse(app(TurnstileVerifier::class)->isEnabled());
+        $this->get(route('register'))->assertOk()->assertDontSee('class="cf-turnstile"', false);
+        $this->post(route('register.store'), [
+            'name' => 'Pelanggan Uji',
+            'phone' => '081234567890',
+            'email' => 'disabled@example.com',
+            'password' => 'password123',
+            'password_confirmation' => 'password123',
+            '_hp_timestamp' => time() - 5,
+        ])->assertRedirect(route('customer.dashboard'));
+
+        Http::assertNothingSent();
+    }
 }

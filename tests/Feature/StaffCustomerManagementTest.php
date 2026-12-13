@@ -415,4 +415,39 @@ class StaffCustomerManagementTest extends TestCase
             'phone' => '081234567890',
         ]);
     }
+
+    public function test_customer_management_forms_do_not_strip_phone_characters_client_side_and_return_diagnostic_errors(): void
+    {
+        $this->withoutVite();
+        $this->actingAs(User::factory()->staff()->create());
+        $page = $this->get(route('staff.customers.index'))->assertOk()->assertDontSee('formatPhone(', false);
+        $pos = $this->get(route('staff.transactions.create'))->assertOk();
+
+        foreach (['create' => $page, 'edit' => $page, 'quick' => $pos] as $form => $response) {
+            $this->assertMatchesRegularExpression('/<input[^>]*id="'.$form.'_customer_phone"[^>]*maxlength="24"[^>]*>/', $response->getContent());
+        }
+
+        $customer = Customer::factory()->create(['phone' => '081299991111']);
+        $store = route('staff.customers.store');
+        $update = route('staff.customers.update', $customer);
+        foreach ([
+            ['0812abcd1234', 'hanya boleh berisi angka'],
+            ['081234567', 'terlalu pendek'],
+            ['081234567890123', 'terlalu panjang'],
+            ['0217654321', 'diawali 08 atau +628'],
+        ] as [$phone, $message]) {
+            $data = ['name' => 'Pelanggan Uji', 'phone' => $phone];
+            $this->post($store, $data)->assertSessionHasErrors('phone');
+            $this->assertStringContainsString($message, session('errors')->first('phone'));
+            $this->put($update, $data)->assertSessionHasErrors('phone');
+            $this->assertStringContainsString($message, session('errors')->first('phone'));
+        }
+        $this->assertDatabaseCount('customers', 1);
+        $this->assertSame('081299991111', $customer->refresh()->phone);
+
+        $this->post($store, ['name' => 'Pelanggan Baru', 'phone' => '+62 (812) 3456-789301'])->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('customers', ['name' => 'Pelanggan Baru', 'phone' => '08123456789301']);
+        $this->put($update, ['name' => 'Pelanggan Uji', 'phone' => '+62 (812) 3456-789302'])->assertSessionHasNoErrors();
+        $this->assertSame('08123456789302', $customer->refresh()->phone);
+    }
 }

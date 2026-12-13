@@ -536,4 +536,13 @@ class CustomerTransactionTest extends TestCase
             ->assertSee('0 Aktif')
             ->assertSee('Tidak Ada Cucian Aktif');
     }
+
+    public function test_customer_transaction_detail_sheet_locks_background_scroll_on_initial_open(): void
+    {
+        $customer = Customer::factory()->withAccount()->create();
+        $transaction = Transaction::factory()->create(['customer_id' => $customer->id, 'created_by' => User::factory()->staff()->create()->id]);
+        $this->actingAs($customer->user)->get(route('customer.transactions.index', ['selected' => $transaction->transaction_code]))
+            ->assertOk()->assertSee('x-effect="syncScroll(sheetOpen)"', false)
+            ->assertSee('overflow-hidden overscroll-contain')->assertSee('destroy()');
+    }
 }

@@ -511,4 +511,27 @@ class ReportExportTest extends TestCase
             Carbon::setTestNow();
         }
     }
+
+    public function test_reports_index_shows_validation_error_and_empty_results_when_date_range_is_reversed(): void
+    {
+        Transaction::factory()->create(['customer_id' => $this->customer->id, 'created_by' => $this->staff->id, 'created_at' => '2026-12-01']);
+        $this->actingAs($this->admin)->get(route('admin.reports.index', ['start_date' => '2026-12-10', 'end_date' => '2026-12-01']))
+            ->assertOk()->assertSee('Tanggal akhir tidak boleh lebih awal dari tanggal mulai.')
+            ->assertSee('aria-describedby="report-date-error"', false)->assertSee('aria-invalid="true"', false)
+            ->assertSee('value="2026-12-10"', false)->assertSee('value="2026-12-01"', false)
+            ->assertViewHas('transactions', fn ($items): bool => $items->total() === 0)
+            ->assertViewHas('summary', fn (array $summary): bool => $summary['total_transactions'] === 0);
+        $this->get(route('admin.reports.index', ['start_date' => '2026-02-30']))->assertOk()->assertSee('id="report-date-error"', false);
+        $this->get(route('admin.reports.index', ['start_date' => '2026-12-01', 'end_date' => '2026-12-01']))
+            ->assertOk()->assertDontSee('id="report-date-error"', false)->assertViewHas('transactions', fn ($items): bool => $items->total() === 1);
+    }
+
+    public function test_reports_exports_reject_reversed_date_range_with_validation_errors(): void
+    {
+        $dates = ['start_date' => '2026-12-10', 'end_date' => '2026-12-01'];
+        foreach (['pdf', 'excel', 'csv'] as $format) {
+            $this->actingAs($this->admin)->get(route('admin.reports.export.'.$format, $dates))
+                ->assertRedirect(route('admin.reports.index', $dates))->assertSessionHasErrors('end_date');
+        }
+    }
 }

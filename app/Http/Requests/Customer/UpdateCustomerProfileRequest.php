@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Customer;
 
 use App\Models\Customer;
+use App\Rules\ValidIndonesianMobileNumber;
 use App\Support\IndonesianMobileNumber;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
@@ -59,7 +60,7 @@ class UpdateCustomerProfileRequest extends FormRequest
                 'bail',
                 'required',
                 'string',
-                'regex:'.IndonesianMobileNumber::LocalPattern,
+                new ValidIndonesianMobileNumber,
                 function (string $attribute, mixed $value, Closure $fail) use ($user, $currentCustomer): void {
                     if ($currentCustomer !== null) {
                         $duplicateExists = Customer::query()
@@ -100,7 +101,6 @@ class UpdateCustomerProfileRequest extends FormRequest
             'name.required' => 'Nama lengkap wajib diisi.',
             'name.max' => 'Nama lengkap maksimal 100 karakter.',
             'phone.required' => 'Nomor WhatsApp / HP wajib diisi.',
-            'phone.regex' => 'Nomor WhatsApp / HP harus berupa nomor seluler Indonesia yang valid (contoh: 081234567890).',
             'address.max' => 'Alamat maksimal 500 karakter.',
         ];
     }

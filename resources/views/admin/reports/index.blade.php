@@ -166,6 +166,11 @@
             x-init="detectPreset()"
         >
             <form method="GET" action="{{ route('admin.reports.index') }}" class="space-y-4">
+                @if ($dateErrors->isNotEmpty())
+                    <div id="report-date-error" role="alert" class="rounded-xl border border-rose-300 bg-rose-50 p-3 text-sm text-rose-800">
+                        {{ $dateErrors->first() }}
+                    </div>
+                @endif
                 <div class="grid grid-cols-1 gap-4 xl:grid-cols-5">
                     {{-- Rentang Tanggal --}}
                     <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:col-span-2">
@@ -177,9 +182,10 @@
                                 type="date"
                                 id="input_start_date"
                                 name="start_date"
-                                value="{{ $filters['start_date']->format('Y-m-d') }}"
+                                value="{{ is_string($dateInputs['start_date']) ? $dateInputs['start_date'] : '' }}"
+                                @if ($dateErrors->has('start_date')) aria-invalid="true" aria-describedby="report-date-error" @endif
                                 @change="detectPreset()"
-                                class="min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-base text-slate-900 transition focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-500/20 sm:text-sm"
+                                class="min-h-11 w-full rounded-xl border border-slate-300 aria-invalid:border-rose-300 bg-white px-3.5 py-2 text-base text-slate-900 transition focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-500/20 sm:text-sm"
                             >
                         </div>
                         <div>
@@ -190,9 +196,10 @@
                                 type="date"
                                 id="input_end_date"
                                 name="end_date"
-                                value="{{ $filters['end_date']->format('Y-m-d') }}"
+                                value="{{ is_string($dateInputs['end_date']) ? $dateInputs['end_date'] : '' }}"
+                                @if ($dateErrors->has('end_date')) aria-invalid="true" aria-describedby="report-date-error" @endif
                                 @change="detectPreset()"
-                                class="min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-base text-slate-900 transition focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-500/20 sm:text-sm"
+                                class="min-h-11 w-full rounded-xl border border-slate-300 aria-invalid:border-rose-300 bg-white px-3.5 py-2 text-base text-slate-900 transition focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-500/20 sm:text-sm"
                             >
                         </div>
                     </div>

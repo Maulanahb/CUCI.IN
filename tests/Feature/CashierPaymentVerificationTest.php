@@ -8,6 +8,7 @@ use App\Models\Payment;
 use App\Models\Transaction;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
@@ -283,5 +284,20 @@ class CashierPaymentVerificationTest extends TestCase
         $this->assertSame($this->staff->id, $secondPending->verified_by);
         $this->assertNotNull($secondPending->verified_at);
         $this->assertStringContainsString('dilunasi', (string) $secondPending->verification_notes);
+    }
+
+    public function test_non_numeric_payment_subroute_returns_404_instead_of_500(): void
+    {
+        foreach (['staff' => $this->staff, 'admin' => User::factory()->admin()->create()] as $role => $user) {
+            $this->actingAs($user)->get("/{$role}/payments/verify")->assertNotFound();
+            $this->get("/{$role}/payments/{$this->pendingPayment->id}abc")->assertNotFound();
+        }
+        foreach (app('router')->getRoutes() as $route) {
+            if (in_array('payment', $route->parameterNames(), true)) {
+                $this->assertFalse($route->matches(Request::create(
+                    str_replace('{payment}', 'verify', $route->uri()), $route->methods()[0]
+                )), $route->uri());
+            }
+        }
     }
 }

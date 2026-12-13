@@ -11,7 +11,7 @@
             'address' => $c->address ?? '',
         ],
     ]);
-    $oldCustomerId = old('customer_id');
+    $oldCustomerId = old('customer_id', $selectedCustomerId);
 @endphp
 
 <x-layouts::app title="Transaksi Baru (POS)">
@@ -792,7 +792,7 @@
                 <div>
                     <div class="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
                         <label for="quick_customer_phone" class="text-sm font-bold text-slate-700">Nomor Telepon / WhatsApp&nbsp;<span class="text-rose-600" aria-hidden="true">*</span></label>
-                        <span class="whitespace-nowrap text-xs text-slate-500">Format: 08xxx</span>
+                        <span class="whitespace-nowrap text-xs text-slate-500">10-14 digit (08 / +628)</span>
                     </div>
                     <div class="relative mt-1.5">
                         <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-500">
@@ -801,6 +801,7 @@
                         <input
                             type="tel"
                             id="quick_customer_phone"
+                            maxlength="24"
                             name="phone"
                             inputmode="tel"
                             autocomplete="tel"
@@ -888,11 +889,11 @@
                 dpAmount: @js(old('payment_amount', '')),
 
                 init() {
-                    // Reset submitting state and refresh idempotency key on bfcache restore
                     window.addEventListener('pageshow', (event) => {
-                        this.isSubmitting = false;
-                        if (event.persisted) {
-                            this.idempotencyKey = generateUuidV4();
+                        if (history.state?.posSubmitted || (event.persisted && this.isSubmitting)) {
+                            this.isSubmitting = true;
+                            history.replaceState({ ...history.state, posSubmitted: false }, '');
+                            window.location.replace(@js(route($currentRoutePrefix.'.transactions.create')));
                         }
                     });
 
@@ -1157,6 +1158,7 @@
                         return;
                     }
                     this.isSubmitting = true;
+                    history.replaceState({ ...history.state, posSubmitted: true }, '');
                 },
 
                 stepWeight(index, direction) {

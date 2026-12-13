@@ -398,4 +398,11 @@ class AdminDashboardTest extends TestCase
             'subtotal' => $weight * $unitPrice,
         ]);
     }
+
+    public function test_admin_dashboard_service_catalog_renders_dynamic_service_unit(): void
+    {
+        Service::factory()->create(['name' => 'Cuci Bedcover', 'unit' => 'pcs', 'is_active' => true]);
+        $this->actingAs($this->admin)->get(route('admin.dashboard'))
+            ->assertOk()->assertSeeInOrder(['Cuci Bedcover', '/ pcs'])->assertDontSee('/ kg')->assertDontSee('Tarif aktif per kilogram.');
+    }
 }

@@ -28,7 +28,7 @@ Setiap temuan baru wajib dicatat mengikuti matriks tingkat keparahan standar, di
 
 *Gunakan tabel ini untuk melihat ringkasan status seluruh defect. Untuk menambahkan temuan baru, gunakan format BUG-XX secara berurutan.*
 
-> **Catatan Pemetaan Silang ID ke `TESTING_REPORT` (Google Sheet):** Pada Sheet Master, `BUG-13..20` mencatat temuan Audit Keamanan/Hardening (API PII, `TrustProxies`, Idempotency, Formula CSV, RBAC Laporan, `StoreComplaintRequest` Oracle, Sesi Reset/Throttle, & SRI QR), sementara entri `BUG-14..21` di dokumen lokal ini tercatat di Sheet Master pada nomor **`BUG-21..28`** (`#fitur` = `BUG-21`, Label `'unit'` POS = `BUG-22`, Grafik Admin = `BUG-23`, Bukti Pending saat Lunas = `BUG-24`, Desimal Berat = `BUG-25`, Tombol Komplain `/lookup` = `BUG-26`, WhatsApp Tanya Kasir = `BUG-27`, Zona Waktu WIB = `BUG-28`). Status seluruh 40 defect aktif pada Sheet kini **`Closed`**.
+> **Catatan Pemetaan Silang ID ke `TESTING_REPORT` (Google Sheet):** Pada Sheet Master, `BUG-13..20` mencatat temuan Audit Keamanan/Hardening (API PII, `TrustProxies`, Idempotency, Formula CSV, RBAC Laporan, `StoreComplaintRequest` Oracle, Sesi Reset/Throttle, & SRI QR), sementara entri `BUG-14..21` di dokumen lokal ini tercatat di Sheet Master pada nomor **`BUG-21..28`** (`#fitur` = `BUG-21`, Label `'unit'` POS = `BUG-22`, Grafik Admin = `BUG-23`, Bukti Pending saat Lunas = `BUG-24`, Desimal Berat = `BUG-25`, Tombol Komplain `/lookup` = `BUG-26`, WhatsApp Tanya Kasir = `BUG-27`, Zona Waktu WIB = `BUG-28`). Pada rekap awal, seluruh 40 defect aktif berstatus **Closed**. Setelah retest 13 Desember 2026, dari 49 defect di Sheet, 48 berstatus **Closed** dan hanya BUG-50 yang masih **Open**.
 
 | ID | Tanggal | Modul / Area | Deskripsi Singkat Masalah | Tingkat | Penemu | PIC Perbaikan | Status | Cabang Git |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -66,6 +66,15 @@ Setiap temuan baru wajib dicatat mengikuti matriks tingkat keparahan standar, di
 | **BUG-39** | 2026-12-10 | Verifikasi Pembayaran / Lookup | Alasan penolakan bukti bayar oleh kasir tidak ditampilkan ke customer di halaman pelacakan publik `/lookup` (`TC-PAY-008`) | Medium (Sedang / P2) | Batch 3 QA Live (`2026-12-10`) | Maulana Ahmad Bukhori | **Closed** | `fix/qa-batch3-pay-rejection-and-complaint-response` (`4e72eeb`) |
 | **BUG-40** | 2026-12-10 | Pengaduan / Penanganan Staff | Tiket pengaduan dapat ditutup ke status `Selesai` dengan kolom tanggapan staf kosong di halaman detail maupun drawer (`TC-CMP-005`) | Medium (Sedang / P2) | Batch 3 QA Live (`2026-12-10`) | Maulana Ahmad Bukhori | **Closed** | `fix/qa-batch3-pay-rejection-and-complaint-response` (`4e72eeb`) |
 | **BUG-41** | 2026-12-10 | Manajemen Pengguna / Admin | Error `500` (FK `restrictOnDelete`) saat menghapus akun pengguna ber-riwayat operasional di `/admin/users` (`TC-ADM-003`) | Major (Tinggi / P1) | Batch 3 QA Live (`2026-12-10`) | Maulana Ahmad Bukhori | **Closed** | `fix/bug-41-safe-user-delete` (`0ee556d`) |
+| **BUG-42** | 2026-12-13 | POS / Struk dan WhatsApp | Total melebihi berat aktual dikali tarif tanpa keterangan minimum (U-01) | Major (P1) | Hermes Agent dan Naufal Alif Adjani | Maulana Ahmad Bukhori | **Closed** | `fix/uat-bug-remediation` (062c193) |
+| **BUG-43** | 2026-12-13 | POS / Pelanggan | Pilihan pelanggan hilang saat membuka Kasir POS (U-02) | Medium (P2) | Hermes Agent dan Naufal Alif Adjani | Maulana Ahmad Bukhori | **Closed** | `fix/uat-bug-remediation` (a13a29d) |
+| **BUG-44** | 2026-12-13 | Pembayaran | Slug verify pada rute detail memicu HTTP 500 di PostgreSQL (U-03) | Medium (P2) | Hermes Agent dan Naufal Alif Adjani | Maulana Ahmad Bukhori | **Closed** | `fix/uat-bug-remediation` (88dfa40) |
+| **BUG-45** | 2026-12-13 | Dashboard Admin | Tarif layanan satuan ditampilkan per kg (U-07) | Minor (P3) | Dimas Putra Anhar | Maulana Ahmad Bukhori | **Closed** | `fix/uat-bug-remediation` (c83f729, 3aaf226) |
+| **BUG-46** | 2026-12-13 | Pelacakan publik | Status Belum Bayar bertentangan dengan bukti dalam verifikasi (U-04) | Medium (P2) | Hermes Agent dan Naufal Alif Adjani | Maulana Ahmad Bukhori | **Closed** | `fix/uat-bug-remediation` (9ff36f6) |
+| **BUG-47** | 2026-12-13 | Laporan Admin | Rentang tanggal terbalik diubah tanpa pemberitahuan (U-05) | Medium (P2) | Dimas Putra Anhar, Hermes Agent dan Naufal Alif Adjani | Maulana Ahmad Bukhori | **Closed** | `fix/uat-bug-remediation` (03722b4) |
+| **BUG-48** | 2026-12-13 | Riwayat Customer | Halaman latar ikut bergulir di belakang detail transaksi (U-11) | Minor (P3) | Yola Nur Aida | Maulana Ahmad Bukhori | **Closed** | `fix/uat-bug-remediation` (4e01b6b, d787a5f) |
+| **BUG-49** | 2026-12-13 | Kasir POS | Tombol Kembali memulihkan form tersimpan dan berisiko membuat nota ganda (U-12) | Major (P1) | Syafrida Ade Aulia Hakim | Maulana Ahmad Bukhori | **Closed** | `fix/uat-bug-remediation` (ddc6773) |
+| **BUG-50** | 2026-12-13 | Registrasi dan pelanggan | U-13, diagnosis nomor HP di form kasir (U13-03) dan pencegahan akun ganda | Medium (P2) | M Wildan Wibisono / QA | Maulana Ahmad Bukhori | **Open** | `fix/uat-bug-remediation` (`4f35183`) |
 
 ---
 
@@ -680,6 +689,105 @@ Setiap temuan baru wajib dicatat mengikuti matriks tingkat keparahan standar, di
 
 ### Catatan Klarifikasi QA (Bukan Bug)
 - **Rekap Kas Hari Ini di Dashboard Staff (`Kas Hari Ini`):** Pada diskusi QA 2026-11-30 dikonfirmasi bahwa kartu `"Kas Hari Ini"` pada [staff/dashboard.blade.php](file:///c:/laragon/www/cuci-in/resources/views/staff/dashboard.blade.php#L284-L326) memang **disengaja** menghitung seluruh pembayaran sah outlet pada hari berjalan — termasuk pembayaran yang diterima/dicatat oleh Admin (`DashboardController::staff()` pada [DashboardController.php](file:///c:/laragon/www/cuci-in/app/Http/Controllers/DashboardController.php#L392-L399) tanpa filter `created_by`). *(Catatan: akurasi batas hari `whereDate('paid_at', $today)` akan ikut terkoreksi otomatis setelah **BUG-20** mengubah timezone ke `Asia/Jakarta`).*
+
+---
+
+### Hasil UAT 13 Desember 2026 (BUG-42 sampai BUG-49)
+
+Perbaikan diuji pada cabang `fix/uat-bug-remediation` hingga `3aaf226` dengan SQLite terisolasi. PHPUnit lulus 652 tes dan 4.368 assertion. Pint dan build Vite berhasil. Pemeriksaan browser lokal menggunakan data demo. Status Fixed belum berarti Verified di server tujuan. Cocokkan ID Sheet Master sebelum mencatat hasil retest.
+
+### BUG-42: Total melebihi berat aktual dikali tarif tanpa keterangan minimum
+- **Status:** Closed pada retest lokal, belum diverifikasi di produksi
+- **Tingkat Keparahan:** Major (P1)
+- **Pelapor (U-01):** Hermes Agent dan Naufal Alif Adjani
+- **PIC:** Maulana Ahmad Bukhori di `fix/uat-bug-remediation`
+- **Langkah reproduksi:** Cetak nota 1 kg dengan minimum 2 kg dan buka pratinjau WhatsApp.
+- **Akar masalah dan tindakan:** Kedua tampilan belum menjelaskan subtotal. Tampilkan minimum yang ditagih hanya jika berlaku.
+- **Bukti lokal (062c193):** Struk lokal dan teks WhatsApp memuat minimum 2,00 kg untuk 1,00 kg dengan total Rp20.000.
+
+### BUG-43: Pilihan pelanggan hilang saat membuka Kasir POS
+- **Status:** Closed pada retest lokal, belum diverifikasi di produksi
+- **Tingkat Keparahan:** Medium (P2)
+- **Pelapor (U-02):** Hermes Agent dan Naufal Alif Adjani
+- **PIC:** Maulana Ahmad Bukhori di `fix/uat-bug-remediation`
+- **Langkah reproduksi:** Buka detail pelanggan lalu pilih Kasir POS.
+- **Akar masalah dan tindakan:** Form hanya membaca input lama. Isi pelanggan dari ID valid dan dahulukan input lama saat validasi gagal.
+- **Bukti lokal (a13a29d):** Nama dan nomor pelanggan demo terisi di POS staf. PHPUnit juga menguji admin, ID tidak valid dan input lama.
+
+### BUG-44: Slug verify pada rute detail memicu HTTP 500 di PostgreSQL
+- **Status:** Closed pada retest lokal, belum diverifikasi di produksi
+- **Tingkat Keparahan:** Medium (P2)
+- **Pelapor (U-03):** Hermes Agent dan Naufal Alif Adjani
+- **PIC:** Maulana Ahmad Bukhori di `fix/uat-bug-remediation`
+- **Langkah reproduksi:** Akses GET /staff/payments/verify dan /admin/payments/verify sesuai peran.
+- **Akar masalah dan tindakan:** Parameter payment menerima teks. Batasi ke angka dan pastikan slug tidak dikenal menghasilkan 404.
+- **Bukti lokal (88dfa40):** GET slug verify menghasilkan 404 untuk staf dan admin. Batasan numerik diuji pada seluruh rute payment.
+
+### BUG-45: Tarif layanan satuan ditampilkan per kg
+- **Status:** Closed pada retest lokal, belum diverifikasi di produksi
+- **Tingkat Keparahan:** Minor (P3)
+- **Pelapor (U-07):** Dimas Putra Anhar
+- **PIC:** Maulana Ahmad Bukhori di `fix/uat-bug-remediation`
+- **Langkah reproduksi:** Buka kartu layanan aktif Cuci Bedcover dengan satuan pcs.
+- **Akar masalah dan tindakan:** Katalog memakai kg tetap. Tampilkan satuan master per layanan.
+- **Bukti lokal (c83f729, 3aaf226):** Kartu Bedcover aktif tampil per pcs berdampingan dengan layanan kg. Subjudul mendukung satuan campuran.
+
+### BUG-46: Status Belum Bayar bertentangan dengan bukti dalam verifikasi
+- **Status:** Closed pada retest lokal, belum diverifikasi di produksi
+- **Tingkat Keparahan:** Medium (P2)
+- **Pelapor (U-04):** Hermes Agent dan Naufal Alif Adjani
+- **PIC:** Maulana Ahmad Bukhori di `fix/uat-bug-remediation`
+- **Langkah reproduksi:** Unggah bukti pada nota belum dibayar lalu cek /lookup.
+- **Akar masalah dan tindakan:** Badge hanya membaca pembayaran terkonfirmasi. Tampilkan Menunggu Verifikasi dan pertahankan DP yang sudah disetujui.
+- **Bukti lokal (9ff36f6):** Unggahan dummy menampilkan Menunggu Verifikasi tanpa pesan belum bayar. PHPUnit menguji DP terkonfirmasi.
+
+### BUG-47: Rentang tanggal terbalik diubah tanpa pemberitahuan
+- **Status:** Closed pada retest lokal, belum diverifikasi di produksi
+- **Tingkat Keparahan:** Medium (P2)
+- **Pelapor (U-05):** Dimas Putra Anhar, Hermes Agent dan Naufal Alif Adjani
+- **PIC:** Maulana Ahmad Bukhori di `fix/uat-bug-remediation`
+- **Langkah reproduksi:** Filter 10 Desember sampai 1 Desember 2026 lalu coba ekspor PDF, Excel dan CSV.
+- **Akar masalah dan tindakan:** Controller mengganti tanggal awal. Pertahankan input, beri pesan kesalahan, kosongkan hasil dan tolak ekspor.
+- **Bukti lokal (03722b4):** Tanggal terbalik menampilkan alert dan aria-invalid. Ekspor PDF, Excel dan CSV kembali ke laporan tanpa file.
+
+### BUG-48: Halaman latar ikut bergulir di belakang detail transaksi
+- **Status:** Closed pada retest lokal, belum diverifikasi di produksi
+- **Tingkat Keparahan:** Minor (P3)
+- **Pelapor (U-11):** Yola Nur Aida
+- **PIC:** Maulana Ahmad Bukhori di `fix/uat-bug-remediation`
+- **Langkah reproduksi:** Buka detail melalui parameter selected lalu gulir di dalam panel dan pada latar.
+- **Akar masalah dan tindakan:** Watcher melewatkan status awal terbuka. Kunci latar sejak awal dan lepaskan saat panel ditutup.
+- **Bukti lokal (4e01b6b, d787a5f):** Panel terbuka langsung mengunci latar. Panel bergulir 159 px, halaman tetap di 0 dan kembali dapat digulir setelah ditutup. Fokus nominal pembayaran juga diuji.
+
+### BUG-49: Tombol Kembali memulihkan form tersimpan dan berisiko membuat nota ganda
+- **Status:** Closed pada retest lokal, belum diverifikasi di produksi
+- **Tingkat Keparahan:** Major (P1)
+- **Pelapor (U-12):** Syafrida Ade Aulia Hakim
+- **PIC:** Maulana Ahmad Bukhori di `fix/uat-bug-remediation`
+- **Langkah reproduksi:** Simpan satu nota uji lalu tekan Kembali dan cek isi form serta jumlah nota.
+- **Akar masalah dan tindakan:** Pemulihan halaman mengganti kunci tanpa membersihkan form. Cegah penggunaan ulang form sukses dan pertahankan draf yang belum disimpan. Duplikasi aktual perlu retest.
+- **Bukti lokal (ddc6773):** Setelah Simpan dan Kembali, POS kosong. Jumlah nota dari satu menjadi dua setelah satu simpan. Mode BFCache belum dikonfirmasi.
+
+---
+
+### Retest lokal 13 Desember 2026
+
+[TESTING_REPORT, tab Bug report](https://docs.google.com/spreadsheets/d/1iZCIZB6JMnTJjO514TMzLJP5zsnb3aZdkXGJC4Xnrhw/edit#gid=1609354848) mencatat BUG-42 sampai BUG-49 Closed. Retest awal QA tidak menampilkan SHA. Pemeriksaan tambahan menggunakan build lokal `4f35183` dan data terisolasi. PHPUnit lulus 660 tes dengan 4.474 assertion.
+
+- **BUG-46** Unggahan PNG dummy melalui form publik berhasil. Badge Menunggu Verifikasi dan banner pemeriksaan tampil tanpa Belum Bayar. QA sebelumnya telah memeriksa status DP.
+- **BUG-48** Chrome dengan emulasi sentuh 360×640 dan 430×640 menggeser isi panel 317 dan 285 px, sementara posisi halaman tetap 0. Setelah Escape atau Tutup, halaman kembali bergulir. Perangkat fisik belum diuji.
+- **Data uji** Nota TRX-0048 sampai TRX-0052, lima akun dan tujuh profil uji terkait sudah dibersihkan dari database lokal. Buat data sintetis baru untuk pengujian berikutnya.
+
+### U-13 — Validasi nomor HP dan pencegahan registrasi ganda
+
+- **Sumber** M Wildan Wibisono, baris 5 UAT, 13 Desember 2026. PIC Maulana Ahmad Bukhori.
+- **Status** BUG-50 Open di Sheet. OTP WhatsApp tetap di backlog.
+- **U13-03** QA menemukan `0812abcd1234` berubah menjadi `08121234` akibat penyaringan di browser. Perbaikan `4f35183` menghapus penyaringan dan memberi batas 24 karakter pada Tambah, Ubah dan tambah cepat POS. Pada retest browser, kedua drawer menolak huruf dengan pesan karakter dan Ubah menyimpan `+62 (812) 3456-789301` sebagai `08123456789301`. Validasi backend tetap sama.
+- **Sisa QA** Konfirmasi profil Google pada U13-03 serta retest independen U13-06 dan U13-07. U13-01, 02, 04 dan 05 lulus pada retest awal.
+- **Perubahan** Pesan panjang, awalan dan karakter konsisten di registrasi, pelengkapan profil Google, profil pelanggan dan pengelolaan pelanggan (`0ff4913`, `21fdacb`). Form registrasi memiliki petunjuk dan hubungan aksesibel dengan pesan kesalahan (`54e4e99`).
+- **Bukti lokal** Dua POST serentak dari dua proses aplikasi ke PostgreSQL 15 dengan email berbeda dan nomor ekuivalen menghasilkan satu redirect 302 dan satu respons 422. Tersimpan satu pengguna dan satu profil. Tes terpisah memastikan registrasi tidak mengambil alih profil walk-in.
+- **Turnstile** Pengujian konfigurasi dan [checklist EC2](sistem.md) ada di `256558a`. Pemeriksaan baca-saja pada 13 Desember 2026 menunjukkan verifier aktif dan halaman registrasi memuat widget. Perilaku token diuji secara lokal. Pemeriksaan ini tidak membuktikan U-13 sudah dirilis.
+- **Retest** Fokuskan pemeriksaan lanjutan BUG-50 pada skenario U13-03, U13-06, dan U13-07 serta catat hasil pada tiket yang sama.
 
 ---
 

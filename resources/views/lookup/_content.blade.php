@@ -455,7 +455,11 @@
                 <div class="flex items-center justify-between border-t border-slate-200/60 pt-2.5">
                     <span class="text-xs font-semibold text-slate-600">Status Pembayaran</span>
                     <div>
-                        <x-ui.payment-badge :status="$paymentSummary['status']" size="sm" />
+                        @php
+                            $waitingForVerification = $paymentSummary['status'] === 'Belum Bayar'
+                                && ($paymentSummary['pending_amount'] ?? 0) > 0;
+                        @endphp
+                        <x-ui.payment-badge :status="$waitingForVerification ? 'Menunggu Verifikasi' : $paymentSummary['status']" size="sm" />
                     </div>
                 </div>
 
@@ -468,7 +472,7 @@
                         <span>Sisa Tagihan yang Harus Dibayar:</span>
                         <span class="font-mono tabular-nums">Rp {{ number_format($paymentSummary['remaining_amount'], 0, ',', '.') }}</span>
                     </div>
-                @elseif ($paymentSummary['status'] === 'Belum Bayar')
+                @elseif ($paymentSummary['status'] === 'Belum Bayar' && ! $waitingForVerification)
                     <div class="pt-0.5 text-xs {{ ! empty($paymentSummary['latest_rejected_payment']) ? 'font-medium text-rose-700' : 'text-slate-500' }}">
                         @if (! empty($paymentSummary['latest_rejected_payment']))
                             Bukti pembayaran sebelumnya ditolak oleh kasir. Silakan periksa alasan penolakan di bawah dan unggah ulang bukti yang valid.

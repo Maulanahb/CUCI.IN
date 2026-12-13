@@ -9,6 +9,7 @@ use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class RegisterController extends Controller
@@ -30,7 +31,26 @@ class RegisterController extends Controller
      */
     public function store(RegisterRequest $request): RedirectResponse
     {
-        $user = DB::transaction(function () use ($request) {
+        $user = DB::transaction(function () use ($request): User {
+            $phone = $request->validated('phone');
+
+            // Kunci baris saja tidak melindungi nomor baru yang belum memiliki profil.
+            if (DB::getDriverName() === 'pgsql') {
+                DB::statement('SELECT pg_advisory_xact_lock(hashtext(?))', ['register-phone:'.$phone]);
+            }
+
+            $owner = Customer::query()
+                ->withMobileNumber($phone)
+                ->whereNotNull('user_id')
+                ->lockForUpdate()
+                ->first(['id']);
+
+            if ($owner !== null) {
+                throw ValidationException::withMessages([
+                    'phone' => 'Nomor WhatsApp / HP ini sudah terhubung dengan akun pelanggan lain.',
+                ]);
+            }
+
             $user = User::create([
                 'name' => $request->validated('name'),
                 'email' => $request->validated('email'),
@@ -42,7 +62,7 @@ class RegisterController extends Controller
             Customer::create([
                 'user_id' => $user->id,
                 'name' => $user->name,
-                'phone' => $request->validated('phone'),
+                'phone' => $phone,
                 'address' => $request->validated('address'),
             ]);
 

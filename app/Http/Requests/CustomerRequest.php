@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Models\Customer;
+use App\Rules\ValidIndonesianMobileNumber;
 use App\Support\IndonesianMobileNumber;
 use Closure;
 use Illuminate\Foundation\Http\FormRequest;
@@ -41,7 +42,7 @@ class CustomerRequest extends FormRequest
                 'bail',
                 'required',
                 'string',
-                'regex:'.IndonesianMobileNumber::LocalPattern,
+                new ValidIndonesianMobileNumber,
                 function (string $attribute, string $value, Closure $fail) use ($customer): void {
                     $duplicate = Customer::query()
                         ->withMobileNumber($value)
@@ -69,7 +70,6 @@ class CustomerRequest extends FormRequest
             'name.max' => 'Nama pelanggan maksimal 100 karakter.',
 
             'phone.required' => 'Nomor telepon wajib diisi.',
-            'phone.regex' => 'Nomor telepon harus berupa nomor seluler Indonesia yang valid (contoh: 081234567890).',
             'address.max' => 'Alamat maksimal 500 karakter.',
         ];
     }
