@@ -220,12 +220,15 @@ Route::middleware(['auth', 'active'])->group(function () {
                 ->name('payments.index');
 
             Route::get('/payments/{payment}', [PaymentController::class, 'show'])
+                ->whereNumber('payment')
                 ->name('payments.show');
 
             Route::get('/payments/{payment}/proof', [PaymentController::class, 'proof'])
+                ->whereNumber('payment')
                 ->name('payments.proof');
 
             Route::patch('/payments/{payment}/verify', [PaymentController::class, 'verify'])
+                ->whereNumber('payment')
                 ->name('payments.verify');
 
             // Layanan (CRUD Master Layanan untuk Admin)
@@ -319,12 +322,15 @@ Route::middleware(['auth', 'active'])->group(function () {
                     ->name('payments.index');
 
                 Route::get('/payments/{payment}', [PaymentController::class, 'show'])
+                    ->whereNumber('payment')
                     ->name('payments.show');
 
                 Route::get('/payments/{payment}/proof', [PaymentController::class, 'proof'])
+                    ->whereNumber('payment')
                     ->name('payments.proof');
 
                 Route::patch('/payments/{payment}/verify', [PaymentController::class, 'verify'])
+                    ->whereNumber('payment')
                     ->name('payments.verify');
 
                 // Layanan (Katalog untuk Staff)
@@ -371,6 +377,7 @@ Route::middleware(['auth', 'active'])->group(function () {
                 ->name('transactions.payment-proofs.store');
 
             Route::get('/payments/{payment}/proof', [CustomerPaymentProofController::class, 'show'])
+                ->whereNumber('payment')
                 ->name('payments.proof');
 
             Route::get('/complaints', [CustomerComplaintController::class, 'index'])
