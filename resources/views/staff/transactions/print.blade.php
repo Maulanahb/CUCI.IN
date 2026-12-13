@@ -502,8 +502,11 @@
                         <span>Rp {{ number_format($detail->subtotal, 0, ',', '.') }}</span>
                     </div>
                     <div class="item-sub">
-                        <span>{{ number_format((float) $detail->weight, 2, ',', '.') }} {{ $detail->unit ?? 'kg' }} &times; Rp {{ number_format($detail->unit_price, 0, ',', '.') }}</span>
+                        <span>{{ number_format((float) $detail->weight, 2, ',', '.') }} {{ $detail->service?->unit ?? 'kg' }} &times; Rp {{ number_format($detail->unit_price, 0, ',', '.') }}</span>
                     </div>
+                    @if ($minimum = $detail->chargedMinimumLabel())
+                        <div class="item-sub italic">Tagihan min. {{ $minimum }}</div>
+                    @endif
                 </div>
             @empty
                 <div class="text-center font-bold" style="font-size:10px;padding:6px 0;">

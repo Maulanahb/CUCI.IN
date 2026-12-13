@@ -347,4 +347,16 @@ class TransactionWhatsAppNotificationTest extends TestCase
         $response->assertDontSee('wa.me/?text=', false);
         $response->assertDontSee('wa.me/null', false);
     }
+
+    public function test_whatsapp_message_includes_minimum_order_note_only_when_applied(): void
+    {
+        $this->service->update(['minimum_order' => 2, 'unit' => 'pcs']);
+        $transaction = $this->createTransaction(['total_amount' => 24000]);
+        $transaction->details()->update(['weight' => 1, 'subtotal' => 24000]);
+        $this->service->update(['minimum_order' => 3]);
+        $message = $this->parseWhatsAppUrl($transaction->whatsapp_share_url)['text'];
+        $this->assertStringContainsString('Cuci Kilat 1 Hari (min. 2,00 pcs)', $message);
+        $transaction->details()->update(['weight' => 2]);
+        $this->assertStringNotContainsString('tagihan minimum', $this->parseWhatsAppUrl($transaction->fresh()->whatsapp_share_url)['text']);
+    }
 }

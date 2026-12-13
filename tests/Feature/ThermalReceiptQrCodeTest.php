@@ -310,4 +310,15 @@ class ThermalReceiptQrCodeTest extends TestCase
         $response->assertSee('Pindai QR Lacak Status');
         $response->assertSee('PERHATIAN');
     }
+
+    public function test_thermal_receipt_displays_minimum_order_note_only_when_minimum_applied(): void
+    {
+        $this->service->update(['minimum_order' => 2]);
+        $transaction = $this->createCompleteTransaction(['total_amount' => 14000]);
+        $transaction->details()->update(['weight' => 1, 'subtotal' => 14000]);
+        $url = route('staff.transactions.print', $transaction);
+        $this->actingAs($this->cashier)->get($url)->assertOk()->assertSee('Tagihan min. 2,00 kg');
+        $transaction->details()->update(['weight' => 2]);
+        $this->get($url)->assertDontSee('Tagihan min.');
+    }
 }
