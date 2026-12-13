@@ -10,15 +10,44 @@ final class IndonesianMobileNumber
 
     public static function normalize(string $phone): string
     {
+        $local = self::localCandidate(self::compact($phone));
+
+        return preg_match(self::LocalPattern, $local) ? $local : $phone;
+    }
+
+    /**
+     * Periksa panjang setelah mengubah kode negara ke awalan lokal.
+     */
+    public static function validationError(string $phone): ?string
+    {
         $compact = self::compact($phone);
-        $local = match (true) {
+        if (! preg_match('/^\+?[0-9]+\z/', $compact)) {
+            return 'Nomor WhatsApp / HP hanya boleh berisi angka dan pemisah yang valid. Gunakan + hanya di awal.';
+        }
+
+        $local = self::localCandidate($compact);
+        if (! preg_match('/^08[1-9]/', $local)) {
+            return 'Nomor WhatsApp / HP harus diawali 08 atau +628 dengan kode operator yang valid (contoh: 081234567890).';
+        }
+
+        return match (true) {
+            strlen($local) < 10 => 'Nomor WhatsApp / HP terlalu pendek (minimal 10 digit dalam format lokal).',
+            strlen($local) > 14 => 'Nomor WhatsApp / HP terlalu panjang (maksimal 14 digit dalam format lokal).',
+            default => null,
+        };
+    }
+
+    /**
+     * Gunakan awalan yang sama untuk normalisasi dan diagnosis input.
+     */
+    private static function localCandidate(string $compact): string
+    {
+        return match (true) {
             str_starts_with($compact, '+628') => '0'.substr($compact, 3),
             str_starts_with($compact, '628') => '0'.substr($compact, 2),
             str_starts_with($compact, '8') => '0'.$compact,
             default => $compact,
         };
-
-        return preg_match(self::LocalPattern, $local) ? $local : $phone;
     }
 
     /**
