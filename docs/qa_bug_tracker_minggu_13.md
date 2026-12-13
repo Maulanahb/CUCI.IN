@@ -66,6 +66,14 @@ Setiap temuan baru wajib dicatat mengikuti matriks tingkat keparahan standar, di
 | **BUG-39** | 2026-12-10 | Verifikasi Pembayaran / Lookup | Alasan penolakan bukti bayar oleh kasir tidak ditampilkan ke customer di halaman pelacakan publik `/lookup` (`TC-PAY-008`) | Medium (Sedang / P2) | Batch 3 QA Live (`2026-12-10`) | Maulana Ahmad Bukhori | **Closed** | `fix/qa-batch3-pay-rejection-and-complaint-response` (`4e72eeb`) |
 | **BUG-40** | 2026-12-10 | Pengaduan / Penanganan Staff | Tiket pengaduan dapat ditutup ke status `Selesai` dengan kolom tanggapan staf kosong di halaman detail maupun drawer (`TC-CMP-005`) | Medium (Sedang / P2) | Batch 3 QA Live (`2026-12-10`) | Maulana Ahmad Bukhori | **Closed** | `fix/qa-batch3-pay-rejection-and-complaint-response` (`4e72eeb`) |
 | **BUG-41** | 2026-12-10 | Manajemen Pengguna / Admin | Error `500` (FK `restrictOnDelete`) saat menghapus akun pengguna ber-riwayat operasional di `/admin/users` (`TC-ADM-003`) | Major (Tinggi / P1) | Batch 3 QA Live (`2026-12-10`) | Maulana Ahmad Bukhori | **Closed** | `fix/bug-41-safe-user-delete` (`0ee556d`) |
+| **BUG-42** | 2026-12-13 | POS / Struk dan WhatsApp | Total melebihi berat aktual ? tarif tanpa keterangan minimum (U-01) | Major (P1) | Hermes Agent dan Naufal Alif Adjani | Maulana Ahmad Bukhori | **Open** | `fix/uat-bug-remediation` |
+| **BUG-43** | 2026-12-13 | POS / Pelanggan | Pilihan pelanggan hilang saat membuka Kasir POS (U-02) | Medium (P2) | Hermes Agent dan Naufal Alif Adjani | Maulana Ahmad Bukhori | **Open** | `fix/uat-bug-remediation` |
+| **BUG-44** | 2026-12-13 | Pembayaran | Slug verify pada rute detail memicu HTTP 500 di PostgreSQL (U-03) | Medium (P2) | Hermes Agent dan Naufal Alif Adjani | Maulana Ahmad Bukhori | **Open** | `fix/uat-bug-remediation` |
+| **BUG-45** | 2026-12-13 | Dashboard Admin | Tarif layanan satuan ditampilkan per kg (U-07) | Minor (P3) | Dimas Putra Anhar | Maulana Ahmad Bukhori | **Open** | `fix/uat-bug-remediation` |
+| **BUG-46** | 2026-12-13 | Pelacakan publik | Status Belum Bayar bertentangan dengan bukti dalam verifikasi (U-04) | Medium (P2) | Hermes Agent dan Naufal Alif Adjani | Maulana Ahmad Bukhori | **Open** | `fix/uat-bug-remediation` |
+| **BUG-47** | 2026-12-13 | Laporan Admin | Rentang tanggal terbalik diubah tanpa pemberitahuan (U-05) | Medium (P2) | Dimas Putra Anhar, Hermes Agent dan Naufal Alif Adjani | Maulana Ahmad Bukhori | **Open** | `fix/uat-bug-remediation` |
+| **BUG-48** | 2026-12-13 | Riwayat Customer | Halaman latar ikut bergulir di belakang detail transaksi (U-11) | Minor (P3) | Yola Nur Aida | Maulana Ahmad Bukhori | **Open** | `fix/uat-bug-remediation` |
+| **BUG-49** | 2026-12-13 | Kasir POS | Tombol Kembali memulihkan form tersimpan dan berisiko membuat nota ganda (U-12) | Major (P1) | Syafrida Ade Aulia Hakim | Maulana Ahmad Bukhori | **Open** | `fix/uat-bug-remediation` |
 
 ---
 
@@ -680,6 +688,72 @@ Setiap temuan baru wajib dicatat mengikuti matriks tingkat keparahan standar, di
 
 ### Catatan Klarifikasi QA (Bukan Bug)
 - **Rekap Kas Hari Ini di Dashboard Staff (`Kas Hari Ini`):** Pada diskusi QA 2026-11-30 dikonfirmasi bahwa kartu `"Kas Hari Ini"` pada [staff/dashboard.blade.php](file:///c:/laragon/www/cuci-in/resources/views/staff/dashboard.blade.php#L284-L326) memang **disengaja** menghitung seluruh pembayaran sah outlet pada hari berjalan — termasuk pembayaran yang diterima/dicatat oleh Admin (`DashboardController::staff()` pada [DashboardController.php](file:///c:/laragon/www/cuci-in/app/Http/Controllers/DashboardController.php#L392-L399) tanpa filter `created_by`). *(Catatan: akurasi batas hari `whereDate('paid_at', $today)` akan ikut terkoreksi otomatis setelah **BUG-20** mengubah timezone ke `Asia/Jakarta`).*
+
+---
+
+### BUG-42: Total melebihi berat aktual ? tarif tanpa keterangan minimum
+- **Status:** Open
+- **Tingkat Keparahan:** Major (P1)
+- **Pelapor (U-01):** Hermes Agent dan Naufal Alif Adjani
+- **PIC:** Maulana Ahmad Bukhori di `fix/uat-bug-remediation`
+- **Langkah reproduksi:** Cetak nota 1 kg dengan minimum 2 kg dan buka pratinjau WhatsApp.
+- **Akar masalah dan tindakan:** Kedua tampilan belum menjelaskan subtotal. Tampilkan minimum yang ditagih hanya jika berlaku.
+
+### BUG-43: Pilihan pelanggan hilang saat membuka Kasir POS
+- **Status:** Open
+- **Tingkat Keparahan:** Medium (P2)
+- **Pelapor (U-02):** Hermes Agent dan Naufal Alif Adjani
+- **PIC:** Maulana Ahmad Bukhori di `fix/uat-bug-remediation`
+- **Langkah reproduksi:** Buka detail pelanggan lalu pilih Kasir POS.
+- **Akar masalah dan tindakan:** Form hanya membaca input lama. Isi pelanggan dari ID valid dan dahulukan input lama saat validasi gagal.
+
+### BUG-44: Slug verify pada rute detail memicu HTTP 500 di PostgreSQL
+- **Status:** Open
+- **Tingkat Keparahan:** Medium (P2)
+- **Pelapor (U-03):** Hermes Agent dan Naufal Alif Adjani
+- **PIC:** Maulana Ahmad Bukhori di `fix/uat-bug-remediation`
+- **Langkah reproduksi:** Akses GET /staff/payments/verify dan /admin/payments/verify sesuai peran.
+- **Akar masalah dan tindakan:** Parameter payment menerima teks. Batasi ke angka dan pastikan slug tidak dikenal menghasilkan 404.
+
+### BUG-45: Tarif layanan satuan ditampilkan per kg
+- **Status:** Open
+- **Tingkat Keparahan:** Minor (P3)
+- **Pelapor (U-07):** Dimas Putra Anhar
+- **PIC:** Maulana Ahmad Bukhori di `fix/uat-bug-remediation`
+- **Langkah reproduksi:** Buka kartu layanan aktif Cuci Bedcover dengan satuan pcs.
+- **Akar masalah dan tindakan:** Katalog memakai kg tetap. Tampilkan satuan master per layanan.
+
+### BUG-46: Status Belum Bayar bertentangan dengan bukti dalam verifikasi
+- **Status:** Open
+- **Tingkat Keparahan:** Medium (P2)
+- **Pelapor (U-04):** Hermes Agent dan Naufal Alif Adjani
+- **PIC:** Maulana Ahmad Bukhori di `fix/uat-bug-remediation`
+- **Langkah reproduksi:** Unggah bukti pada nota belum dibayar lalu cek /lookup.
+- **Akar masalah dan tindakan:** Badge hanya membaca pembayaran terkonfirmasi. Tampilkan Menunggu Verifikasi dan pertahankan DP yang sudah disetujui.
+
+### BUG-47: Rentang tanggal terbalik diubah tanpa pemberitahuan
+- **Status:** Open
+- **Tingkat Keparahan:** Medium (P2)
+- **Pelapor (U-05):** Dimas Putra Anhar, Hermes Agent dan Naufal Alif Adjani
+- **PIC:** Maulana Ahmad Bukhori di `fix/uat-bug-remediation`
+- **Langkah reproduksi:** Filter 10 Desember sampai 1 Desember 2026 lalu coba ekspor PDF, Excel dan CSV.
+- **Akar masalah dan tindakan:** Controller mengganti tanggal awal. Pertahankan input, beri pesan kesalahan, kosongkan hasil dan tolak ekspor.
+
+### BUG-48: Halaman latar ikut bergulir di belakang detail transaksi
+- **Status:** Open
+- **Tingkat Keparahan:** Minor (P3)
+- **Pelapor (U-11):** Yola Nur Aida
+- **PIC:** Maulana Ahmad Bukhori di `fix/uat-bug-remediation`
+- **Langkah reproduksi:** Buka detail melalui parameter selected lalu gulir di dalam panel dan pada latar.
+- **Akar masalah dan tindakan:** Watcher melewatkan status awal terbuka. Kunci latar sejak awal dan lepaskan saat panel ditutup.
+
+### BUG-49: Tombol Kembali memulihkan form tersimpan dan berisiko membuat nota ganda
+- **Status:** Open
+- **Tingkat Keparahan:** Major (P1)
+- **Pelapor (U-12):** Syafrida Ade Aulia Hakim
+- **PIC:** Maulana Ahmad Bukhori di `fix/uat-bug-remediation`
+- **Langkah reproduksi:** Simpan satu nota uji lalu tekan Kembali dan cek isi form serta jumlah nota.
+- **Akar masalah dan tindakan:** Pemulihan halaman mengganti kunci tanpa membersihkan form. Cegah penggunaan ulang form sukses dan pertahankan draf yang belum disimpan. Duplikasi aktual perlu retest.
 
 ---
 
