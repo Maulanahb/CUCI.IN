@@ -728,4 +728,36 @@ class TransactionLookupTest extends TestCase
         $response->assertDontSee('Bukti Pembayaran Sebelumnya Ditolak');
         $response->assertDontSee('Ditutup otomatis karena nota telah dilunasi melalui pembayaran lain.');
     }
+
+    public function test_lookup_displays_menunggu_verifikasi_badge_when_unpaid_transaction_has_pending_proof(): void
+    {
+        $transaction = $this->transactionWithPendingProof(0);
+        $this->get($transaction->public_lookup_url)->assertOk()
+            ->assertSeeText('Menunggu Verifikasi')->assertDontSeeText('Belum Bayar')
+            ->assertDontSeeText('Belum ada pembayaran tercatat');
+        $this->assertSame('Belum Bayar', $transaction->fresh()->payment_status);
+    }
+
+    public function test_lookup_keeps_dp_badge_when_dp_transaction_has_pending_settlement_proof(): void
+    {
+        $this->get($this->transactionWithPendingProof(10000)->public_lookup_url)
+            ->assertOk()->assertSeeText('Uang Muka (DP)')->assertSeeText('Bukti Pembayaran Sedang Diverifikasi')
+            ->assertDontSeeText('Menunggu Verifikasi');
+    }
+
+    private function transactionWithPendingProof(int $paid): Transaction
+    {
+        $transaction = Transaction::factory()->create([
+            'created_by' => User::factory()->staff()->create()->id,
+            'customer_id' => Customer::factory()->create()->id,
+            'total_amount' => 40000,
+        ]);
+        $data = ['transaction_id' => $transaction->id, 'created_by' => $transaction->created_by];
+        if ($paid > 0) {
+            Payment::factory()->verified()->create($data + ['amount' => $paid]);
+        }
+        Payment::factory()->pendingProof()->create($data + ['amount' => 40000 - $paid]);
+
+        return $transaction;
+    }
 }
