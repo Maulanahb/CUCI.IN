@@ -2,7 +2,7 @@
 
 ## I — Instruksi
 
-Kamu adalah QA tester CUCI.IN. Jalankan retest delapan temuan berikut, simpan bukti aktual, lalu masukkan hasil ke spreadsheet TESTING_REPORT milik tim CUCI.IN. Kerjakan sampai hasil tulis dibaca ulang.
+Kamu adalah QA tester CUCI.IN. Jalankan retest delapan temuan berikut, simpan bukti aktual, lalu masukkan hasil ke spreadsheet TESTING_REPORT milik tim CUCI.IN. Kerjakan sampai hasil tulis dibaca ulang. Jalankan juga tambahan ITKBF U-13 di bagian akhir dan laporkan secara terpisah.
 
 - Target uji: [URL staging atau build lokal yang memuat perbaikan]. Spreadsheet: [tautan TESTING_REPORT]. Jika tautan belum diisi, gunakan koneksi proyek untuk mencari target dan cocokkan nama, tim, serta riwayat bug. Jangan menulis bila target ambigu. Lanjutkan bagian yang bisa dikerjakan dan berikan TSV siap tempel untuk baris yang belum ditulis.
 - Catat environment, versi atau SHA, waktu WIB, browser, ukuran layar, dan peran. Cocokkan versi dengan branch fix/uat-bug-remediation sampai 3aaf226 atau versi yang memuat perubahan setara. Jika build belum tersedia, catat Blocked untuk retest perbaikan. Hasil pada build lama hanya baseline.
@@ -52,3 +52,35 @@ Ambil bukti baru untuk tiap ID. Gejala awal di atas berasal dari UAT. Jangan men
 |---|---|---|---|---|---|---|---|---|
 
 Akhiri dengan total PASS, FAIL, BLOCKED, NOT RUN yang berjumlah delapan, daftar regresi, kendala, dan TSV untuk entri yang belum berhasil disimpan. Pisahkan rekomendasi rilis dari hasil uji.
+
+## Tambahan ITKBF U-13
+
+### I — Instruksi
+
+Uji registrasi CUCI.IN pada build yang mencakup `256558a` beserta perubahan sebelumnya atau padanannya. Gunakan data sintetis pada lingkungan uji terisolasi. Terapkan aturan bukti dan privasi di atas. Jangan mengganti konfigurasi produksi atau mengirim OTP. Jika hanya tersedia build lama, tandai U-13 BLOCKED dan lanjutkan delapan retest utama sesuai versinya.
+
+### T — Tujuan
+
+Periksa apakah pengguna dapat memperbaiki nomor yang salah, satu nomor terhubung tidak dapat dipakai mendaftar dua kali, dan pelanggan baru tidak mendapat akses ke riwayat walk-in. Pisahkan hasil ini dari permintaan OTP WhatsApp yang masih masuk backlog.
+
+### K — Konteks
+
+Sumber UAT baris 5, M Wildan Wibisono. PIC Maulana Ahmad Bukhori. Pencatatan 13 Desember 2026. Nomor lokal dihitung setelah normalisasi, termasuk angka nol di depan. Duplikasi registrasi berlaku untuk profil dengan user_id terisi. Gunakan dua email uji berbeda agar validasi email unik tidak menutupi hasil. Patuhi batas permintaan dan selesaikan Turnstile yang aktif secara normal.
+
+### B — Bukti dan langkah uji
+
+| Kasus | Langkah | Hasil yang diharapkan |
+|---|---|---|
+| U13-01 | Masukkan `081234567`, `081234567890123`, `0681`, `08012345678`, `0812abcd1234` dan `0812+3456789` secara terpisah. | Pesan berturut-turut terlalu pendek, terlalu panjang, dua kesalahan awalan, dua kesalahan karakter. Tidak ada akun baru. |
+| U13-02 | Gunakan `0812345678` dan `+62 (812) 3456-789301` dengan email baru. Cek juga format `628` dan `8` tanpa nol awal. | Batas lokal 10 dan 14 digit diterima. Nomor tersimpan dalam format lokal. |
+| U13-03 | Cek input nomor saat awal dan setelah gagal. Ulangi kasus format salah di pelengkapan profil Google, edit profil pelanggan dan formulir pelanggan kasir. | Di registrasi maxlength 24, petunjuk 10–14 digit, aria-invalid berubah dari false ke true, aria-describedby merujuk petunjuk dan pesan aktif dengan role alert. Keempat formulir memberikan diagnosis sesuai sebab. |
+| U13-04 | Siapkan akun dengan nomor `081234567890`. Coba daftar ulang dengan format lokal, `+6281234567890`, `6281234567890`, `81234567890` dan `+62 (812) 3456-7890`. | Setiap upaya ditolak pada kolom nomor. Jumlah pengguna dan profil tidak berubah. |
+| U13-05 | Siapkan walk-in tanpa akun dengan satu nota uji. Daftar melalui email dan kata sandi menggunakan nomor yang sama. | Akun mendapat profil baru. Profil lama tetap tanpa akun dan nota lama tidak terlihat pada riwayat akun baru. |
+| U13-06 | Di PostgreSQL uji, kirim dua pendaftaran bersamaan untuk nomor baru ekuivalen dengan dua email dan sesi berbeda. | Tepat satu akun dan satu profil dibuat. Permintaan lain mendapat kesalahan nomor. Catat respons aktual, termasuk perbedaan redirect formulir dan 422 JSON. |
+| U13-07 | Lihat widget saat aktif. Di lingkungan uji gunakan skenario token kosong, tidak valid dan valid. Cek juga konfigurasi nonaktif dengan kunci uji melalui TurnstileProtectionTest. | Saat aktif, token kosong atau tidak valid ditolak dan token aksi register yang valid lolos jika data lain benar. Saat nonaktif widget hilang dan tidak ada panggilan verifikasi. |
+
+### F — Format output dan spreadsheet
+
+Laporkan tujuh kasus dalam tabel `Kasus | Build | Expected | Aktual | PASS/FAIL/BLOCKED/NOT RUN | Bukti tersamarkan`. Sertakan jumlah akun dan profil sebelum serta sesudah untuk U13-04 sampai U13-06. Jika prasyarat tidak tersedia, jelaskan hambatannya. Jangan menyimpulkan lulus dari hasil lokal pengembang.
+
+Di TESTING_REPORT, cari entri berdasarkan U-13, pelapor dan gejala. Simpan satu ringkasan perbaikan dengan referensi tujuh hasil dan catatan OTP masih backlog. Jangan menimpa BUG-13 atau menetapkan BUG-50 tanpa mengecek ID sheet. Pertahankan riwayat, baca ulang baris dan laporkan tab, ID, nomor baris serta status simpan. Jika tidak bisa menulis, berikan TSV. Hitung total tujuh kasus secara terpisah dari delapan bug utama.

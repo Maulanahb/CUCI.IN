@@ -769,6 +769,17 @@ Perbaikan diuji pada cabang `fix/uat-bug-remediation` hingga `3aaf226` dengan SQ
 
 ---
 
+### U-13 — Validasi nomor HP dan pencegahan registrasi ganda
+
+- **Sumber** M Wildan Wibisono, baris 5 UAT, 13 Desember 2026. PIC Maulana Ahmad Bukhori.
+- **Status** Perbaikan lokal di `fix/uat-bug-remediation`, menunggu retest QA. OTP WhatsApp tetap di backlog. Gunakan referensi U-13 terpisah dari BUG-13 dan BUG-42 sampai BUG-49.
+- **Perubahan** Pesan panjang, awalan dan karakter konsisten di registrasi, pelengkapan profil Google, profil pelanggan dan pengelolaan pelanggan (`0ff4913`, `21fdacb`). Form registrasi memiliki petunjuk dan hubungan aksesibel dengan pesan kesalahan (`54e4e99`).
+- **Bukti lokal** Dua POST serentak dari dua proses aplikasi ke PostgreSQL 15 dengan email berbeda dan nomor ekuivalen menghasilkan satu redirect 302 dan satu respons 422. Tersimpan satu pengguna dan satu profil. Tes terpisah memastikan registrasi tidak mengambil alih profil walk-in.
+- **Turnstile** Pengujian konfigurasi dan [checklist EC2](sistem.md) ada di `256558a`. Pemeriksaan baca-saja pada 13 Desember 2026 menunjukkan verifier aktif dan halaman registrasi memuat widget. Perilaku token diuji secara lokal. Pemeriksaan ini tidak membuktikan U-13 sudah dirilis.
+- **Retest** Gunakan [tambahan ITKBF U-13](prompt_retest_uat_bug_42_49.md#tambahan-itkbf-u-13). Catat hasil terpisah dari delapan bug utama.
+
+---
+
 ## 5. Panduan Menambahkan Temuan Baru (Template Standar)
 
 *Bila menemukan bug baru selama pengujian Minggu 13, tambahkan baris pada Tabel Master (Seksi 3) dan sertakan kartu temuan di bawah ini:*
