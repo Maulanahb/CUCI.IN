@@ -30,9 +30,29 @@
 <div
     x-cloak
     x-show="{{ $showCondition }}"
-    x-init="$watch('{{ $showCondition }}', value => { const isOpen = Boolean(value); document.body.classList.toggle('overflow-hidden', isOpen); if (isOpen) { $nextTick(() => { const body = $el.querySelector('[data-sheet-body]'); if (body) { body.scrollTop = 0; } }); } })"
+    x-data="{
+        syncScroll(isOpen) {
+            this.$el.toggleAttribute('data-sheet-open', Boolean(isOpen));
+            const page = document.body;
+            if (isOpen) {
+                if (!page.classList.contains('overflow-hidden')) {
+                    page.setAttribute('data-sheet-lock', '');
+                    page.classList.add('overflow-hidden');
+                }
+                this.$nextTick(() => {
+                    const body = this.$el.querySelector('[data-sheet-body]');
+                    if (body) body.scrollTop = 0;
+                });
+            } else if (page.hasAttribute('data-sheet-lock') && !page.querySelector('[data-sheet-open]')) {
+                page.classList.remove('overflow-hidden');
+                page.removeAttribute('data-sheet-lock');
+            }
+        },
+        destroy() { this.syncScroll(false); }
+    }"
+    x-effect="syncScroll({{ $showCondition }})"
     @keydown.escape.window="@if($closable) {{ $closeAction }} @endif"
-    class="fixed inset-0 z-50 overflow-hidden"
+    class="fixed inset-0 z-50 overflow-hidden overscroll-contain"
     role="dialog"
     aria-modal="true"
     @if($name) aria-labelledby="{{ $name }}-title" @endif
@@ -47,7 +67,7 @@
         x-transition:leave-start="opacity-100"
         x-transition:leave-end="opacity-0"
         @if($closable) @click="{{ $closeAction }}" @endif
-        class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs transition-opacity cursor-pointer"
+        class="fixed inset-0 overflow-hidden overscroll-contain bg-slate-900/40 backdrop-blur-xs transition-opacity cursor-pointer"
         aria-hidden="true"
     ></div>
 
