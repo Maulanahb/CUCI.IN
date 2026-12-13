@@ -309,4 +309,16 @@ class RegisterTest extends TestCase
         $this->assertDatabaseCount('customers', 2);
         $this->assertDatabaseHas('customers', ['phone' => $walkIn->phone, 'user_id' => auth()->id()]);
     }
+
+    public function test_registration_phone_input_exposes_digit_hint_maxlength_and_accessible_error_attributes(): void
+    {
+        $this->get(route('register'))->assertOk()
+            ->assertSeeInOrder(['id="phone"', 'maxlength="24"', 'aria-invalid="false"', 'aria-describedby="phone-hint"', 'id="phone-hint"'], false)
+            ->assertSeeText('10–14 digit')->assertDontSee('id="phone-error"', false);
+
+        $this->from(route('register'))->followingRedirects()
+            ->post(route('register.store'), $this->registrationData('081234'))
+            ->assertOk()->assertSeeInOrder(['id="phone"', 'aria-invalid="true"', 'aria-describedby="phone-error phone-hint"', 'id="phone-error" role="alert"'], false)
+            ->assertSeeText('terlalu pendek');
+    }
 }

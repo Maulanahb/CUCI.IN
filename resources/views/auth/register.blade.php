@@ -90,11 +90,12 @@
                         type="tel"
                         value="{{ is_string(old('phone')) ? old('phone') : '' }}"
                         required
-                        minlength="10"
+                        maxlength="24"
                         inputmode="tel"
                         autocomplete="tel"
                         enterkeyhint="next"
-                        @error('phone') aria-describedby="phone-error" aria-invalid="true" @enderror
+                        aria-invalid="{{ $errors->has('phone') ? 'true' : 'false' }}"
+                        aria-describedby="{{ $errors->has('phone') ? 'phone-error phone-hint' : 'phone-hint' }}"
                         placeholder="Contoh: 081234567890"
                         @class([
                             'min-h-11 w-full rounded-xl border py-2.5 pl-10 pr-4 text-base font-mono text-slate-900 placeholder-slate-400 placeholder:font-sans transition focus:outline-none focus:ring-2 sm:text-sm',
@@ -103,8 +104,11 @@
                         ])
                     />
                 </div>
+                <p id="phone-hint" class="mt-1.5 text-xs text-slate-600">
+                    Gunakan 10–14 digit dalam format lokal, misalnya 081234567890. Awalan +628 juga diterima.
+                </p>
                 @error('phone')
-                    <p id="phone-error" class="mt-1.5 flex items-center gap-1 text-xs text-rose-600">
+                    <p id="phone-error" role="alert" class="mt-1.5 flex items-center gap-1 text-xs text-rose-600">
                         <x-lucide-alert-circle class="size-3.5 shrink-0" aria-hidden="true" />
                         <span>{{ $message }}</span>
                     </p>
