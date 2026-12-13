@@ -694,7 +694,7 @@ Setiap temuan baru wajib dicatat mengikuti matriks tingkat keparahan standar, di
 
 ### Hasil UAT 13 Desember 2026 (BUG-42 sampai BUG-49)
 
-Perbaikan diuji pada cabang `fix/uat-bug-remediation` hingga `3aaf226` dengan SQLite terisolasi. PHPUnit lulus 652 tes dan 4.368 assertion. Pint dan build Vite berhasil. Pemeriksaan browser lokal menggunakan data demo. Status Fixed belum berarti Verified di server tujuan. Cocokkan ID Sheet Master sebelum mencatat hasil dengan [prompt retest ITKBF](prompt_retest_uat_bug_42_49.md).
+Perbaikan diuji pada cabang `fix/uat-bug-remediation` hingga `3aaf226` dengan SQLite terisolasi. PHPUnit lulus 652 tes dan 4.368 assertion. Pint dan build Vite berhasil. Pemeriksaan browser lokal menggunakan data demo. Status Fixed belum berarti Verified di server tujuan. Cocokkan ID Sheet Master sebelum mencatat hasil retest.
 
 ### BUG-42: Total melebihi berat aktual dikali tarif tanpa keterangan minimum
 - **Status:** Closed pada retest lokal, belum diverifikasi di produksi
@@ -787,7 +787,7 @@ Perbaikan diuji pada cabang `fix/uat-bug-remediation` hingga `3aaf226` dengan SQ
 - **Perubahan** Pesan panjang, awalan dan karakter konsisten di registrasi, pelengkapan profil Google, profil pelanggan dan pengelolaan pelanggan (`0ff4913`, `21fdacb`). Form registrasi memiliki petunjuk dan hubungan aksesibel dengan pesan kesalahan (`54e4e99`).
 - **Bukti lokal** Dua POST serentak dari dua proses aplikasi ke PostgreSQL 15 dengan email berbeda dan nomor ekuivalen menghasilkan satu redirect 302 dan satu respons 422. Tersimpan satu pengguna dan satu profil. Tes terpisah memastikan registrasi tidak mengambil alih profil walk-in.
 - **Turnstile** Pengujian konfigurasi dan [checklist EC2](sistem.md) ada di `256558a`. Pemeriksaan baca-saja pada 13 Desember 2026 menunjukkan verifier aktif dan halaman registrasi memuat widget. Perilaku token diuji secara lokal. Pemeriksaan ini tidak membuktikan U-13 sudah dirilis.
-- **Retest** Gunakan [prompt ITKBF lanjutan BUG-50](prompt_retest_bug_50_u13.md) untuk U13-03, U13-06 dan U13-07. Catat hasil pada tiket yang sama.
+- **Retest** Fokuskan pemeriksaan lanjutan BUG-50 pada skenario U13-03, U13-06, dan U13-07 serta catat hasil pada tiket yang sama.
 
 ---
 
