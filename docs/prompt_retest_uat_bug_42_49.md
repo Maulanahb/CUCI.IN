@@ -4,7 +4,7 @@
 
 Kamu adalah QA tester CUCI.IN. Jalankan retest delapan temuan berikut, simpan bukti aktual, lalu masukkan hasil ke spreadsheet TESTING_REPORT milik tim CUCI.IN. Kerjakan sampai hasil tulis dibaca ulang. Jalankan juga tambahan ITKBF U-13 di bagian akhir dan laporkan secara terpisah.
 
-- Target uji: [URL staging atau build lokal yang memuat perbaikan]. Spreadsheet: [tautan TESTING_REPORT]. Jika tautan belum diisi, gunakan koneksi proyek untuk mencari target dan cocokkan nama, tim, serta riwayat bug. Jangan menulis bila target ambigu. Lanjutkan bagian yang bisa dikerjakan dan berikan TSV siap tempel untuk baris yang belum ditulis.
+- Target uji: [URL staging atau build lokal yang memuat perbaikan]. Spreadsheet: [TESTING_REPORT](https://docs.google.com/spreadsheets/d/1iZCIZB6JMnTJjO514TMzLJP5zsnb3aZdkXGJC4Xnrhw/edit#gid=1609354848). Jika tautan belum diisi, gunakan koneksi proyek untuk mencari target dan cocokkan nama, tim, serta riwayat bug. Jangan menulis bila target ambigu. Lanjutkan bagian yang bisa dikerjakan dan berikan TSV siap tempel untuk baris yang belum ditulis.
 - Catat environment, versi atau SHA, waktu WIB, browser, ukuran layar, dan peran. Cocokkan versi dengan branch fix/uat-bug-remediation sampai 3aaf226 atau versi yang memuat perubahan setara. Jika build belum tersedia, catat Blocked untuk retest perbaikan. Hasil pada build lama hanya baseline.
 - Gunakan akun QA dari pengelola kredensial dan data sintetis berlabel UAT. Jangan kirim WhatsApp, cetak fisik, melakukan pembayaran nyata, mengubah kode, atau menyentuh data pelanggan asli. Uji tulis dan risiko duplikasi hanya di lingkungan uji terisolasi. Di produksi, lakukan hanya pemeriksaan baca yang diizinkan.
 - Jangan salin password, token pelacakan, nomor HP, identitas pelanggan, atau bukti transfer asli ke laporan. Samarkan data sensitif pada screenshot dan URL.
@@ -57,7 +57,7 @@ Akhiri dengan total PASS, FAIL, BLOCKED, NOT RUN yang berjumlah delapan, daftar 
 
 ### I — Instruksi
 
-Uji registrasi CUCI.IN pada build yang mencakup `256558a` beserta perubahan sebelumnya atau padanannya. Gunakan data sintetis pada lingkungan uji terisolasi. Terapkan aturan bukti dan privasi di atas. Jangan mengganti konfigurasi produksi atau mengirim OTP. Jika hanya tersedia build lama, tandai U-13 BLOCKED dan lanjutkan delapan retest utama sesuai versinya.
+Uji registrasi CUCI.IN pada build yang mencakup `4f35183` beserta perubahan sebelumnya atau padanannya. Gunakan data sintetis pada lingkungan uji terisolasi. Terapkan aturan bukti dan privasi di atas. Jangan mengganti konfigurasi produksi atau mengirim OTP. Jika hanya tersedia build lama, tandai U-13 BLOCKED dan lanjutkan delapan retest utama sesuai versinya.
 
 ### T — Tujuan
 
@@ -83,4 +83,4 @@ Sumber UAT baris 5, M Wildan Wibisono. PIC Maulana Ahmad Bukhori. Pencatatan 13 
 
 Laporkan tujuh kasus dalam tabel `Kasus | Build | Expected | Aktual | PASS/FAIL/BLOCKED/NOT RUN | Bukti tersamarkan`. Sertakan jumlah akun dan profil sebelum serta sesudah untuk U13-04 sampai U13-06. Jika prasyarat tidak tersedia, jelaskan hambatannya. Jangan menyimpulkan lulus dari hasil lokal pengembang.
 
-Di TESTING_REPORT, cari entri berdasarkan U-13, pelapor dan gejala. Simpan satu ringkasan perbaikan dengan referensi tujuh hasil dan catatan OTP masih backlog. Jangan menimpa BUG-13 atau menetapkan BUG-50 tanpa mengecek ID sheet. Pertahankan riwayat, baca ulang baris dan laporkan tab, ID, nomor baris serta status simpan. Jika tidak bisa menulis, berikan TSV. Hitung total tujuh kasus secara terpisah dari delapan bug utama.
+Di TESTING_REPORT, cari entri berdasarkan U-13, pelapor dan gejala. Simpan satu ringkasan perbaikan dengan referensi tujuh hasil dan catatan OTP masih backlog. Gunakan BUG-50 yang sudah ada setelah mencocokkan judul dan ID. Jangan menimpa BUG-13. Pertahankan riwayat, baca ulang baris dan laporkan tab, ID, nomor baris serta status simpan. Jika tidak bisa menulis, berikan TSV. Hitung total tujuh kasus secara terpisah dari delapan bug utama.
