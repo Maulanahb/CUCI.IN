@@ -66,14 +66,14 @@ Setiap temuan baru wajib dicatat mengikuti matriks tingkat keparahan standar, di
 | **BUG-39** | 2026-12-10 | Verifikasi Pembayaran / Lookup | Alasan penolakan bukti bayar oleh kasir tidak ditampilkan ke customer di halaman pelacakan publik `/lookup` (`TC-PAY-008`) | Medium (Sedang / P2) | Batch 3 QA Live (`2026-12-10`) | Maulana Ahmad Bukhori | **Closed** | `fix/qa-batch3-pay-rejection-and-complaint-response` (`4e72eeb`) |
 | **BUG-40** | 2026-12-10 | Pengaduan / Penanganan Staff | Tiket pengaduan dapat ditutup ke status `Selesai` dengan kolom tanggapan staf kosong di halaman detail maupun drawer (`TC-CMP-005`) | Medium (Sedang / P2) | Batch 3 QA Live (`2026-12-10`) | Maulana Ahmad Bukhori | **Closed** | `fix/qa-batch3-pay-rejection-and-complaint-response` (`4e72eeb`) |
 | **BUG-41** | 2026-12-10 | Manajemen Pengguna / Admin | Error `500` (FK `restrictOnDelete`) saat menghapus akun pengguna ber-riwayat operasional di `/admin/users` (`TC-ADM-003`) | Major (Tinggi / P1) | Batch 3 QA Live (`2026-12-10`) | Maulana Ahmad Bukhori | **Closed** | `fix/bug-41-safe-user-delete` (`0ee556d`) |
-| **BUG-42** | 2026-12-13 | POS / Struk dan WhatsApp | Total melebihi berat aktual ? tarif tanpa keterangan minimum (U-01) | Major (P1) | Hermes Agent dan Naufal Alif Adjani | Maulana Ahmad Bukhori | **Open** | `fix/uat-bug-remediation` |
-| **BUG-43** | 2026-12-13 | POS / Pelanggan | Pilihan pelanggan hilang saat membuka Kasir POS (U-02) | Medium (P2) | Hermes Agent dan Naufal Alif Adjani | Maulana Ahmad Bukhori | **Open** | `fix/uat-bug-remediation` |
-| **BUG-44** | 2026-12-13 | Pembayaran | Slug verify pada rute detail memicu HTTP 500 di PostgreSQL (U-03) | Medium (P2) | Hermes Agent dan Naufal Alif Adjani | Maulana Ahmad Bukhori | **Open** | `fix/uat-bug-remediation` |
-| **BUG-45** | 2026-12-13 | Dashboard Admin | Tarif layanan satuan ditampilkan per kg (U-07) | Minor (P3) | Dimas Putra Anhar | Maulana Ahmad Bukhori | **Open** | `fix/uat-bug-remediation` |
-| **BUG-46** | 2026-12-13 | Pelacakan publik | Status Belum Bayar bertentangan dengan bukti dalam verifikasi (U-04) | Medium (P2) | Hermes Agent dan Naufal Alif Adjani | Maulana Ahmad Bukhori | **Open** | `fix/uat-bug-remediation` |
-| **BUG-47** | 2026-12-13 | Laporan Admin | Rentang tanggal terbalik diubah tanpa pemberitahuan (U-05) | Medium (P2) | Dimas Putra Anhar, Hermes Agent dan Naufal Alif Adjani | Maulana Ahmad Bukhori | **Open** | `fix/uat-bug-remediation` |
-| **BUG-48** | 2026-12-13 | Riwayat Customer | Halaman latar ikut bergulir di belakang detail transaksi (U-11) | Minor (P3) | Yola Nur Aida | Maulana Ahmad Bukhori | **Open** | `fix/uat-bug-remediation` |
-| **BUG-49** | 2026-12-13 | Kasir POS | Tombol Kembali memulihkan form tersimpan dan berisiko membuat nota ganda (U-12) | Major (P1) | Syafrida Ade Aulia Hakim | Maulana Ahmad Bukhori | **Open** | `fix/uat-bug-remediation` |
+| **BUG-42** | 2026-12-13 | POS / Struk dan WhatsApp | Total melebihi berat aktual dikali tarif tanpa keterangan minimum (U-01) | Major (P1) | Hermes Agent dan Naufal Alif Adjani | Maulana Ahmad Bukhori | **Fixed** | `fix/uat-bug-remediation` (062c193) |
+| **BUG-43** | 2026-12-13 | POS / Pelanggan | Pilihan pelanggan hilang saat membuka Kasir POS (U-02) | Medium (P2) | Hermes Agent dan Naufal Alif Adjani | Maulana Ahmad Bukhori | **Fixed** | `fix/uat-bug-remediation` (a13a29d) |
+| **BUG-44** | 2026-12-13 | Pembayaran | Slug verify pada rute detail memicu HTTP 500 di PostgreSQL (U-03) | Medium (P2) | Hermes Agent dan Naufal Alif Adjani | Maulana Ahmad Bukhori | **Fixed** | `fix/uat-bug-remediation` (88dfa40) |
+| **BUG-45** | 2026-12-13 | Dashboard Admin | Tarif layanan satuan ditampilkan per kg (U-07) | Minor (P3) | Dimas Putra Anhar | Maulana Ahmad Bukhori | **Fixed** | `fix/uat-bug-remediation` (c83f729, 3aaf226) |
+| **BUG-46** | 2026-12-13 | Pelacakan publik | Status Belum Bayar bertentangan dengan bukti dalam verifikasi (U-04) | Medium (P2) | Hermes Agent dan Naufal Alif Adjani | Maulana Ahmad Bukhori | **Fixed** | `fix/uat-bug-remediation` (9ff36f6) |
+| **BUG-47** | 2026-12-13 | Laporan Admin | Rentang tanggal terbalik diubah tanpa pemberitahuan (U-05) | Medium (P2) | Dimas Putra Anhar, Hermes Agent dan Naufal Alif Adjani | Maulana Ahmad Bukhori | **Fixed** | `fix/uat-bug-remediation` (03722b4) |
+| **BUG-48** | 2026-12-13 | Riwayat Customer | Halaman latar ikut bergulir di belakang detail transaksi (U-11) | Minor (P3) | Yola Nur Aida | Maulana Ahmad Bukhori | **Fixed** | `fix/uat-bug-remediation` (4e01b6b, d787a5f) |
+| **BUG-49** | 2026-12-13 | Kasir POS | Tombol Kembali memulihkan form tersimpan dan berisiko membuat nota ganda (U-12) | Major (P1) | Syafrida Ade Aulia Hakim | Maulana Ahmad Bukhori | **Fixed** | `fix/uat-bug-remediation` (ddc6773) |
 
 ---
 
@@ -691,69 +691,81 @@ Setiap temuan baru wajib dicatat mengikuti matriks tingkat keparahan standar, di
 
 ---
 
-### BUG-42: Total melebihi berat aktual ? tarif tanpa keterangan minimum
-- **Status:** Open
+### Hasil UAT 13 Desember 2026 (BUG-42 sampai BUG-49)
+
+Perbaikan diuji pada cabang `fix/uat-bug-remediation` hingga `3aaf226` dengan SQLite terisolasi. PHPUnit lulus 652 tes dan 4.368 assertion. Pint dan build Vite berhasil. Pemeriksaan browser lokal menggunakan data demo. Status Fixed belum berarti Verified di server tujuan. Cocokkan ID Sheet Master sebelum mencatat hasil dengan [prompt retest ITKBF](prompt_retest_uat_bug_42_49.md).
+
+### BUG-42: Total melebihi berat aktual dikali tarif tanpa keterangan minimum
+- **Status:** Fixed di lokal, menunggu retest QA
 - **Tingkat Keparahan:** Major (P1)
 - **Pelapor (U-01):** Hermes Agent dan Naufal Alif Adjani
 - **PIC:** Maulana Ahmad Bukhori di `fix/uat-bug-remediation`
 - **Langkah reproduksi:** Cetak nota 1 kg dengan minimum 2 kg dan buka pratinjau WhatsApp.
 - **Akar masalah dan tindakan:** Kedua tampilan belum menjelaskan subtotal. Tampilkan minimum yang ditagih hanya jika berlaku.
+- **Bukti lokal (062c193):** Struk lokal dan teks WhatsApp memuat minimum 2,00 kg untuk 1,00 kg dengan total Rp20.000.
 
 ### BUG-43: Pilihan pelanggan hilang saat membuka Kasir POS
-- **Status:** Open
+- **Status:** Fixed di lokal, menunggu retest QA
 - **Tingkat Keparahan:** Medium (P2)
 - **Pelapor (U-02):** Hermes Agent dan Naufal Alif Adjani
 - **PIC:** Maulana Ahmad Bukhori di `fix/uat-bug-remediation`
 - **Langkah reproduksi:** Buka detail pelanggan lalu pilih Kasir POS.
 - **Akar masalah dan tindakan:** Form hanya membaca input lama. Isi pelanggan dari ID valid dan dahulukan input lama saat validasi gagal.
+- **Bukti lokal (a13a29d):** Nama dan nomor pelanggan demo terisi di POS staf. PHPUnit juga menguji admin, ID tidak valid dan input lama.
 
 ### BUG-44: Slug verify pada rute detail memicu HTTP 500 di PostgreSQL
-- **Status:** Open
+- **Status:** Fixed di lokal, menunggu retest QA
 - **Tingkat Keparahan:** Medium (P2)
 - **Pelapor (U-03):** Hermes Agent dan Naufal Alif Adjani
 - **PIC:** Maulana Ahmad Bukhori di `fix/uat-bug-remediation`
 - **Langkah reproduksi:** Akses GET /staff/payments/verify dan /admin/payments/verify sesuai peran.
 - **Akar masalah dan tindakan:** Parameter payment menerima teks. Batasi ke angka dan pastikan slug tidak dikenal menghasilkan 404.
+- **Bukti lokal (88dfa40):** GET slug verify menghasilkan 404 untuk staf dan admin. Batasan numerik diuji pada seluruh rute payment.
 
 ### BUG-45: Tarif layanan satuan ditampilkan per kg
-- **Status:** Open
+- **Status:** Fixed di lokal, menunggu retest QA
 - **Tingkat Keparahan:** Minor (P3)
 - **Pelapor (U-07):** Dimas Putra Anhar
 - **PIC:** Maulana Ahmad Bukhori di `fix/uat-bug-remediation`
 - **Langkah reproduksi:** Buka kartu layanan aktif Cuci Bedcover dengan satuan pcs.
 - **Akar masalah dan tindakan:** Katalog memakai kg tetap. Tampilkan satuan master per layanan.
+- **Bukti lokal (c83f729, 3aaf226):** Kartu Bedcover aktif tampil per pcs berdampingan dengan layanan kg. Subjudul mendukung satuan campuran.
 
 ### BUG-46: Status Belum Bayar bertentangan dengan bukti dalam verifikasi
-- **Status:** Open
+- **Status:** Fixed di lokal, menunggu retest QA
 - **Tingkat Keparahan:** Medium (P2)
 - **Pelapor (U-04):** Hermes Agent dan Naufal Alif Adjani
 - **PIC:** Maulana Ahmad Bukhori di `fix/uat-bug-remediation`
 - **Langkah reproduksi:** Unggah bukti pada nota belum dibayar lalu cek /lookup.
 - **Akar masalah dan tindakan:** Badge hanya membaca pembayaran terkonfirmasi. Tampilkan Menunggu Verifikasi dan pertahankan DP yang sudah disetujui.
+- **Bukti lokal (9ff36f6):** Unggahan dummy menampilkan Menunggu Verifikasi tanpa pesan belum bayar. PHPUnit menguji DP terkonfirmasi.
 
 ### BUG-47: Rentang tanggal terbalik diubah tanpa pemberitahuan
-- **Status:** Open
+- **Status:** Fixed di lokal, menunggu retest QA
 - **Tingkat Keparahan:** Medium (P2)
 - **Pelapor (U-05):** Dimas Putra Anhar, Hermes Agent dan Naufal Alif Adjani
 - **PIC:** Maulana Ahmad Bukhori di `fix/uat-bug-remediation`
 - **Langkah reproduksi:** Filter 10 Desember sampai 1 Desember 2026 lalu coba ekspor PDF, Excel dan CSV.
 - **Akar masalah dan tindakan:** Controller mengganti tanggal awal. Pertahankan input, beri pesan kesalahan, kosongkan hasil dan tolak ekspor.
+- **Bukti lokal (03722b4):** Tanggal terbalik menampilkan alert dan aria-invalid. Ekspor PDF, Excel dan CSV kembali ke laporan tanpa file.
 
 ### BUG-48: Halaman latar ikut bergulir di belakang detail transaksi
-- **Status:** Open
+- **Status:** Fixed di lokal, menunggu retest QA
 - **Tingkat Keparahan:** Minor (P3)
 - **Pelapor (U-11):** Yola Nur Aida
 - **PIC:** Maulana Ahmad Bukhori di `fix/uat-bug-remediation`
 - **Langkah reproduksi:** Buka detail melalui parameter selected lalu gulir di dalam panel dan pada latar.
 - **Akar masalah dan tindakan:** Watcher melewatkan status awal terbuka. Kunci latar sejak awal dan lepaskan saat panel ditutup.
+- **Bukti lokal (4e01b6b, d787a5f):** Panel terbuka langsung mengunci latar. Panel bergulir 159 px, halaman tetap di 0 dan kembali dapat digulir setelah ditutup. Fokus nominal pembayaran juga diuji.
 
 ### BUG-49: Tombol Kembali memulihkan form tersimpan dan berisiko membuat nota ganda
-- **Status:** Open
+- **Status:** Fixed di lokal, menunggu retest QA
 - **Tingkat Keparahan:** Major (P1)
 - **Pelapor (U-12):** Syafrida Ade Aulia Hakim
 - **PIC:** Maulana Ahmad Bukhori di `fix/uat-bug-remediation`
 - **Langkah reproduksi:** Simpan satu nota uji lalu tekan Kembali dan cek isi form serta jumlah nota.
 - **Akar masalah dan tindakan:** Pemulihan halaman mengganti kunci tanpa membersihkan form. Cegah penggunaan ulang form sukses dan pertahankan draf yang belum disimpan. Duplikasi aktual perlu retest.
+- **Bukti lokal (ddc6773):** Setelah Simpan dan Kembali, POS kosong. Jumlah nota dari satu menjadi dua setelah satu simpan. Mode BFCache belum dikonfirmasi.
 
 ---
 
