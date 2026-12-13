@@ -259,4 +259,54 @@ class RegisterTest extends TestCase
 
         $this->assertDatabaseMissing('users', ['email' => 'invalid-phone@example.com']);
     }
+
+    /** @return array{name: string, phone: string, email: string, password: string, password_confirmation: string, _hp_timestamp: int} */
+    private function registrationData(string $phone): array
+    {
+        return [
+            'name' => 'Pelanggan Uji',
+            'phone' => $phone,
+            'email' => 'registrasi@example.com',
+            'password' => 'password123',
+            'password_confirmation' => 'password123',
+            '_hp_timestamp' => time() - 5,
+        ];
+    }
+
+    public function test_registration_returns_specific_phone_error_messages_for_too_short_too_long_non_mobile_and_letters(): void
+    {
+        foreach ([
+            ['081234567', 'terlalu pendek'],
+            ['081234567890123', 'terlalu panjang'],
+            ['0681', 'diawali 08 atau +628'],
+            ['0812abcd1234', 'hanya boleh berisi angka'],
+        ] as [$phone, $message]) {
+            $this->post(route('register.store'), $this->registrationData($phone))
+                ->assertSessionHasErrors('phone');
+            $this->assertStringContainsString($message, session('errors')->first('phone'));
+        }
+        $this->assertDatabaseCount('users', 0);
+    }
+
+    public function test_registration_rejects_phone_already_owned_by_another_registered_account_across_formats(): void
+    {
+        Customer::factory()->withAccount()->create(['phone' => '081234567890']);
+        foreach (['081234567890', '+6281234567890', '6281234567890', '+62 (812) 3456-7890', '81234567890'] as $phone) {
+            $this->post(route('register.store'), $this->registrationData($phone))
+                ->assertSessionHasErrors(['phone' => 'Nomor WhatsApp / HP ini sudah terhubung dengan akun pelanggan lain.']);
+            $this->assertGuest();
+        }
+        $this->assertDatabaseCount('users', 1);
+        $this->assertDatabaseCount('customers', 1);
+    }
+
+    public function test_registration_allows_phone_from_unclaimed_walkin_customer_without_claiming_their_record(): void
+    {
+        $walkIn = Customer::factory()->create(['phone' => '081299991111']);
+        $this->post(route('register.store'), $this->registrationData('+6281299991111'))
+            ->assertRedirect(route('customer.dashboard'));
+        $this->assertNull($walkIn->refresh()->user_id);
+        $this->assertDatabaseCount('customers', 2);
+        $this->assertDatabaseHas('customers', ['phone' => $walkIn->phone, 'user_id' => auth()->id()]);
+    }
 }

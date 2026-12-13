@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Auth;
 
 use App\Models\Customer;
+use App\Rules\ValidIndonesianMobileNumber;
 use App\Support\IndonesianMobileNumber;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
@@ -51,7 +52,7 @@ class CompleteGoogleProfileRequest extends FormRequest
                 'bail',
                 'required',
                 'string',
-                'regex:'.IndonesianMobileNumber::LocalPattern,
+                new ValidIndonesianMobileNumber,
                 function (string $attribute, mixed $value, Closure $fail): void {
                     $alreadyOwned = Customer::query()
                         ->withMobileNumber((string) $value)
@@ -77,7 +78,6 @@ class CompleteGoogleProfileRequest extends FormRequest
     {
         return [
             'phone.required' => 'Nomor WhatsApp / HP wajib diisi.',
-            'phone.regex' => 'Nomor WhatsApp / HP harus berupa nomor seluler Indonesia yang valid (contoh: 081234567890).',
             'address.max' => 'Alamat maksimal 500 karakter.',
         ];
     }

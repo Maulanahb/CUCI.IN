@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Auth;
 
+use App\Rules\ValidIndonesianMobileNumber;
 use App\Rules\ValidTurnstileToken;
 use App\Services\TurnstileVerifier;
 use App\Support\IndonesianMobileNumber;
@@ -60,9 +61,10 @@ class RegisterRequest extends FormRequest
         $rules = [
             'name' => ['required', 'string', 'max:100'],
             'phone' => [
+                'bail',
                 'required',
                 'string',
-                'regex:'.IndonesianMobileNumber::LocalPattern,
+                new ValidIndonesianMobileNumber,
             ],
             'email' => ['required', 'string', $emailRule, 'max:150', 'unique:users,email'],
             'address' => ['nullable', 'string', 'max:500'],
@@ -96,7 +98,6 @@ class RegisterRequest extends FormRequest
             'name.required' => 'Nama lengkap wajib diisi.',
             'name.max' => 'Nama maksimal 100 karakter.',
             'phone.required' => 'Nomor WhatsApp / telepon wajib diisi.',
-            'phone.regex' => 'Nomor WhatsApp / HP harus berupa nomor seluler Indonesia yang valid (contoh: 081234567890).',
             'email.required' => 'Email wajib diisi.',
             'email.email' => 'Format atau domain email tidak valid.',
             'email.unique' => 'Email ini sudah terdaftar.',
