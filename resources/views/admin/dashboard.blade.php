@@ -857,7 +857,7 @@
                                 <span class="font-mono text-sm font-bold tabular-nums text-brand-700">
                                     Rp {{ number_format($service->price, 0, ',', '.') }}
                                 </span>
-                                <span class="text-xs text-slate-500">/ kg</span>
+                                <span class="text-xs text-slate-500">/ {{ $service->unit ?? 'kg' }}</span>
                             </div>
                         </div>
                     @endforeach
