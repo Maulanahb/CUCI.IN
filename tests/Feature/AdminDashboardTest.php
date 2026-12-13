@@ -403,6 +403,6 @@ class AdminDashboardTest extends TestCase
     {
         Service::factory()->create(['name' => 'Cuci Bedcover', 'unit' => 'pcs', 'is_active' => true]);
         $this->actingAs($this->admin)->get(route('admin.dashboard'))
-            ->assertOk()->assertSeeInOrder(['Cuci Bedcover', '/ pcs'])->assertDontSee('/ kg');
+            ->assertOk()->assertSeeInOrder(['Cuci Bedcover', '/ pcs'])->assertDontSee('/ kg')->assertDontSee('Tarif aktif per kilogram.');
     }
 }

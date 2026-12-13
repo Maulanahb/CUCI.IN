@@ -834,7 +834,7 @@
                     <x-lucide-sparkles class="size-4 text-brand-600" aria-hidden="true" />
                     <div>
                         <h2 class="text-sm font-bold text-slate-900 sm:text-base">Katalog Layanan</h2>
-                        <p class="text-xs text-slate-500">Tarif aktif per kilogram.</p>
+                        <p class="text-xs text-slate-500">Tarif dan satuan setiap layanan aktif.</p>
                     </div>
                 </div>
                 <x-ui.button :href="route('admin.services.index')" variant="soft" size="sm">
