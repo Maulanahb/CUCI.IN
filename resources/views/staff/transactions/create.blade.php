@@ -11,7 +11,7 @@
             'address' => $c->address ?? '',
         ],
     ]);
-    $oldCustomerId = old('customer_id');
+    $oldCustomerId = old('customer_id', $selectedCustomerId);
 @endphp
 
 <x-layouts::app title="Transaksi Baru (POS)">

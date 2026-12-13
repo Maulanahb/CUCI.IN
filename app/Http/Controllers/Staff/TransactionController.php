@@ -81,7 +81,12 @@ class TransactionController extends Controller
         $services = Service::query()->where('is_active', true)->orderBy('name')->get();
         $routePrefix = $request->routeIs('admin.*') ? 'admin' : 'staff';
 
-        return view('staff.transactions.create', compact('customers', 'services', 'routePrefix'));
+        $requestedId = filter_var($request->query('customer_id'), FILTER_VALIDATE_INT);
+        $selectedCustomerId = $requestedId > 0 && $customers->contains('id', $requestedId)
+            ? $requestedId
+            : null;
+
+        return view('staff.transactions.create', compact('customers', 'services', 'routePrefix', 'selectedCustomerId'));
     }
 
     /**
