@@ -137,6 +137,11 @@ sudo chown -R www-data:www-data storage bootstrap/cache && \
 sudo systemctl reload nginx
 ```
 
+Setelah optimasi, pastikan Turnstile aktif untuk registrasi. Jalankan dari direktori aplikasi tanpa mencetak kunci. Hasil yang diharapkan adalah `bool(true)`. Jika hasilnya salah, periksa `TURNSTILE_ENABLED`, kedua kunci, dan cache konfigurasi.
+```bash
+php artisan tinker --no-interaction --execute 'var_dump(app(\App\Services\TurnstileVerifier::class)->isEnabled());'
+```
+
 ---
 
 ## 7. Pemeliharaan Antrean Background Job, Scheduler & Keamanan Server
