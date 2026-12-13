@@ -9,9 +9,13 @@ use App\Models\Transaction;
 use App\Services\Reports\ServiceTurnaroundEvaluation;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Validator as DateValidator;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -22,18 +26,32 @@ class ReportController extends Controller
      */
     public function index(Request $request): View
     {
-        $filters = $this->resolveDateFilters($request);
-        $query = $this->buildReportQuery($filters);
+        $validator = $this->validateDateRange($request);
+        $dateErrors = $validator->errors();
+        $filters = $this->resolveDateFilters($request, $validator);
 
-        // Agregasi Ringkasan Kinerja (Sesuai Aturan P9: Agregasi Tingkat Database)
-        $summary = $this->calculateSummary($filters);
-
-        // Data transaksi untuk pratinjau tabel di web
-        $transactions = (clone $query)
-            ->with(['customer', 'details.service', 'payments', 'creator'])
-            ->latest('id')
-            ->paginate(15)
-            ->withQueryString();
+        if ($dateErrors->isNotEmpty()) {
+            $transactions = new LengthAwarePaginator([], 0, 15);
+            $summary = [
+                'total_transactions' => 0,
+                'total_billed' => 0,
+                'total_revenue' => 0,
+                'total_receivables' => 0,
+                'average_ticket' => 0,
+                'payment_methods' => ['Tunai' => 0, 'Transfer' => 0, 'QRIS' => 0],
+                'status_breakdown' => [],
+                'service_durations' => [],
+                'overall_avg_duration_hours' => 0,
+                'overall_on_time_percentage' => 0,
+            ];
+        } else {
+            $summary = $this->calculateSummary($filters);
+            $transactions = $this->buildReportQuery($filters)
+                ->with(['customer', 'details.service', 'payments', 'creator'])
+                ->latest('id')
+                ->paginate(15)
+                ->withQueryString();
+        }
 
         $services = Service::query()->orderBy('name')->get();
         $statuses = TransactionStatus::cases();
@@ -43,6 +61,8 @@ class ReportController extends Controller
             'summary' => $summary,
             'services' => $services,
             'statuses' => $statuses,
+            'dateErrors' => $dateErrors,
+            'dateInputs' => $validator->getData(),
             'filters' => $filters,
         ]);
     }
@@ -51,9 +71,14 @@ class ReportController extends Controller
      * Ekspor dokumen ringkasan eksekutif siap cetak dalam format PDF via DomPDF.
      * (Sesuai P9: Dibatasi untuk dokumen ringkas 1-2 halaman, tidak membebani memori).
      */
-    public function exportPdf(Request $request): Response
+    public function exportPdf(Request $request): Response|RedirectResponse
     {
-        $filters = $this->resolveDateFilters($request);
+        $validator = $this->validateDateRange($request);
+        if ($validator->fails()) {
+            return redirect()->route('admin.reports.index', $request->query())->withErrors($validator);
+        }
+
+        $filters = $this->resolveDateFilters($request, $validator);
         $summary = $this->calculateSummary($filters);
 
         // Ambil data transaksi relevan (maksimal 100 data untuk menjaga stabilitas rendering DomPDF)
@@ -87,9 +112,14 @@ class ReportController extends Controller
     /**
      * Ekspor lembar kerja spreadsheet Excel (.xls) analitis keuangan Owner dengan tabel terformat.
      */
-    public function exportExcel(Request $request): Response
+    public function exportExcel(Request $request): Response|RedirectResponse
     {
-        $filters = $this->resolveDateFilters($request);
+        $validator = $this->validateDateRange($request);
+        if ($validator->fails()) {
+            return redirect()->route('admin.reports.index', $request->query())->withErrors($validator);
+        }
+
+        $filters = $this->resolveDateFilters($request, $validator);
         $summary = $this->calculateSummary($filters);
 
         $transactions = $this->buildReportQuery($filters)
@@ -123,9 +153,14 @@ class ReportController extends Controller
      * Ekspor CSV Streaming Memory-Safe untuk Dataset Besar.
      * (Sesuai P9: Memanfaatkan response()->streamDownload() + lazyById() agar RAM server tetap stabil).
      */
-    public function exportCsv(Request $request): StreamedResponse
+    public function exportCsv(Request $request): StreamedResponse|RedirectResponse
     {
-        $filters = $this->resolveDateFilters($request);
+        $validator = $this->validateDateRange($request);
+        if ($validator->fails()) {
+            return redirect()->route('admin.reports.index', $request->query())->withErrors($validator);
+        }
+
+        $filters = $this->resolveDateFilters($request, $validator);
         $query = $this->buildReportQuery($filters);
 
         $fileName = sprintf(
@@ -213,29 +248,34 @@ class ReportController extends Controller
         return $text;
     }
 
+    private function validateDateRange(Request $request): DateValidator
+    {
+        return Validator::make([
+            'start_date' => $request->input('start_date') ?? now()->startOfMonth()->toDateString(),
+            'end_date' => $request->input('end_date') ?? now()->toDateString(),
+        ], [
+            'start_date' => ['bail', 'required', 'date_format:Y-m-d'],
+            'end_date' => ['bail', 'required', 'date_format:Y-m-d', 'after_or_equal:start_date'],
+        ], [
+            'start_date.*' => 'Tanggal mulai tidak valid.',
+            'end_date.date_format' => 'Tanggal akhir tidak valid.',
+            'end_date.required' => 'Tanggal akhir tidak valid.',
+            'end_date.after_or_equal' => 'Tanggal akhir tidak boleh lebih awal dari tanggal mulai.',
+        ]);
+    }
+
     /**
      * Resolusi filter tanggal dengan pencegahan jebakan tanggal terpotong (endOfDay).
      *
-     * @return array{start_date: Carbon, end_date: Carbon, status: ?string, payment_status: ?string, search: ?string}
+     * @return array{start_date: ?Carbon, end_date: ?Carbon, status: ?string, payment_status: ?string, search: ?string}
      */
-    protected function resolveDateFilters(Request $request): array
+    protected function resolveDateFilters(Request $request, DateValidator $validator): array
     {
-        $startDate = $request->filled('start_date')
-            ? Carbon::parse((string) $request->input('start_date'))->startOfDay()
-            : now()->startOfMonth()->startOfDay();
-
-        // ATURAN P9: Wajib endOfDay() agar transaksi pada 23:59:59 tidak terpotong
-        $endDate = $request->filled('end_date')
-            ? Carbon::parse((string) $request->input('end_date'))->endOfDay()
-            : now()->endOfDay();
-
-        if ($startDate->isAfter($endDate)) {
-            $startDate = $endDate->copy()->startOfMonth()->startOfDay();
-        }
+        $dates = $validator->passes() ? $validator->validated() : [];
 
         return [
-            'start_date' => $startDate,
-            'end_date' => $endDate,
+            'start_date' => isset($dates['start_date']) ? Carbon::parse($dates['start_date'])->startOfDay() : null,
+            'end_date' => isset($dates['end_date']) ? Carbon::parse($dates['end_date'])->endOfDay() : null,
             'status' => $request->filled('status') ? (string) $request->input('status') : null,
             'payment_status' => $request->filled('payment_status') ? (string) $request->input('payment_status') : null,
             'search' => $request->filled('search') ? trim((string) $request->input('search')) : null,
