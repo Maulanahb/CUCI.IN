@@ -2,12 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\ImportMasterDataRequest;
 use App\Http\Requests\ServiceRequest;
 use App\Models\Service;
+use App\Services\ImportServices;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ServiceController extends Controller
 {
@@ -69,21 +72,48 @@ class ServiceController extends Controller
             $servicesQuery->where('service_type', 'khusus');
         }
 
-        // Urutan: Layanan aktif di atas, lalu urut abjad nama layanan
-        $services = $servicesQuery
-            ->orderByDesc('is_active')
-            ->orderBy('name')
-            ->paginate(12)
-            ->withQueryString();
+        $sort = $request->query('sort');
+        $direction = $request->query('dir');
+        $columns = [
+            'name' => 'name',
+            'price' => 'price',
+            'duration' => 'estimated_duration',
+            'status' => 'is_active',
+        ];
+
+        if (is_string($sort) && isset($columns[$sort]) && in_array($direction, ['asc', 'desc'], true)) {
+            $servicesQuery->orderBy($columns[$sort], $direction)->orderBy('id');
+        } else {
+            $sort = null;
+            $direction = null;
+            $servicesQuery->orderByDesc('is_active')->orderBy('name');
+        }
+
+        $services = $servicesQuery->paginate(12)->withQueryString();
 
         return view('services.index', compact(
             'services',
+            'sort',
+            'direction',
             'stats',
             'search',
             'statusFilter',
             'typeFilter',
             'routePrefix'
         ));
+    }
+
+    public function downloadImportTemplate(ImportServices $importer): StreamedResponse
+    {
+        return $importer->template();
+    }
+
+    public function import(ImportMasterDataRequest $request, ImportServices $importer): RedirectResponse
+    {
+        $result = $importer->import($request->file('file'));
+
+        return redirect()->route('admin.services.index')
+            ->with('import_result', $result->toSessionArray('layanan'));
     }
 
     /**

@@ -215,6 +215,7 @@
                         method="POST"
                         action="{{ route('customer.transactions.payment-proofs.store', $selectedTransaction) }}"
                         enctype="multipart/form-data"
+                        novalidate
                         class="space-y-3 rounded-xl border border-brand-200/80 bg-brand-50/40 p-4"
                         x-data="{
                             method: @js(old('method', 'Transfer')),

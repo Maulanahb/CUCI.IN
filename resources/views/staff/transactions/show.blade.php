@@ -113,13 +113,7 @@
                 }
 
                 const form = document.getElementById('payment-form');
-
-                if (form && typeof form.reportValidity === 'function' && !form.reportValidity()) {
-                    return;
-                }
-
-                this.submitting = true;
-                form?.submit();
+                form?.requestSubmit();
             }
         }"
         @keydown.escape.window="closePayment()"
@@ -177,7 +171,7 @@
                             @click="copyCode()"
                             class="inline-flex size-9 pointer-coarse:size-11 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition-colors hover:border-brand-300 hover:bg-slate-50 hover:text-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 cursor-pointer"
                             :aria-label="copied ? 'Kode nota tersalin' : 'Salin kode nota'"
-                            title="Salin kode nota"
+                            data-tooltip="Salin kode nota"
                         >
                             <x-lucide-copy x-show="! copied" class="size-4" aria-hidden="true" />
                             <x-lucide-check x-show="copied" x-cloak class="size-4 text-emerald-600" aria-hidden="true" />
@@ -257,6 +251,7 @@
                                     $headerNextLabel = $statusValue === 'Diterima' ? 'Mulai Cuci' : 'Tandai Selesai';
                                 @endphp
                                 <form
+                                    novalidate
                                     method="POST"
                                     action="{{ route("{$currentRoutePrefix}.transactions.status", $transaction) }}"
                                     class="w-full sm:w-auto"
@@ -293,7 +288,7 @@
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 class="inline-flex items-center gap-1.5 border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 hover:border-emerald-400 cursor-pointer"
-                                title="Kirim bukti nota dan link tracking ke WhatsApp pelanggan"
+                                data-tooltip="Kirim bukti nota dan link tracking ke WhatsApp pelanggan"
                             >
                                 <x-lucide-message-circle class="size-4 text-emerald-600" aria-hidden="true" />
                                 <span>Kirim WhatsApp</span>
@@ -303,23 +298,23 @@
                         <x-ui.button
                             id="btn-print-receipt"
                             :href="route($currentRoutePrefix . '.transactions.print', $transaction)"
-                            variant="{{ ($isCancelled || $isPickedUp) ? 'primary' : 'secondary' }}"
+                            variant="{{ ($isCancelled || $isPickedUp) ? 'primary' : 'soft' }}"
                             size="sm"
                             target="_blank"
                             rel="noopener noreferrer"
                             class="inline-flex items-center gap-1.5 cursor-pointer"
                         >
-                            <x-lucide-printer class="size-4 {{ ($isCancelled || $isPickedUp) ? 'text-white' : 'text-slate-500' }}" aria-hidden="true" />
+                            <x-lucide-printer class="size-4 {{ ($isCancelled || $isPickedUp) ? 'text-white' : 'text-brand-700' }}" aria-hidden="true" />
                             <span>Cetak Struk</span>
                         </x-ui.button>
 
                         <x-ui.button
                             :href="route($currentRoutePrefix . '.transactions.index')"
-                            variant="secondary"
+                            variant="soft"
                             size="sm"
                             class="inline-flex items-center gap-1.5 cursor-pointer"
                         >
-                            <x-lucide-arrow-left class="size-4 text-slate-500" aria-hidden="true" />
+                            <x-lucide-arrow-left class="size-4 text-brand-700" aria-hidden="true" />
                             <span>Kembali</span>
                         </x-ui.button>
                     </div>
@@ -341,6 +336,7 @@
                         </div>
 
                         <form
+                            novalidate
                             method="POST"
                             action="{{ route("{$currentRoutePrefix}.transactions.status", $transaction) }}"
                             class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end"
@@ -369,30 +365,6 @@
                 </x-ui.modal>
             @endif
         </div>
-
-        {{-- ============================================================
-            FLASH PESAN SUKSES & ERROR GLOBAL
-        ============================================================= --}}
-        @if (session('success'))
-            <x-ui.alert variant="success" dismissible>
-                <div class="space-y-2">
-                    <p class="font-medium text-slate-800">{{ session('success') }}</p>
-                    @if (! $isCancelled && $waShareUrl)
-                        <div class="flex flex-wrap items-center gap-2 pt-1">
-                            <a
-                                href="{{ $waShareUrl }}"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                class="inline-flex min-h-9 pointer-coarse:min-h-11 items-center gap-1.5 rounded-lg border border-emerald-700 bg-emerald-700 px-2.5 py-1 text-xs font-bold text-white transition hover:bg-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 cursor-pointer"
-                            >
-                                <x-lucide-message-circle class="size-3.5 text-white" aria-hidden="true" />
-                                <span>Kirim Nota via WhatsApp</span>
-                            </a>
-                        </div>
-                    @endif
-                </div>
-            </x-ui.alert>
-        @endif
 
         @if ($errors->any() && ! ($errors->has('amount') || $errors->has('method') || $errors->has('cash_received') || $errors->has('proof_file') || $errors->has('status') || $errors->has('notes')))
             <x-ui.alert variant="destructive" title="Terjadi kesalahan input:" dismissible>
@@ -663,7 +635,7 @@
                                                         target="_blank"
                                                         rel="noopener noreferrer"
                                                         class="inline-flex items-center gap-1 rounded text-xs font-semibold text-brand-700 hover:text-brand-800 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
-                                                        title="Buka bukti pembayaran"
+                                                        data-tooltip="Buka bukti pembayaran"
                                                     >
                                                         <x-lucide-image class="size-3.5" aria-hidden="true" />
                                                         <span>Lihat bukti</span>
@@ -769,6 +741,7 @@
                     maxWidth="md"
                 >
                     <form
+                        novalidate
                         id="payment-form"
                         target="_self"
                         action="{{ route("{$currentRoutePrefix}.transactions.payments.store", $transaction) }}"
@@ -926,7 +899,7 @@
                                         type="button"
                                         @click="clearProofFile()"
                                         class="absolute top-2 right-2 flex size-8 pointer-coarse:size-11 items-center justify-center rounded-full bg-slate-900/75 text-white transition hover:bg-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white cursor-pointer"
-                                        title="Hapus foto"
+                                        data-tooltip="Hapus foto"
                                         aria-label="Hapus foto bukti pembayaran"
                                     >
                                         <x-lucide-x class="size-3.5" aria-hidden="true" />
@@ -1131,6 +1104,7 @@
                                 <span>Pintasan Cepat: Majukan ke status berikutnya (<strong>{{ $nextStatus === 'Diproses' ? 'Sedang Diproses' : $nextStatus }}</strong>)</span>
                             </div>
                             <form
+                                novalidate
                                 method="POST"
                                 action="{{ route("{$currentRoutePrefix}.transactions.status", $transaction) }}"
                             >
@@ -1171,6 +1145,7 @@
             @else
                 {{-- Form Update dengan Alpine.js Guard --}}
                 <form
+                    novalidate
                     x-data="{
                         submitting: false,
                         showStatusHint: false,
@@ -1349,6 +1324,7 @@
                             </p>
 
                             <form
+                                novalidate
                                 method="POST"
                                 action="{{ route("{$currentRoutePrefix}.transactions.status", $transaction) }}"
                                 class="mt-3 space-y-3"

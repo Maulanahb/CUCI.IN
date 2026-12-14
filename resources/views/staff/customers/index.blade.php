@@ -1,5 +1,7 @@
 @php
     $currentRoutePrefix = $routePrefix ?? (request()->routeIs('admin.*') ? 'admin' : 'staff');
+    $canImportCustomers = auth()->user()?->role === 'admin' && $currentRoutePrefix === 'admin';
+    $sortParams = ['sort' => $sort, 'dir' => $direction];
 @endphp
 
 <x-layouts::app title="Data Pelanggan">
@@ -14,15 +16,31 @@
                 <p class="mt-2 text-sm text-slate-600">Kontak pelanggan dan riwayat cucian dalam satu daftar.</p>
             </div>
 
-            <x-ui.button
-                type="button"
-                @click="openCreate()"
-                class="w-full shrink-0 whitespace-nowrap sm:w-auto"
-            >
-                <x-lucide-user-plus class="size-4 shrink-0" aria-hidden="true" />
-                <span>Tambah Pelanggan</span>
-            </x-ui.button>
+            <div class="flex flex-wrap items-center gap-2 sm:justify-end">
+                @if ($canImportCustomers)
+                    <x-ui.csv-import
+                        title="Impor Data Pelanggan (CSV)"
+                        :action="route('admin.customers.import')"
+                        :template-url="route('admin.customers.import.template')"
+                        columns-summary="name, phone, address"
+                        duplicate-note="Nomor HP yang sudah terdaftar (termasuk format lama atau duplikat dalam berkas) dilewati otomatis."
+                    />
+                @endif
+
+                <x-ui.button
+                    type="button"
+                    @click="openCreate()"
+                    class="grow whitespace-nowrap sm:grow-0"
+                >
+                    <x-lucide-user-plus class="size-4 shrink-0" aria-hidden="true" />
+                    <span>Tambah Pelanggan</span>
+                </x-ui.button>
+            </div>
         </div>
+
+        @if ($canImportCustomers)
+            <x-ui.csv-import-summary />
+        @endif
 
         {{-- Pesan Error Validasi --}}
         @if ($errors->any())
@@ -36,57 +54,14 @@
         @endif
 
         {{-- TABEL UTAMA PELANGGAN --}}
-        <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white">
-            {{-- Header Tabel & Kontrol Pencarian / Filter --}}
-            <div class="border-b border-slate-100 p-4 sm:p-5">
-                <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                    <div>
-                        <h2 id="customers-table-heading" class="text-base font-bold tracking-tight text-slate-900 sm:text-lg">Daftar Pelanggan Laundry</h2>
-                        <p class="text-xs text-slate-500 sm:text-sm">Klik baris pelanggan untuk membuka riwayat nota dan kelola data di panel samping.</p>
-                    </div>
-
-                    {{-- Search Input Form --}}
-                    <search class="block w-full shrink-0 sm:w-72">
-                        <form method="GET" action="{{ route("{$currentRoutePrefix}.customers.index") }}">
-                            @if ($statusFilter !== 'all')
-                                <input type="hidden" name="status" value="{{ $statusFilter }}">
-                            @endif
-                            <div class="relative">
-                                <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-500">
-                                    <x-lucide-search class="size-4" aria-hidden="true" />
-                                </div>
-                                <input
-                                    type="search"
-                                    name="q"
-                                    aria-label="Cari pelanggan berdasarkan nama, telepon, atau alamat"
-                                    value="{{ $search }}"
-                                    spellcheck="false"
-                                    autocomplete="off"
-                                    enterkeyhint="search"
-                                    placeholder="Cari nama, telepon, alamat..."
-                                    class="min-h-11 w-full rounded-xl border border-slate-200 bg-slate-50/70 py-2.5 pl-10 {{ $search !== '' ? 'pr-11' : 'pr-4' }} text-base text-slate-900 transition placeholder:text-slate-500 focus:border-brand-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 sm:text-sm"
-                                >
-                                @if ($search !== '')
-                                    <a
-                                        href="{{ route("{$currentRoutePrefix}.customers.index", ['status' => $statusFilter]) }}"
-                                        class="absolute inset-y-0 right-0 inline-flex size-11 items-center justify-center rounded-r-xl text-slate-500 transition hover:text-slate-800 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-600"
-                                        title="Hapus pencarian"
-                                        aria-label="Hapus pencarian"
-                                    >
-                                        <x-lucide-x class="size-4" aria-hidden="true" />
-                                    </a>
-                                @endif
-                            </div>
-                        </form>
-                    </search>
-                </div>
-
-                {{-- Tab Filter Status --}}
-                <x-ui.tabs variant="segmented" class="mt-4 grid! w-full grid-cols-2 sm:inline-flex! sm:w-auto" aria-label="Filter pelanggan">
+        <div class="@container overflow-hidden rounded-2xl border border-slate-200 bg-white">
+            <h2 id="customers-table-heading" class="sr-only">Daftar Pelanggan Laundry</h2>
+            <div class="flex flex-wrap items-center gap-2.5 border-b border-slate-100 p-3">
+                <x-ui.tabs variant="segmented" class="grid! w-full p-0.75! grid-cols-[auto_1fr_auto] @lg:inline-flex! @lg:w-auto" aria-label="Filter pelanggan">
                     <x-ui.tab
                         variant="segmented"
-                        class="w-full justify-center text-xs sm:w-auto sm:text-sm"
-                        :href="route($currentRoutePrefix . '.customers.index', array_filter(['q' => $search, 'status' => 'all']))"
+                        class="min-h-8! pointer-coarse:min-h-11! w-full justify-center px-1.5! @max-sm:flex-col @max-sm:gap-0.5! @lg:px-2.5! py-1! text-xs @lg:w-auto @lg:text-sm"
+                        :href="route($currentRoutePrefix . '.customers.index', array_filter(['q' => $search, 'status' => 'all']) + $sortParams)"
                         :active="$statusFilter === 'all'"
                         :badge="$counts['all']"
                     >
@@ -94,8 +69,8 @@
                     </x-ui.tab>
                     <x-ui.tab
                         variant="segmented"
-                        class="w-full justify-center text-xs sm:w-auto sm:text-sm"
-                        :href="route($currentRoutePrefix . '.customers.index', array_filter(['q' => $search, 'status' => 'processing']))"
+                        class="min-h-8! pointer-coarse:min-h-11! w-full justify-center px-1.5! @max-sm:flex-col @max-sm:gap-0.5! @lg:px-2.5! py-1! text-xs @lg:w-auto @lg:text-sm"
+                        :href="route($currentRoutePrefix . '.customers.index', array_filter(['q' => $search, 'status' => 'processing']) + $sortParams)"
                         :active="$statusFilter === 'processing'"
                         :badge="$counts['processing']"
                     >
@@ -103,14 +78,60 @@
                     </x-ui.tab>
                     <x-ui.tab
                         variant="segmented"
-                        class="w-full justify-center text-xs sm:w-auto sm:text-sm"
-                        :href="route($currentRoutePrefix . '.customers.index', array_filter(['q' => $search, 'status' => 'completed']))"
+                        class="min-h-8! pointer-coarse:min-h-11! w-full justify-center px-1.5! @max-sm:flex-col @max-sm:gap-0.5! @lg:px-2.5! py-1! text-xs @lg:w-auto @lg:text-sm"
+                        :href="route($currentRoutePrefix . '.customers.index', array_filter(['q' => $search, 'status' => 'completed']) + $sortParams)"
                         :active="$statusFilter === 'completed'"
                         :badge="$counts['completed']"
                     >
                         Selesai
                     </x-ui.tab>
                 </x-ui.tabs>
+
+                <search class="min-w-0 flex-[1_1_20rem]">
+                    <form novalidate method="GET" action="{{ route("{$currentRoutePrefix}.customers.index") }}" class="flex items-center gap-2">
+                        @if ($sort !== null)
+                            <input type="hidden" name="sort" value="{{ $sort }}">
+                            <input type="hidden" name="dir" value="{{ $direction }}">
+                        @endif
+                        @if ($statusFilter !== 'all')
+                            <input type="hidden" name="status" value="{{ $statusFilter }}">
+                        @endif
+                        <div class="relative min-w-0 flex-1">
+                            <x-lucide-search class="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
+                            <input
+                                type="search"
+                                name="q"
+                                aria-label="Cari pelanggan berdasarkan nama, telepon, atau alamat"
+                                value="{{ $search }}"
+                                spellcheck="false"
+                                autocomplete="off"
+                                enterkeyhint="search"
+                                placeholder="Cari nama, telepon, alamat..."
+                                class="h-10 pointer-coarse:h-11 w-full min-w-0 rounded-xl border border-slate-200 bg-slate-50/70 pl-9 {{ $search !== '' ? 'pr-11' : 'pr-3' }} text-sm text-slate-800 transition-colors placeholder:text-slate-500 hover:border-slate-300 hover:bg-white focus:border-brand-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20"
+                            >
+                            @if ($search !== '')
+                                <a
+                                    href="{{ route("{$currentRoutePrefix}.customers.index", ['status' => $statusFilter] + $sortParams) }}"
+                                    class="absolute inset-y-0 right-0 inline-flex w-11 items-center justify-center rounded-r-xl text-slate-500 transition hover:text-slate-800 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-600"
+                                    data-tooltip="Hapus pencarian"
+                                    aria-label="Hapus pencarian"
+                                >
+                                    <x-lucide-x class="size-4" aria-hidden="true" />
+                                </a>
+                            @endif
+                        </div>
+                        <x-ui.button type="submit" size="md" class="h-10! pointer-coarse:h-11! shrink-0 px-3.5!">
+                            <x-lucide-search class="size-4 shrink-0" aria-hidden="true" />
+                            <span>Cari</span>
+                        </x-ui.button>
+                        @if ($search !== '' || $statusFilter !== 'all' || $sort !== null)
+                            <x-ui.button :href="route($currentRoutePrefix . '.customers.index')" variant="secondary" size="md" class="h-10! pointer-coarse:h-11! shrink-0 px-3!" data-tooltip="Reset semua filter">
+                                <x-lucide-rotate-ccw class="size-4 shrink-0" aria-hidden="true" />
+                                <span class="sr-only @5xl:not-sr-only">Reset</span>
+                            </x-ui.button>
+                        @endif
+                    </form>
+                </search>
             </div>
 
             {{-- Desktop Table View (>=xl) --}}
@@ -124,10 +145,10 @@
                     <caption class="sr-only">Daftar pelanggan laundry terdaftar</caption>
                     <thead class="border-b border-slate-200/80 bg-slate-50/75 text-xs font-bold uppercase tracking-wider text-slate-600">
                         <tr>
-                            <th scope="col" class="px-4 py-3">Pelanggan</th>
+                            <x-ui.sort-header column="name" label="Pelanggan" :sort="$sort" :direction="$direction" class="px-4 py-3" />
                             <th scope="col" class="px-4 py-3">Kontak / WhatsApp</th>
                             <th scope="col" class="px-4 py-3">Alamat Domisili</th>
-                            <th scope="col" class="px-4 py-3">Total Nota</th>
+                            <x-ui.sort-header column="orders" label="Total Nota" :sort="$sort" :direction="$direction" class="px-4 py-3" />
                             <th scope="col" class="px-4 py-3 text-right">Aksi</th>
                         </tr>
                     </thead>
@@ -170,7 +191,7 @@
                                             target="_blank"
                                             rel="noopener noreferrer"
                                             class="group/wa inline-flex items-center gap-1.5 rounded font-mono text-sm font-bold tabular-nums text-slate-800 transition hover:text-emerald-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
-                                            title="Buka obrolan WhatsApp ke {{ $customer->name }}"
+                                            data-tooltip="Buka obrolan WhatsApp ke {{ $customer->name }}"
                                         >
                                             <x-lucide-message-circle class="size-3.5 shrink-0 text-emerald-600" aria-hidden="true" />
                                             <span class="underline-offset-2 group-hover/wa:underline">{{ $customer->phone }}</span>
@@ -182,7 +203,7 @@
 
                                 {{-- Alamat --}}
                                 <td class="px-4 py-3.5">
-                                    <span class="line-clamp-1 max-w-[210px] text-slate-600" title="{{ $customer->address ?: '-' }}">
+                                    <span class="line-clamp-1 max-w-[210px] text-slate-600" data-tooltip="{{ $customer->address ?: '-' }}">
                                         {{ $customer->address ?: '-' }}
                                     </span>
                                 </td>
@@ -195,7 +216,7 @@
                                                 {{ $customer->transactions_count }} Nota
                                             </span>
                                             @if ($customer->transactions_count >= 10)
-                                                <span class="inline-flex items-center gap-1 rounded-md border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-xs font-bold text-amber-800" title="Pelanggan loyal (>=10 transaksi)">
+                                                <span class="inline-flex items-center gap-1 rounded-md border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-xs font-bold text-amber-800" data-tooltip="Pelanggan loyal (>=10 transaksi)">
                                                     <x-lucide-crown class="size-3 shrink-0 text-amber-600" aria-hidden="true" />
                                                     <span>Loyal</span>
                                                 </span>
@@ -215,24 +236,29 @@
                                             type="button"
                                             @click="openEdit({{ $customer->id }})"
                                             class="group/act inline-flex min-h-9 pointer-coarse:min-h-11 items-center justify-center gap-1 rounded-lg border border-amber-200/80 bg-amber-50/90 px-2.5 py-1 text-xs font-bold text-amber-900 transition hover:border-amber-700 hover:bg-amber-700 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 cursor-pointer"
-                                            title="Edit data kontak dan alamat domisili"
+                                            data-tooltip="Edit data kontak dan alamat domisili"
                                         >
                                             <x-lucide-pencil class="size-3.5 text-amber-700 transition-colors group-hover/act:text-white" aria-hidden="true" />
                                             <span>Edit</span>
                                         </button>
 
-                                        @if ($customer->transactions_count === 0)
+                                        @if ($customer->transactions_count === 0 && $customer->user_id === null)
                                             <button
                                                 type="button"
                                                 @click="openDelete({{ json_encode($cData) }})"
                                                 class="group/act inline-flex min-h-9 pointer-coarse:min-h-11 w-[78px] items-center justify-center gap-1 rounded-lg border border-rose-200/80 bg-rose-50/90 px-2 py-1 text-xs font-bold text-rose-900 transition hover:border-rose-600 hover:bg-rose-600 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600 cursor-pointer"
-                                                title="Hapus pelanggan (hanya diperbolehkan untuk yang belum memiliki riwayat transaksi)"
+                                                data-tooltip="Hapus pelanggan (hanya diperbolehkan untuk yang belum memiliki riwayat transaksi)"
                                             >
                                                 <x-lucide-trash-2 class="size-3.5 text-rose-700 transition-colors group-hover/act:text-white" aria-hidden="true" />
                                                 <span>Hapus</span>
                                             </button>
+                                        @elseif ($customer->transactions_count === 0)
+                                            <x-ui.badge tone="neutral" size="sm" tabindex="0" data-tooltip="Terkunci: Pelanggan terhubung dengan akun login. Kelola melalui menu Manajemen Pengguna.">
+                                                <x-lucide-lock class="size-3" aria-hidden="true" />
+                                                <span>Akun Terdaftar</span>
+                                            </x-ui.badge>
                                         @else
-                                            <x-ui.badge tone="neutral" size="sm" title="Terkunci: Pelanggan memiliki riwayat transaksi aktif/selesai">
+                                            <x-ui.badge tone="neutral" size="sm" tabindex="0" data-tooltip="Terkunci: Pelanggan memiliki riwayat transaksi aktif/selesai">
                                                 <x-lucide-lock class="size-3" aria-hidden="true" />
                                                 <span>Terkunci</span>
                                             </x-ui.badge>
@@ -311,7 +337,7 @@
                             </div>
                             <div class="flex shrink-0 items-center gap-1">
                                 @if ($customer->transactions_count >= 10)
-                                    <span class="inline-flex items-center gap-0.5 rounded-md border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-xs font-bold text-amber-800" title="Pelanggan loyal">
+                                    <span class="inline-flex items-center gap-0.5 rounded-md border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-xs font-bold text-amber-800" data-tooltip="Pelanggan loyal">
                                         <x-lucide-crown class="size-3 text-amber-600" aria-hidden="true" />
                                         <span class="sr-only sm:not-sr-only">Loyal</span>
                                     </span>
@@ -338,7 +364,7 @@
                                     <x-lucide-pencil class="size-3.5 shrink-0" aria-hidden="true" />
                                     <span>Edit</span>
                                 </button>
-                                @if ($customer->transactions_count === 0)
+                                @if ($customer->transactions_count === 0 && $customer->user_id === null)
                                     <button
                                         type="button"
                                         @click="openDelete({{ json_encode($cData) }})"
@@ -347,6 +373,11 @@
                                         <x-lucide-trash-2 class="size-3.5 shrink-0" aria-hidden="true" />
                                         <span>Hapus</span>
                                     </button>
+                                @elseif ($customer->transactions_count === 0)
+                                    <x-ui.badge tone="neutral" size="sm" tabindex="0" data-tooltip="Terkunci: Pelanggan terhubung dengan akun login. Kelola melalui menu Manajemen Pengguna.">
+                                        <x-lucide-lock class="size-3" aria-hidden="true" />
+                                        <span>Akun Terdaftar</span>
+                                    </x-ui.badge>
                                 @endif
                             </div>
                         </div>
@@ -464,7 +495,7 @@
                     <a
                         :href="selectedCustomer?.create_order_url"
                         class="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-brand-700 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-brand-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 cursor-pointer"
-                        title="Buka Kasir POS untuk membuat nota cucian baru bagi pelanggan ini"
+                        data-tooltip="Buka Kasir POS untuk membuat nota cucian baru bagi pelanggan ini"
                     >
                         <x-lucide-plus-circle class="size-4 text-brand-200" aria-hidden="true" />
                         <span>Kasir POS</span>
@@ -588,6 +619,7 @@
             {{-- ============================================================= --}}
             <div x-show="drawerMode === 'edit'" class="space-y-4">
                 <form
+                    novalidate
                     id="form-edit-customer"
                     method="POST"
                     :action="selectedCustomer?.update_url"
@@ -670,6 +702,7 @@
             {{-- ============================================================= --}}
             <div x-show="drawerMode === 'create'" class="space-y-4">
                 <form
+                    novalidate
                     id="form-create-customer"
                     method="POST"
                     action="{{ route("{$currentRoutePrefix}.customers.store") }}"
@@ -759,7 +792,7 @@
                     </button>
                     <button
                         type="button"
-                        @click="const f = document.getElementById('form-edit-customer'); if (f?.reportValidity()) { isSubmitting = true; f.submit(); }"
+                        @click="document.getElementById('form-edit-customer')?.requestSubmit()"
                         :disabled="isSubmitting"
                         class="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl bg-brand-700 px-4 py-2 text-sm font-bold text-white transition hover:bg-brand-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 disabled:pointer-events-none disabled:opacity-50 sm:w-auto cursor-pointer"
                     >
@@ -780,7 +813,7 @@
                     </button>
                     <button
                         type="button"
-                        @click="const f = document.getElementById('form-create-customer'); if (f?.reportValidity()) { isSubmitting = true; f.submit(); }"
+                        @click="document.getElementById('form-create-customer')?.requestSubmit()"
                         :disabled="isSubmitting"
                         class="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl bg-brand-700 px-4 py-2 text-sm font-bold text-white transition hover:bg-brand-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 disabled:pointer-events-none disabled:opacity-50 sm:w-auto cursor-pointer"
                     >
@@ -808,7 +841,7 @@
                     <span>Penghapusan hanya diperbolehkan untuk pelanggan yang belum memiliki riwayat transaksi cucian apapun.</span>
                 </div>
 
-                <form method="POST" :action="deleteForm.actionUrl" class="mt-4 flex flex-col-reverse gap-2 border-t border-slate-100 pt-3 sm:flex-row sm:items-center sm:justify-end">
+                <form novalidate method="POST" :action="deleteForm.actionUrl" class="mt-4 flex flex-col-reverse gap-2 border-t border-slate-100 pt-3 sm:flex-row sm:items-center sm:justify-end">
                     @csrf
                     @method('DELETE')
                     <button
@@ -926,18 +959,8 @@
                                 e.preventDefault();
                                 e.stopPropagation();
 
-                                if (this.drawerMode === 'edit') {
-                                    const form = document.getElementById('form-edit-customer');
-                                    if (form && form.reportValidity()) {
-                                        this.isSubmitting = true;
-                                        form.submit();
-                                    }
-                                } else if (this.drawerMode === 'create') {
-                                    const form = document.getElementById('form-create-customer');
-                                    if (form && form.reportValidity()) {
-                                        this.isSubmitting = true;
-                                        form.submit();
-                                    }
+                                if (!this.isSubmitting && (this.drawerMode === 'edit' || this.drawerMode === 'create')) {
+                                    document.getElementById('form-' + this.drawerMode + '-customer')?.requestSubmit();
                                 }
                             }
                         });

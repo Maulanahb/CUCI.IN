@@ -30,6 +30,19 @@ class ReportController extends Controller
         $dateErrors = $validator->errors();
         $filters = $this->resolveDateFilters($request, $validator);
 
+        $sortColumns = [
+            'code' => 'transaction_code',
+            'date' => 'created_at',
+            'total' => 'total_amount',
+            'status' => 'status',
+        ];
+        $sort = $request->query('sort');
+        $direction = $request->query('dir');
+        if (! is_string($sort) || ! isset($sortColumns[$sort]) || ! in_array($direction, ['asc', 'desc'], true)) {
+            $sort = null;
+            $direction = null;
+        }
+
         if ($dateErrors->isNotEmpty()) {
             $transactions = new LengthAwarePaginator([], 0, 15);
             $summary = [
@@ -48,7 +61,8 @@ class ReportController extends Controller
             $summary = $this->calculateSummary($filters);
             $transactions = $this->buildReportQuery($filters)
                 ->with(['customer', 'details.service', 'payments', 'creator'])
-                ->latest('id')
+                ->when($sort !== null, fn (Builder $query) => $query->orderBy($sortColumns[$sort], $direction))
+                ->orderByDesc('id')
                 ->paginate(15)
                 ->withQueryString();
         }
@@ -56,13 +70,24 @@ class ReportController extends Controller
         $services = Service::query()->orderBy('name')->get();
         $statuses = TransactionStatus::cases();
 
+        $firstTransaction = Transaction::query()->min('created_at');
+        $year = now()->year;
+        $firstYear = min($year - 2, $firstTransaction ? Carbon::parse($firstTransaction)->year : $year);
+        $start = $filters['start_date'];
+        $end = $filters['end_date'];
+
         return view('admin.reports.index', [
+            'availableYears' => range($year, $firstYear),
+            'selectedMonth' => $start?->day === 1 && $end->isSameMonth($start) && $end->day === $end->daysInMonth
+                ? $start->format('Y-m') : null,
             'transactions' => $transactions,
             'summary' => $summary,
             'services' => $services,
             'statuses' => $statuses,
             'dateErrors' => $dateErrors,
             'dateInputs' => $validator->getData(),
+            'sort' => $sort,
+            'direction' => $direction,
             'filters' => $filters,
         ]);
     }
@@ -250,9 +275,32 @@ class ReportController extends Controller
 
     private function validateDateRange(Request $request): DateValidator
     {
+        $start = $request->input('start_date') ?? now()->startOfMonth()->toDateString();
+        $end = $request->input('end_date') ?? now()->toDateString();
+
+        if ($request->filled('month') && ! $request->filled('start_date') && ! $request->filled('end_date')) {
+            $validator = Validator::make([
+                'month' => $request->input('month'),
+                'start_date' => '',
+                'end_date' => '',
+            ], [
+                'month' => ['string', 'date_format:Y-m'],
+            ], [
+                'month.*' => 'Bulan tidak valid. Gunakan format YYYY-MM, misalnya 2026-01.',
+            ]);
+
+            if ($validator->fails()) {
+                return $validator;
+            }
+
+            $month = Carbon::createFromFormat('!Y-m', $validator->validated()['month']);
+            $start = $month->startOfMonth()->toDateString();
+            $end = $month->endOfMonth()->toDateString();
+        }
+
         return Validator::make([
-            'start_date' => $request->input('start_date') ?? now()->startOfMonth()->toDateString(),
-            'end_date' => $request->input('end_date') ?? now()->toDateString(),
+            'start_date' => $start,
+            'end_date' => $end,
         ], [
             'start_date' => ['bail', 'required', 'date_format:Y-m-d'],
             'end_date' => ['bail', 'required', 'date_format:Y-m-d', 'after_or_equal:start_date'],

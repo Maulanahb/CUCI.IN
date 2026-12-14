@@ -19,6 +19,10 @@
             }
         @endphp
         <title>{{ isset($title) ? $title.' — ' : '' }}{{ $brandName }}</title>
+        <link rel="icon" type="image/svg+xml" href="{{ asset('logo.svg') }}">
+        <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
+        <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
+        <meta name="theme-color" content="#0e7490">
 
         @fonts
         @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -58,6 +62,8 @@
             <p>&copy; {{ date('Y') }} CUCI.IN &middot; Sistem Manajemen Operasional Laundry</p>
         </footer>
 
+        <x-ui.toast />
+        <x-ui.tooltip />
         @livewireScripts
     </body>
 </html>

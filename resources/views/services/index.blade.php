@@ -1,6 +1,7 @@
 @php
     $currentRoutePrefix = $routePrefix ?? (request()->routeIs('admin.*') ? 'admin' : 'staff');
     $isAdmin = auth()->user()?->role === 'admin';
+    $canImport = $isAdmin && $routePrefix === 'admin';
 @endphp
 
 <x-layouts::app title="Katalog Layanan Laundry">
@@ -118,7 +119,7 @@
         {{-- ============================================================
             HEADER & ACTIONS
         ============================================================= --}}
-        <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div class="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
             <div>
                 <h1 class="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
                     Katalog Layanan Laundry
@@ -129,7 +130,17 @@
                 </p>
             </div>
 
-            <div class="flex w-full shrink-0 items-center gap-2 sm:w-auto">
+            <div class="flex w-full shrink-0 flex-wrap items-center gap-2 sm:w-auto">
+                @if ($canImport)
+                    <x-ui.csv-import
+                        title="Impor Katalog Layanan (CSV)"
+                        :action="route('admin.services.import')"
+                        :template-url="route('admin.services.import.template')"
+                        columns-summary="name, price, unit, service_type, is_express, minimum_order, estimated_duration, description, is_active"
+                        duplicate-note="Nama layanan yang sudah ada (termasuk layanan nonaktif atau duplikat dalam berkas) dilewati otomatis."
+                    />
+                @endif
+
                 @if ($isAdmin)
                     <x-ui.button
                         id="btn-open-create-service"
@@ -145,7 +156,7 @@
 
                 <x-ui.button
                     href="{{ route($currentRoutePrefix . '.transactions.create') }}"
-                    :variant="$isAdmin ? 'secondary' : 'primary'"
+                    :variant="$isAdmin ? 'soft' : 'primary'"
                     size="md"
                     class="flex-1 whitespace-nowrap sm:flex-initial"
                 >
@@ -154,6 +165,10 @@
                 </x-ui.button>
             </div>
         </div>
+
+        @if ($canImport)
+            <x-ui.csv-import-summary />
+        @endif
 
         {{-- ============================================================
             ALERT VALIDASI
@@ -171,118 +186,97 @@
         {{-- ============================================================
             FILTER & SEARCH TOOLBAR
         ============================================================= --}}
-        <div class="space-y-4 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
-            <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                {{-- Tab Filter Status --}}
-                <x-ui.tabs variant="segmented" class="grid! w-full grid-cols-3 sm:inline-flex! sm:w-auto" aria-label="Filter ketersediaan layanan">
-                    <x-ui.tab
-                        variant="segmented"
-                        class="w-full justify-center px-2 text-xs sm:w-auto sm:px-3 sm:text-sm"
-                        :href="route($currentRoutePrefix . '.services.index', array_merge(request()->except(['status', 'page']), ['status' => 'all']))"
-                        :active="$statusFilter === 'all'"
-                        :badge="$stats['total']"
-                        :badgeTone="$statusFilter === 'all' ? 'brand' : 'neutral'"
-                    >
-                        <span class="sm:hidden">Semua</span>
-                        <span class="hidden sm:inline">Semua Status</span>
-                    </x-ui.tab>
-                    <x-ui.tab
-                        variant="segmented"
-                        class="w-full justify-center px-2 text-xs sm:w-auto sm:px-3 sm:text-sm"
-                        :href="route($currentRoutePrefix . '.services.index', array_merge(request()->except(['status', 'page']), ['status' => 'active']))"
-                        :active="$statusFilter === 'active'"
-                        :badge="$stats['active']"
-                        :badgeTone="$statusFilter === 'active' ? 'emerald' : 'neutral'"
-                    >
-                        Tersedia
-                    </x-ui.tab>
-                    <x-ui.tab
-                        variant="segmented"
-                        class="w-full justify-center px-2 text-xs sm:w-auto sm:px-3 sm:text-sm"
-                        :href="route($currentRoutePrefix . '.services.index', array_merge(request()->except(['status', 'page']), ['status' => 'inactive']))"
-                        :active="$statusFilter === 'inactive'"
-                        :badge="$stats['inactive']"
-                        badgeTone="neutral"
-                    >
-                        Nonaktif
-                    </x-ui.tab>
-                </x-ui.tabs>
+        <search aria-label="Filter layanan" class="flex flex-wrap items-center gap-2.5 rounded-2xl border border-slate-200 bg-white p-3">
+            <x-ui.tabs variant="segmented" class="flex-nowrap! overflow-x-auto" aria-label="Filter ketersediaan layanan">
+                <x-ui.tab
+                    variant="segmented"
+                    class="min-h-8! pointer-coarse:min-h-11! whitespace-nowrap px-2! py-1! text-xs focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-600"
+                    :href="route($currentRoutePrefix . '.services.index', array_merge(request()->except(['status', 'page']), ['status' => 'all']))"
+                    :active="$statusFilter === 'all'"
+                    :badge="$stats['total']"
+                    :badgeTone="$statusFilter === 'all' ? 'brand' : 'neutral'"
+                >
+                    Semua
+                </x-ui.tab>
+                <x-ui.tab
+                    variant="segmented"
+                    class="min-h-8! pointer-coarse:min-h-11! whitespace-nowrap px-2! py-1! text-xs focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-600"
+                    :href="route($currentRoutePrefix . '.services.index', array_merge(request()->except(['status', 'page']), ['status' => 'active']))"
+                    :active="$statusFilter === 'active'"
+                    :badge="$stats['active']"
+                    :badgeTone="$statusFilter === 'active' ? 'emerald' : 'neutral'"
+                >
+                    Tersedia
+                </x-ui.tab>
+                <x-ui.tab
+                    variant="segmented"
+                    class="min-h-8! pointer-coarse:min-h-11! whitespace-nowrap px-2! py-1! text-xs focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-600"
+                    :href="route($currentRoutePrefix . '.services.index', array_merge(request()->except(['status', 'page']), ['status' => 'inactive']))"
+                    :active="$statusFilter === 'inactive'"
+                    :badge="$stats['inactive']"
+                    badgeTone="neutral"
+                >
+                    Nonaktif
+                </x-ui.tab>
+            </x-ui.tabs>
 
-                {{-- Form Pencarian --}}
-                <search class="block w-full shrink-0 sm:w-72">
-                    <form method="GET" action="{{ route("{$currentRoutePrefix}.services.index") }}">
-                        @if ($statusFilter !== 'all')
-                            <input type="hidden" name="status" value="{{ $statusFilter }}">
-                        @endif
-                        @if (($typeFilter ?? 'all') !== 'all')
-                            <input type="hidden" name="type" value="{{ $typeFilter }}">
-                        @endif
-                        <div class="relative">
-                            <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-500">
-                                <x-lucide-search class="size-4" aria-hidden="true" />
-                            </div>
-                            <input
-                                type="search"
-                                name="q"
-                                aria-label="Cari layanan berdasarkan nama atau deskripsi"
-                                value="{{ $search }}"
-                                spellcheck="false"
-                                autocomplete="off"
-                                enterkeyhint="search"
-                                placeholder="Cari nama atau deskripsi..."
-                                class="min-h-11 w-full rounded-xl border border-slate-200 bg-slate-50/70 py-2.5 pl-10 {{ $search !== '' ? 'pr-11' : 'pr-4' }} text-base text-slate-900 transition placeholder:text-slate-500 focus:border-brand-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 sm:text-sm"
-                            />
-                            @if ($search !== '')
-                                <a
-                                    href="{{ route("{$currentRoutePrefix}.services.index", ['status' => $statusFilter, 'type' => $typeFilter ?? 'all']) }}"
-                                    class="absolute inset-y-0 right-0 inline-flex size-11 items-center justify-center rounded-r-xl text-slate-500 transition hover:text-slate-800 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-600"
-                                    title="Hapus pencarian"
-                                    aria-label="Hapus pencarian"
-                                >
-                                    <x-lucide-x class="size-4" aria-hidden="true" />
-                                </a>
-                            @endif
-                        </div>
-                    </form>
-                </search>
-            </div>
+            <form novalidate method="GET" action="{{ route("{$currentRoutePrefix}.services.index") }}" class="flex min-w-0 grow basis-[29rem] flex-wrap items-center gap-2.5">
+                @if ($sort !== null)
+                    <input type="hidden" name="sort" value="{{ $sort }}">
+                    <input type="hidden" name="dir" value="{{ $direction }}">
+                @endif
+                @if ($statusFilter !== 'all')
+                    <input type="hidden" name="status" value="{{ $statusFilter }}">
+                @endif
+                <select
+                    name="type"
+                    aria-label="Filter kategori layanan"
+                    @change="$el.form.requestSubmit()"
+                    class="h-10 pointer-coarse:h-11 w-full cursor-pointer sm:w-auto rounded-xl border border-slate-200 bg-slate-50/70 px-3 text-sm text-slate-800 transition-colors hover:border-slate-300 hover:bg-white focus:border-brand-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20"
+                >
+                    <option value="all" @selected($typeFilter === 'all')>Semua Jenis</option>
+                    <option value="express" @selected($typeFilter === 'express')>Paket Kilat / Express</option>
+                    <option value="kiloan" @selected($typeFilter === 'kiloan')>Cuci Kiloan (Kg)</option>
+                    <option value="satuan" @selected($typeFilter === 'satuan')>Cuci Satuan (Pcs)</option>
+                    <option value="khusus" @selected($typeFilter === 'khusus')>Perawatan Khusus</option>
+                </select>
 
-            {{-- Filter Chips Kategori & Paket Lanjutan --}}
-            <nav aria-label="Filter kategori layanan" class="-mx-1 flex items-center gap-2 overflow-x-auto border-t border-slate-100 px-1 pt-4 pb-1 text-sm sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
-                <span class="mr-1 shrink-0 text-xs font-bold uppercase tracking-wider text-slate-500">Kategori:</span>
-
-                @php
-                    $categoryLinks = [
-                        ['key' => 'all', 'label' => 'Semua Jenis', 'express' => false],
-                        ['key' => 'express', 'label' => 'Paket Kilat / Express', 'express' => true],
-                        ['key' => 'kiloan', 'label' => 'Cuci Kiloan (Kg)', 'express' => false],
-                        ['key' => 'satuan', 'label' => 'Cuci Satuan (Pcs)', 'express' => false],
-                        ['key' => 'khusus', 'label' => 'Perawatan Khusus', 'express' => false],
-                    ];
-                @endphp
-
-                @foreach ($categoryLinks as $cat)
-                    @php
-                        $isCatActive = ($typeFilter ?? 'all') === $cat['key'];
-                    @endphp
-                    <a
-                        href="{{ route("{$currentRoutePrefix}.services.index", array_merge(request()->except(['type', 'page']), ['type' => $cat['key']])) }}"
-                        @if ($isCatActive) aria-current="page" @endif
-                        @class([
-                            'inline-flex min-h-11 shrink-0 items-center gap-1 whitespace-nowrap rounded-lg px-3 py-2 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 sm:text-sm',
-                            'bg-brand-700 text-white' => $isCatActive,
-                            'border border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100' => ! $isCatActive && $cat['express'],
-                            'bg-slate-100 text-slate-700 hover:bg-slate-200' => ! $isCatActive && ! $cat['express'],
-                        ])
-                    >
-                        @if ($cat['express'])
-                            <x-lucide-zap class="size-3.5 shrink-0" aria-hidden="true" />
-                        @endif
-                        <span>{{ $cat['label'] }}</span>
-                    </a>
-                @endforeach
-            </nav>
-        </div>
+                <div class="relative min-w-0 flex-1">
+                    <x-lucide-search class="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
+                    <input
+                        type="search"
+                        name="q"
+                        aria-label="Cari layanan berdasarkan nama atau deskripsi"
+                        value="{{ $search }}"
+                        spellcheck="false"
+                        autocomplete="off"
+                        enterkeyhint="search"
+                        placeholder="Cari nama atau deskripsi..."
+                        class="h-10 pointer-coarse:h-11 w-full min-w-0 rounded-xl border border-slate-200 bg-slate-50/70 pl-9 {{ $search !== '' ? 'pr-11' : 'pr-3' }} text-sm text-slate-800 transition-colors placeholder:text-slate-500 hover:border-slate-300 hover:bg-white focus:border-brand-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20"
+                    />
+                    @if ($search !== '')
+                        <a
+                            href="{{ route("{$currentRoutePrefix}.services.index", ['status' => $statusFilter, 'type' => $typeFilter ?? 'all', 'sort' => $sort, 'dir' => $direction]) }}"
+                            class="absolute inset-y-0 right-0 inline-flex w-11 items-center justify-center rounded-r-xl text-slate-500 transition hover:text-slate-800 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-600"
+                            data-tooltip="Hapus pencarian"
+                            aria-label="Hapus pencarian"
+                        >
+                            <x-lucide-x class="size-4" aria-hidden="true" />
+                        </a>
+                    @endif
+                </div>
+                <x-ui.button type="submit" size="md" class="h-10! pointer-coarse:h-11! shrink-0 px-3.5!">
+                    <x-lucide-search class="size-4 shrink-0" aria-hidden="true" />
+                    <span>Cari</span>
+                </x-ui.button>
+                @if ($statusFilter !== 'all' || $typeFilter !== 'all' || $search !== '' || $sort !== null)
+                    <x-ui.button :href="route($currentRoutePrefix . '.services.index')" variant="secondary" class="h-10! pointer-coarse:h-11! shrink-0 px-3!" data-tooltip="Reset semua filter">
+                        <x-lucide-rotate-ccw class="size-4 shrink-0" aria-hidden="true" />
+                        <span class="sr-only xl:not-sr-only">Reset</span>
+                    </x-ui.button>
+                @endif
+            </form>
+        </search>
 
         {{-- ============================================================
             TABEL MASTER DATA LAYANAN (>=xl) & KARTU (<xl)
@@ -293,10 +287,10 @@
                     <caption class="sr-only">Daftar master layanan laundry</caption>
                     <thead class="hidden border-b border-slate-200/80 bg-slate-50/75 text-xs font-bold uppercase tracking-wider text-slate-600 xl:table-header-group">
                         <tr>
-                            <th scope="col" class="px-4 py-3.5">Nama Layanan &amp; Kategori</th>
-                            <th scope="col" class="px-4 py-3.5">Tarif Dinamis</th>
-                            <th scope="col" class="px-4 py-3.5">Estimasi Durasi</th>
-                            <th scope="col" class="px-4 py-3.5">Status Ketersediaan</th>
+                            <x-ui.sort-header column="name" label="Nama Layanan & Kategori" :sort="$sort" :direction="$direction" class="px-4 py-3.5" />
+                            <x-ui.sort-header column="price" label="Tarif Dinamis" :sort="$sort" :direction="$direction" class="px-4 py-3.5" />
+                            <x-ui.sort-header column="duration" label="Estimasi Durasi" :sort="$sort" :direction="$direction" class="px-4 py-3.5" />
+                            <x-ui.sort-header column="status" label="Status Ketersediaan" :sort="$sort" :direction="$direction" class="px-4 py-3.5" />
                             <th scope="col" class="px-4 py-3.5 text-center">Riwayat</th>
                             <th scope="col" class="px-4 py-3.5 text-right">Aksi</th>
                         </tr>
@@ -381,12 +375,12 @@
                                 {{-- Status Ketersediaan --}}
                                 <td class="block px-4 py-2 xl:table-cell xl:whitespace-nowrap xl:py-3.5">
                                     @if ($isAdmin)
-                                        <form method="POST" action="{{ route('admin.services.toggle', $service) }}" class="inline">
+                                        <form novalidate method="POST" action="{{ route('admin.services.toggle', $service) }}" class="inline">
                                             @csrf
                                             @method('PATCH')
                                             <button
                                                 type="submit"
-                                                title="Klik untuk mengubah status ketersediaan"
+                                                data-tooltip="Klik untuk mengubah status ketersediaan"
                                                 @class([
                                                     'inline-flex min-h-9 pointer-coarse:min-h-11 select-none items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ring-1 ring-inset transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 cursor-pointer',
                                                     'bg-emerald-50 text-emerald-700 ring-emerald-600/20 hover:bg-emerald-100/70' => $service->is_active,
@@ -428,7 +422,7 @@
                                             variant="soft"
                                             size="icon"
                                             @click="openDetailModal({{ json_encode($service) }})"
-                                            title="Lihat Detail & Simulasi"
+                                            data-tooltip="Lihat Detail & Simulasi"
                                             aria-label="Lihat detail dan simulasi {{ $service->name }}"
                                         >
                                             <x-lucide-eye class="size-4" aria-hidden="true" />
@@ -441,7 +435,7 @@
                                                 variant="soft-warning"
                                                 size="icon"
                                                 @click="openEditModal({{ json_encode($service) }})"
-                                                title="Ubah Layanan"
+                                                data-tooltip="Ubah Layanan"
                                                 aria-label="Ubah layanan {{ $service->name }}"
                                             >
                                                 <x-lucide-pencil class="size-4" aria-hidden="true" />
@@ -455,7 +449,7 @@
                                                     size="icon"
                                                     @click="openDeleteModal({{ json_encode($service) }})"
                                                     aria-label="Hapus layanan {{ $service->name }}"
-                                                    title="Hapus Layanan"
+                                                    data-tooltip="Hapus Layanan"
                                                 >
                                                     <x-lucide-trash-2 class="size-4" aria-hidden="true" />
                                                 </x-ui.button>
@@ -511,7 +505,7 @@
                 description="Daftarkan paket layanan laundry baru ke dalam sistem."
                 maxWidth="lg"
             >
-                <form method="POST" action="{{ route('admin.services.store') }}" @submit="createSubmitting = true" class="space-y-4">
+                <form novalidate method="POST" action="{{ route('admin.services.store') }}" @submit="createSubmitting = true" class="space-y-4">
                     @csrf
 
                     {{-- Nama Layanan --}}
@@ -712,6 +706,7 @@
                 maxWidth="lg"
             >
                 <form
+                    novalidate
                     method="POST"
                     :action="'{{ url('admin/services') }}/' + editForm.id"
                     @submit="editSubmitting = true"
@@ -963,6 +958,7 @@
                             Tindakan ini bersifat permanen karena layanan belum memiliki riwayat order.
                         </p>
                         <form
+                            novalidate
                             method="POST"
                             :action="'{{ url('admin/services') }}/' + deleteForm.id"
                             class="mt-6 flex flex-col-reverse gap-2 border-t border-slate-100 pt-4 sm:flex-row sm:items-center sm:justify-end"

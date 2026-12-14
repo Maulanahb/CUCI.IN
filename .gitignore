@@ -105,3 +105,8 @@ docs/screenshot_trace_viewer_asli.jpg
 /docs/images/
 /docs/prompt_*.md
 
+# Local Agent Session Caches & Personal UAS PDF
+/.ecc/
+/.github/context-mode/
+/docs/UAS_*_Kontribusi.pdf
+/REKAP-UAT-CUCIIN.md

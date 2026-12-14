@@ -11,6 +11,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\View\View;
 
 class UserController extends Controller
@@ -31,8 +32,7 @@ class UserController extends Controller
                 'laundryStatusHistories',
                 'handledComplaints',
                 'customer as has_customer_transactions' => fn (Builder $q) => $q->whereHas('transactions'),
-            ])
-            ->latest('id');
+            ]);
 
         // Pencarian Nama atau Email
         if ($search !== '') {
@@ -55,7 +55,23 @@ class UserController extends Controller
             $query->where('is_active', false);
         }
 
-        $users = $query->paginate(10)->withQueryString();
+        $sort = $request->query('sort');
+        $direction = $request->query('dir');
+        $columns = [
+            'name' => 'name',
+            'role' => 'role',
+            'status' => 'is_active',
+            'created_at' => 'created_at',
+        ];
+
+        if (is_string($sort) && isset($columns[$sort]) && in_array($direction, ['asc', 'desc'], true)) {
+            $query->orderBy($columns[$sort], $direction);
+        } else {
+            $sort = null;
+            $direction = null;
+        }
+
+        $users = $query->latest('id')->paginate(10)->withQueryString();
 
         // Statistik ringkas untuk tab filter
         $counts = [
@@ -69,6 +85,8 @@ class UserController extends Controller
 
         return view('admin.users.index', compact(
             'users',
+            'sort',
+            'direction',
             'counts',
             'search',
             'roleFilter',
@@ -146,7 +164,12 @@ class UserController extends Controller
             $payload['password'] = Hash::make($validated['password']);
         }
 
-        $user->update($payload);
+        DB::transaction(function () use ($user, $payload): void {
+            $user->update($payload);
+            if (! $user->is_active) {
+                $this->revokeActiveSessions($user);
+            }
+        });
 
         return redirect()
             ->route('admin.users.index')
@@ -163,9 +186,12 @@ class UserController extends Controller
             return back()->with('error', 'Aksi ditolak: Anda tidak dapat menonaktifkan akun administrator Anda sendiri.');
         }
 
-        $user->update([
-            'is_active' => ! $user->is_active,
-        ]);
+        DB::transaction(function () use ($user): void {
+            $user->update(['is_active' => ! $user->is_active]);
+            if (! $user->is_active) {
+                $this->revokeActiveSessions($user);
+            }
+        });
 
         $statusText = $user->is_active ? 'diaktifkan' : 'dinonaktifkan';
 
@@ -195,6 +221,7 @@ class UserController extends Controller
             DB::transaction(function () use ($user): void {
                 // Hapus profil pelanggan tanpa transaksi agar tidak terblokir FK restrictOnDelete.
                 $user->customer()->whereDoesntHave('transactions')->delete();
+                $this->revokeActiveSessions($user);
                 $user->delete();
             });
         } catch (QueryException) {
@@ -206,5 +233,14 @@ class UserController extends Controller
         return redirect()
             ->route('admin.users.index')
             ->with('success', "Akun pengguna {$userName} berhasil dihapus dari sistem.");
+    }
+
+    private function revokeActiveSessions(User $user): void
+    {
+        if (Schema::hasTable('sessions')) {
+            DB::table('sessions')->where('user_id', $user->id)->delete();
+        }
+
+        $user->tokens()->delete();
     }
 }

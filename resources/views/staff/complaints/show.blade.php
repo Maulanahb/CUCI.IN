@@ -62,7 +62,7 @@
             </div>
 
             <div class="shrink-0">
-                <x-ui.button :href="$indexRoute" variant="secondary" size="md">
+                <x-ui.button :href="$indexRoute" variant="soft" size="md">
                     <x-lucide-arrow-left class="size-4" aria-hidden="true" />
                     <span>Kembali</span>
                 </x-ui.button>
@@ -124,7 +124,7 @@
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     class="group relative block focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-600"
-                                    title="Klik untuk memperbesar gambar"
+                                    data-tooltip="Klik untuk memperbesar gambar"
                                 >
                                     <img
                                         x-ref="photoImg"
@@ -225,6 +225,7 @@
                     </p>
 
                     <form
+                        novalidate
                         method="POST"
                         action="{{ $updateRoute }}"
                         class="mt-5 space-y-4"

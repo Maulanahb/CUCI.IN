@@ -86,7 +86,7 @@ def test_admin_master_layanan_tambah_dan_toggle_status(
     expect(row).to_contain_text("Tersedia")
 
     # Toggle nonaktif
-    row.locator('button[title="Klik untuk mengubah status ketersediaan"]').click()
+    row.locator('button[data-tooltip="Klik untuk mengubah status ketersediaan"]').click()
     expect(admin_page.locator("body")).to_contain_text("berhasil dinonaktifkan")
 
 

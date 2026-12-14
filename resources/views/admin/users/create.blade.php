@@ -25,7 +25,7 @@
                 <a
                     href="{{ route('admin.users.index') }}"
                     class="flex size-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
-                    title="Kembali ke Daftar Pengguna"
+                    data-tooltip="Kembali ke Daftar Pengguna"
                     aria-label="Kembali ke Daftar Pengguna"
                 >
                     <x-lucide-arrow-left class="size-4.5" aria-hidden="true" />
@@ -52,6 +52,7 @@
         {{-- Form Kartu Tambah Pengguna --}}
         <div class="rounded-2xl border border-slate-200 bg-white p-5 sm:p-8">
             <form
+                novalidate
                 method="POST"
                 action="{{ route('admin.users.store') }}"
                 class="space-y-5"

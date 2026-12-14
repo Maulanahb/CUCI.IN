@@ -10,7 +10,7 @@ info:
     email: dev@cuci.in
 servers:
   - url: https://portal-cuciin.web.id/api
-    description: Production Server (AWS EC2 Cloudflare Flexible)
+    description: Production Server (AWS EC2 + Cloudflare Full (strict) Origin CA)
   - url: http://localhost:8000/api
     description: Local Development Environment
 
@@ -31,6 +31,9 @@ paths:
         2. Menggunakan kode nota (`TRX-XXXX`) disertai parameter query `phone_last_4` (4 digit terakhir nomor HP pelanggan).
         Pengguna terautentikasi via Sanctum (Admin/Staff, atau Customer pemilik nota) dapat mengakses kode nota tanpa `phone_last_4`.
       operationId: trackTransactionByCode
+      security:
+        - {}
+        - sanctumBearer: []
       parameters:
         - name: transaction_code
           in: path
@@ -107,6 +110,12 @@ paths:
                 $ref: '#/components/schemas/RateLimitResponse'
 
 components:
+  securitySchemes:
+    sanctumBearer:
+      type: http
+      scheme: bearer
+      bearerFormat: Laravel Sanctum Token
+      description: Opsional. Token Bearer Laravel Sanctum untuk Admin/Staff atau Customer pemilik nota agar dapat mengakses kode nota tanpa `phone_last_4`.
   schemas:
     TransactionResponse:
       type: object

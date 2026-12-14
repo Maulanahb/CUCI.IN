@@ -9,7 +9,7 @@
                 </p>
             </div>
             <div class="flex shrink-0 flex-wrap items-center gap-2.5">
-                <x-ui.button :href="route('transactions.lookup')" variant="secondary" size="md" class="whitespace-nowrap">
+                <x-ui.button :href="route('transactions.lookup')" variant="soft" size="md" class="whitespace-nowrap">
                     <x-lucide-search class="size-4 shrink-0" aria-hidden="true" />
                     <span>Lacak Kode Nota</span>
                 </x-ui.button>
@@ -75,17 +75,42 @@
         </section>
 
         {{-- Bar Pencarian & Filter --}}
-        <search class="block rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 print:hidden">
-            <form method="GET" action="{{ route('customer.transactions.index') }}" class="flex flex-wrap items-end gap-3">
-                {{-- Input Pencarian --}}
-                <div class="relative min-w-0 basis-72 grow">
-                    <label for="search-trx" class="mb-1.5 block text-sm font-bold text-slate-700">
-                        Cari Transaksi
-                    </label>
-                    <div class="relative">
-                        <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-500">
-                            <x-lucide-search class="size-4" aria-hidden="true" />
-                        </div>
+        @php
+            $hasActiveFilter = request()->filled('search') || request()->filled('status_cucian') || request()->filled('status_pembayaran');
+        @endphp
+        <search class="@container block rounded-2xl border border-slate-200 bg-white p-3 print:hidden">
+            <form method="GET" action="{{ route('customer.transactions.index') }}" class="flex flex-wrap items-center gap-2.5" novalidate>
+                <select
+                    id="status-cucian"
+                    aria-label="Status Cucian"
+                    name="status_cucian"
+                    @change="$el.form.requestSubmit()"
+                    class="h-10 pointer-coarse:h-11 w-full cursor-pointer rounded-xl border border-slate-200 bg-slate-50/70 px-3 text-sm text-slate-800 transition-colors hover:border-slate-300 hover:bg-white focus:border-brand-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 sm:w-auto"
+                >
+                    <option value="">Semua Status Cucian</option>
+                    @foreach (['Diterima', 'Diproses', 'Selesai', 'Diambil', 'Dibatalkan'] as $status)
+                        <option value="{{ $status }}" @selected(request('status_cucian') === $status)>
+                            {{ $status }}
+                        </option>
+                    @endforeach
+                </select>
+                <select
+                    id="status-pembayaran"
+                    aria-label="Status Pembayaran"
+                    name="status_pembayaran"
+                    @change="$el.form.requestSubmit()"
+                    class="h-10 pointer-coarse:h-11 w-full cursor-pointer rounded-xl border border-slate-200 bg-slate-50/70 px-3 text-sm text-slate-800 transition-colors hover:border-slate-300 hover:bg-white focus:border-brand-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 sm:w-auto"
+                >
+                    <option value="">Semua Pembayaran</option>
+                    <option value="Lunas" @selected(request('status_pembayaran') === 'Lunas')>Lunas</option>
+                    <option value="Belum Lunas" @selected(request('status_pembayaran') === 'Belum Lunas')>Belum Lunas</option>
+                    <option value="Perlu Refund" @selected(request('status_pembayaran') === 'Perlu Refund')>Perlu Refund</option>
+                    <option value="Dibatalkan" @selected(request('status_pembayaran') === 'Dibatalkan')>Dibatalkan</option>
+                </select>
+                <div class="flex min-w-0 flex-[1_1_20rem] items-center gap-2">
+                    <div class="relative min-w-0 flex-1">
+                        <label for="search-trx" class="sr-only">Cari transaksi</label>
+                        <x-lucide-search class="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
                         <input
                             id="search-trx"
                             type="search"
@@ -95,69 +120,19 @@
                             autocomplete="off"
                             enterkeyhint="search"
                             placeholder="Cari kode transaksi, paket layanan..."
-                            class="min-h-11 w-full rounded-xl border border-slate-200 bg-slate-50/50 py-2.5 pl-10 pr-4 text-base text-slate-900 placeholder:text-slate-500 transition focus:border-brand-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 sm:text-sm"
+                            class="h-10 pointer-coarse:h-11 w-full min-w-0 rounded-xl border border-slate-200 bg-slate-50/70 pl-9 pr-3 text-sm text-slate-800 transition-colors placeholder:text-slate-500 hover:border-slate-300 hover:bg-white focus:border-brand-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20"
                         />
                     </div>
-                </div>
-
-                {{-- Dropdown Filter & Tombol Aksi --}}
-                <div class="grid w-full grid-cols-1 gap-2.5 sm:flex sm:w-auto sm:flex-wrap sm:items-end">
-                    {{-- Filter Status Cucian --}}
-                    <div class="w-full sm:w-auto">
-                        <label for="status-cucian" class="mb-1.5 block text-sm font-bold text-slate-700">
-                            Status Cucian
-                        </label>
-                        <select
-                            id="status-cucian"
-                            name="status_cucian"
-                            class="min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-base text-slate-700 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-500/20 sm:w-auto sm:text-sm cursor-pointer"
-                        >
-                            <option value="">Semua Status Cucian</option>
-                            @foreach (['Diterima', 'Diproses', 'Selesai', 'Diambil', 'Dibatalkan'] as $status)
-                                <option value="{{ $status }}" @selected(request('status_cucian') === $status)>
-                                    {{ $status }}
-                                </option>
-                            @endforeach
-                        </select>
-                    </div>
-
-                    {{-- Filter Status Pembayaran --}}
-                    <div class="w-full sm:w-auto">
-                        <label for="status-pembayaran" class="mb-1.5 block text-sm font-bold text-slate-700">
-                            Pembayaran
-                        </label>
-                        <select
-                            id="status-pembayaran"
-                            name="status_pembayaran"
-                            class="min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-base text-slate-700 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-500/20 sm:w-auto sm:text-sm cursor-pointer"
-                        >
-                            <option value="">Semua Pembayaran</option>
-                            <option value="Lunas" @selected(request('status_pembayaran') === 'Lunas')>Lunas</option>
-                            <option value="Belum Lunas" @selected(request('status_pembayaran') === 'Belum Lunas')>Belum Lunas</option>
-                            <option value="Perlu Refund" @selected(request('status_pembayaran') === 'Perlu Refund')>Perlu Refund</option>
-                            <option value="Dibatalkan" @selected(request('status_pembayaran') === 'Dibatalkan')>Dibatalkan</option>
-                        </select>
-                    </div>
-
-                    {{-- Tombol Terapkan & Reset --}}
-                    <div class="flex items-center gap-2">
-                        <button
-                            type="submit"
-                            class="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 sm:flex-initial cursor-pointer"
-                        >
-                            <x-lucide-search class="size-4 shrink-0" aria-hidden="true" />
-                            <span>Terapkan</span>
-                        </button>
-
-                        <a
-                            href="{{ route('customer.transactions.index') }}"
-                            class="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:border-slate-300 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 sm:flex-initial"
-                            title="Reset semua filter pencarian"
-                        >
-                            <x-lucide-rotate-ccw class="size-4 shrink-0 text-slate-500" aria-hidden="true" />
-                            <span>Reset</span>
-                        </a>
-                    </div>
+                    <x-ui.button type="submit" size="md" class="h-10! pointer-coarse:h-11! shrink-0 px-3.5!">
+                        <x-lucide-search class="size-4 shrink-0" aria-hidden="true" />
+                        <span>Cari</span>
+                    </x-ui.button>
+                    @if ($hasActiveFilter)
+                        <x-ui.button :href="route('customer.transactions.index')" variant="secondary" size="md" class="h-10! pointer-coarse:h-11! shrink-0 px-3!" data-tooltip="Reset semua filter">
+                            <x-lucide-rotate-ccw class="size-4 shrink-0" aria-hidden="true" />
+                            <span class="sr-only @5xl:not-sr-only">Reset</span>
+                        </x-ui.button>
+                    @endif
                 </div>
             </form>
         </search>
@@ -222,7 +197,7 @@
                                         {{-- Layanan --}}
                                         <td class="py-3.5 px-4">
                                             <div class="max-w-[220px]">
-                                                <p class="font-semibold text-slate-800 truncate" title="{{ $servicesText ?: 'Layanan Laundry' }}">
+                                                <p class="font-semibold text-slate-800 truncate" data-tooltip="{{ $servicesText ?: 'Layanan Laundry' }}">
                                                     {{ $servicesText ?: 'Layanan Laundry' }}
                                                 </p>
                                                 @if ($totalWeight > 0)
@@ -263,7 +238,7 @@
                                             <a
                                                 href="{{ $detailUrl }}"
                                                 class="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 transition hover:border-brand-300 hover:bg-slate-50 hover:text-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
-                                                title="Lihat Detail Nota"
+                                                data-tooltip="Lihat Detail Nota"
                                                 aria-label="Lihat detail nota {{ $trx->transaction_code }}"
                                             >
                                                 <x-lucide-eye class="size-4 shrink-0" aria-hidden="true" />
@@ -347,10 +322,6 @@
                 </div>
             </div>
         @else
-            @php
-                $hasActiveFilter = request()->filled('search') || request()->filled('status_cucian') || request()->filled('status_pembayaran');
-            @endphp
-
             {{-- Tampilan Kosong (Empty State) --}}
             <div class="rounded-2xl border border-slate-200 bg-white p-8 text-center sm:p-12">
                 @if ($hasActiveFilter)

@@ -9,7 +9,7 @@
 
 {{-- Form Pencarian Nota --}}
 <search class="block {{ $searchContainerClass }} rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 print:hidden">
-    <form method="GET" action="{{ route('transactions.lookup') }}" class="space-y-3.5">
+    <form method="GET" action="{{ route('transactions.lookup') }}" class="space-y-3.5" novalidate>
         <div class="grid grid-cols-1 gap-3 {{ $isStaffOrAdmin ? '' : 'sm:grid-cols-12' }}">
             <div class="{{ $isStaffOrAdmin ? '' : 'sm:col-span-7' }}">
                 <label for="code" class="mb-1.5 block text-xs font-bold text-slate-700">
@@ -266,16 +266,6 @@
     @endphp
 
     <div class="{{ $resultContainerClass }} space-y-6">
-        @if (session('payment_proof_success'))
-            <div role="status" class="flex items-start gap-3 rounded-2xl border border-emerald-200 bg-emerald-50/90 p-4 text-xs font-semibold text-emerald-900 print:hidden">
-                <x-lucide-check-circle class="mt-0.5 size-5 shrink-0 text-emerald-600" aria-hidden="true" />
-                <div class="space-y-0.5">
-                    <p class="font-bold text-emerald-950">Bukti Pembayaran Terkirim!</p>
-                    <p class="text-emerald-800">{{ session('payment_proof_success') }}</p>
-                </div>
-            </div>
-        @endif
-
         {{-- 1. Stepper Timeline Status Laundry --}}
         <div class="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
             <div class="flex flex-col gap-3 border-b border-slate-100 pb-4 sm:flex-row sm:items-start sm:justify-between">
@@ -618,6 +608,7 @@
                         method="POST"
                         action="{{ route('transactions.lookup.payment-proof') }}"
                         enctype="multipart/form-data"
+                        novalidate
                         class="space-y-4"
                         @submit="isSubmitting = true"
                     >
@@ -972,11 +963,11 @@
         if (input && entry && entry.code) {
             input.value = entry.code;
             if (IS_STAFF_OR_ADMIN || (phoneInput && /^\d{4}$/.test(phoneInput.value.trim()))) {
-                input.form?.submit();
+                input.form?.requestSubmit();
             } else if (phoneInput) {
                 phoneInput.focus();
             } else {
-                input.form?.submit();
+                input.form?.requestSubmit();
             }
         }
     }
@@ -1233,11 +1224,11 @@
         if (input && target.code) {
             input.value = target.code;
             if (IS_STAFF_OR_ADMIN || (phoneInput && /^\d{4}$/.test(phoneInput.value.trim()))) {
-                input.form?.submit();
+                input.form?.requestSubmit();
             } else if (phoneInput) {
                 phoneInput.focus();
             } else {
-                input.form?.submit();
+                input.form?.requestSubmit();
             }
         }
     }

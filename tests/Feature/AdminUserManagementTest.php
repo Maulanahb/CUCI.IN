@@ -10,6 +10,7 @@ use App\Models\Transaction;
 use App\Models\User;
 use App\Services\ComplaintCodeGenerator;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
@@ -198,6 +199,83 @@ class AdminUserManagementTest extends TestCase
         $this->assertDatabaseHas('users', [
             'id' => $this->admin->id,
         ]);
+    }
+
+    private function createUserWithActiveAccess(): User
+    {
+        $user = User::factory()->staff()->create();
+        DB::table('sessions')->insert([
+            'id' => 'staff-session',
+            'user_id' => $user->id,
+            'payload' => '',
+            'last_activity' => time(),
+        ]);
+        $user->createToken('mobile');
+
+        return $user;
+    }
+
+    /** @return array<string, string|int> */
+    private function registrationPayload(User $user): array
+    {
+        return [
+            'name' => 'Budi Santoso',
+            'email' => $user->email,
+            'phone' => '081234567890',
+            'password' => 'password123',
+            'password_confirmation' => 'password123',
+            '_hp_timestamp' => time() - 5,
+        ];
+    }
+
+    public function test_deleting_unused_user_prevents_login_revokes_sessions_and_allows_reregistration(): void
+    {
+        $user = $this->createUserWithActiveAccess();
+
+        $this->actingAs($this->admin)->delete(route('admin.users.destroy', $user))
+            ->assertSessionHas('success');
+        $this->assertModelMissing($user);
+        $this->assertDatabaseMissing('sessions', ['user_id' => $user->id]);
+        $this->assertDatabaseMissing('personal_access_tokens', ['tokenable_id' => $user->id]);
+
+        $this->actingAsGuest()->post(route('login.store'), ['email' => $user->email, 'password' => 'password'])
+            ->assertSessionHasErrors(['email' => 'Email atau password yang Anda masukkan salah.']);
+        $this->assertGuest();
+
+        $this->post(route('register.store'), $this->registrationPayload($user))->assertSessionHasNoErrors();
+        $this->assertAuthenticated();
+        $this->assertDatabaseHas('users', ['email' => $user->email, 'role' => 'customer']);
+    }
+
+    public function test_deactivating_user_revokes_active_sessions_and_blocks_reregistration(): void
+    {
+        $user = $this->createUserWithActiveAccess();
+
+        $this->actingAs($this->admin)->patch(route('admin.users.toggle-status', $user))
+            ->assertSessionHas('success');
+        $this->assertFalse($user->refresh()->is_active);
+        $this->assertDatabaseMissing('sessions', ['user_id' => $user->id]);
+        $this->assertDatabaseMissing('personal_access_tokens', ['tokenable_id' => $user->id]);
+
+        $this->actingAsGuest()->post(route('login.store'), ['email' => $user->email, 'password' => 'password'])
+            ->assertSessionHasErrors(['email' => 'Akun Anda sedang dinonaktifkan. Silakan hubungi administrator.']);
+        $this->assertGuest();
+        $this->post(route('register.store'), $this->registrationPayload($user))
+            ->assertSessionHasErrors(['email' => 'Email ini sudah terdaftar.']);
+    }
+
+    public function test_deactivating_via_user_edit_revokes_sessions_and_tokens(): void
+    {
+        $user = $this->createUserWithActiveAccess();
+
+        $this->actingAs($this->admin)->put(route('admin.users.update', $user), [
+            ...$user->only('name', 'email', 'role'),
+            'is_active' => '0',
+        ])->assertSessionHas('success');
+
+        $this->assertFalse($user->refresh()->is_active);
+        $this->assertDatabaseMissing('sessions', ['user_id' => $user->id]);
+        $this->assertDatabaseMissing('personal_access_tokens', ['tokenable_id' => $user->id]);
     }
 
     public function test_deactivated_user_cannot_login(): void

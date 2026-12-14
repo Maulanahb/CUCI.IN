@@ -182,6 +182,13 @@ Route::middleware(['auth', 'active'])->group(function () {
             Route::get('/customers', [CustomerController::class, 'index'])
                 ->name('customers.index');
 
+            Route::get('/customers/import/template', [CustomerController::class, 'downloadImportTemplate'])
+                ->name('customers.import.template');
+
+            Route::post('/customers/import', [CustomerController::class, 'import'])
+                ->middleware('throttle:5,1,master-data-import')
+                ->name('customers.import');
+
             Route::post('/customers', [CustomerController::class, 'store'])
                 ->name('customers.store');
 
@@ -234,6 +241,13 @@ Route::middleware(['auth', 'active'])->group(function () {
             // Layanan (CRUD Master Layanan untuk Admin)
             Route::get('/services', [ServiceController::class, 'index'])
                 ->name('services.index');
+
+            Route::get('/services/import/template', [ServiceController::class, 'downloadImportTemplate'])
+                ->name('services.import.template');
+
+            Route::post('/services/import', [ServiceController::class, 'import'])
+                ->middleware('throttle:5,1,master-data-import')
+                ->name('services.import');
 
             Route::post('/services', [ServiceController::class, 'store'])
                 ->name('services.store');

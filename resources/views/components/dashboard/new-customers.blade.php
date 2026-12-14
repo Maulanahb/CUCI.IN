@@ -1,6 +1,7 @@
 @props([
     'customers',
     'prefix' => null,
+    'periodLabel' => null,
 ])
 
 @php
@@ -16,7 +17,11 @@
             <div>
                 <h2 class="text-sm font-bold text-slate-900 sm:text-base">Pelanggan Baru</h2>
                 <p class="text-xs text-slate-500">
-                    {{ $customers->isEmpty() ? 'Pendaftar terbaru.' : '5 pelanggan terbaru.' }}
+                    @if ($periodLabel)
+                        {{ $customers->isEmpty() ? 'Pendaftar baru '.strtolower($periodLabel).'.' : '5 pelanggan baru '.strtolower($periodLabel).'.' }}
+                    @else
+                        {{ $customers->isEmpty() ? 'Pendaftar terbaru.' : '5 pelanggan terbaru.' }}
+                    @endif
                 </p>
             </div>
         </div>
@@ -62,7 +67,7 @@
                                     {{ $customer->transactions_count }} transaksi
                                 </x-ui.badge>
                             @else
-                                <x-ui.badge tone="warning" size="sm" class="shrink-0" title="Pelanggan belum memiliki transaksi">
+                                <x-ui.badge tone="warning" size="sm" class="shrink-0" data-tooltip="Pelanggan belum memiliki transaksi">
                                     0 transaksi
                                 </x-ui.badge>
                             @endif

@@ -5,12 +5,15 @@ namespace App\Http\Controllers\Staff;
 use App\Enums\TransactionStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\CustomerRequest;
+use App\Http\Requests\ImportMasterDataRequest;
 use App\Models\Customer;
+use App\Services\ImportCustomers;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class CustomerController extends Controller
 {
@@ -71,11 +74,18 @@ class CustomerController extends Controller
             });
         }
 
-        // Urutkan berdasarkan id desc
-        $customers = $customersQuery
-            ->latest('id')
-            ->paginate(10)
-            ->withQueryString();
+        $sort = $request->query('sort');
+        $direction = $request->query('dir');
+        $columns = ['name' => 'name', 'orders' => 'transactions_count'];
+
+        if (is_string($sort) && isset($columns[$sort]) && in_array($direction, ['asc', 'desc'], true)) {
+            $customersQuery->orderBy($columns[$sort], $direction);
+        } else {
+            $sort = null;
+            $direction = null;
+        }
+
+        $customers = $customersQuery->latest('id')->paginate(10)->withQueryString();
 
         // Siapkan payload Map untuk Alpine drawer agar 0ms latency tanpa extra network request
         $customersPayloadMap = $customers->getCollection()->keyBy('id')->map(function ($c) use ($routePrefix) {
@@ -101,6 +111,7 @@ class CustomerController extends Controller
                 'update_url' => route("{$routePrefix}.customers.update", $c),
                 'delete_url' => route("{$routePrefix}.customers.destroy", $c),
                 'has_transactions' => $c->transactions_count > 0,
+                'has_user_account' => $c->user_id !== null,
                 'active_status' => $activeTrx ? ($activeTrx->status?->value ?? (string) $activeTrx->status) : null,
                 'transactions' => $c->transactions->map(fn ($t) => [
                     'id' => $t->id,
@@ -120,6 +131,8 @@ class CustomerController extends Controller
 
         return view('staff.customers.index', compact(
             'customers',
+            'sort',
+            'direction',
             'customersPayloadMap',
             'autoOpenCustomerId',
             'totalCustomersCount',
@@ -128,6 +141,19 @@ class CustomerController extends Controller
             'statusFilter',
             'routePrefix'
         ));
+    }
+
+    public function downloadImportTemplate(ImportCustomers $importer): StreamedResponse
+    {
+        return $importer->template();
+    }
+
+    public function import(ImportMasterDataRequest $request, ImportCustomers $importer): RedirectResponse
+    {
+        $result = $importer->import($request->file('file'));
+
+        return redirect()->route('admin.customers.index')
+            ->with('import_result', $result->toSessionArray('pelanggan'));
     }
 
     /**
@@ -175,6 +201,12 @@ class CustomerController extends Controller
     public function destroy(Request $request, Customer $customer): RedirectResponse
     {
         $routePrefix = $request->routeIs('admin.*') ? 'admin' : 'staff';
+
+        if ($customer->user_id !== null) {
+            return back()->withErrors([
+                'error' => 'Pelanggan ini terhubung dengan akun login terdaftar. Kelola penghapusan atau penonaktifan melalui menu Manajemen Pengguna.',
+            ]);
+        }
 
         if ($customer->transactions()->exists()) {
             return redirect()->route("{$routePrefix}.customers.index", ['customer_id' => $customer->id])

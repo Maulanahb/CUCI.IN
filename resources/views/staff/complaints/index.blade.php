@@ -2,6 +2,7 @@
     $currentStatus = request('status');
     $searchQuery = trim((string) request('search'));
     $hasFilters = $searchQuery !== '' || filled($currentStatus);
+    $sortParams = ['sort' => $sort, 'dir' => $direction];
     $routePrefix = request()->routeIs('admin.*') ? 'admin' : 'staff';
     $currentRouteName = request()->route()?->getName() ?? "{$routePrefix}.complaints.index";
 
@@ -35,64 +36,13 @@
         @endif
 
         {{-- Daftar Tiket Pengaduan --}}
-        <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white">
-            <div class="border-b border-slate-100 p-4 sm:p-5">
-                <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-                    <div>
-                        <h2 id="complaints-table-heading" class="text-base font-bold tracking-tight text-slate-900 sm:text-lg">
-                            Daftar Tiket Pengaduan
-                        </h2>
-                        <p class="mt-0.5 text-xs text-slate-500 sm:text-sm">
-                            Pilih tiket untuk memeriksa bukti lampiran dan memperbarui tindak lanjut.
-                        </p>
-                    </div>
-
-                    {{-- Pencarian --}}
-                    <search class="block w-full shrink-0 lg:w-96">
-                        <form method="GET" action="{{ route($currentRouteName) }}" class="flex items-center gap-2">
-                            @if ($currentStatus)
-                                <input type="hidden" name="status" value="{{ $currentStatus }}">
-                            @endif
-                            <div class="relative min-w-0 flex-1">
-                                <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-500">
-                                    <x-lucide-search class="size-4" aria-hidden="true" />
-                                </div>
-                                <input
-                                    type="search"
-                                    name="search"
-                                    aria-label="Cari kode tiket, subjek, nota, atau nama pelanggan"
-                                    value="{{ $searchQuery }}"
-                                    spellcheck="false"
-                                    autocomplete="off"
-                                    enterkeyhint="search"
-                                    placeholder="Cari tiket, nota, nama..."
-                                    class="min-h-11 w-full rounded-xl border border-slate-200 bg-slate-50/70 py-2.5 pl-10 {{ $searchQuery !== '' ? 'pr-11' : 'pr-4' }} text-base text-slate-900 transition placeholder:text-slate-500 focus:border-brand-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 sm:text-sm"
-                                >
-                                @if ($searchQuery !== '')
-                                    <a
-                                        href="{{ route($currentRouteName, array_filter(['status' => $currentStatus])) }}"
-                                        class="absolute inset-y-0 right-0 inline-flex size-11 items-center justify-center rounded-r-xl text-slate-500 transition hover:text-slate-800 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-600"
-                                        title="Hapus pencarian"
-                                        aria-label="Hapus pencarian"
-                                    >
-                                        <x-lucide-x class="size-4" aria-hidden="true" />
-                                    </a>
-                                @endif
-                            </div>
-                            <x-ui.button type="submit" variant="secondary" size="md" class="shrink-0">
-                                Cari
-                            </x-ui.button>
-                        </form>
-                    </search>
-                </div>
-
-                {{-- Tab Filter Status --}}
-                <x-ui.tabs variant="segmented" aria-label="Filter status pengaduan" class="mt-4 grid! w-full grid-cols-2 sm:inline-flex! sm:w-auto">
+        <div class="@container overflow-hidden rounded-2xl border border-slate-200 bg-white">
+            <h2 id="complaints-table-heading" class="sr-only">Daftar Tiket Pengaduan</h2>
+            <div class="flex flex-wrap items-center gap-2.5 border-b border-slate-100 p-3">
+                <x-ui.tabs variant="segmented" aria-label="Filter status pengaduan" class="grid! w-full p-0.75! grid-cols-2 @xl:inline-flex! @xl:w-auto">
                     @foreach ($statusTabs as $statusVal => $tab)
                         @php
-                            $tabHref = $statusVal === ''
-                                ? route($currentRouteName, array_filter(['search' => $searchQuery]))
-                                : route($currentRouteName, array_filter(['status' => $statusVal, 'search' => $searchQuery]));
+                            $tabHref = route($currentRouteName, array_filter(['status' => $statusVal, 'search' => $searchQuery] + $sortParams));
                             $isTabActive = $statusVal === ''
                                 ? empty($currentStatus)
                                 : $currentStatus === $statusVal;
@@ -101,12 +51,58 @@
                             :href="$tabHref"
                             :active="$isTabActive"
                             :badge="$tab['count']"
-                            class="w-full justify-center text-xs sm:w-auto sm:text-sm"
+                            class="min-h-8! pointer-coarse:min-h-11! w-full justify-center px-2! py-1! text-xs @xl:w-auto @xl:text-sm"
                         >
                             {{ $tab['label'] }}
                         </x-ui.tab>
                     @endforeach
                 </x-ui.tabs>
+
+                <search class="min-w-0 flex-[1_1_22rem]">
+                    <form method="GET" action="{{ route($currentRouteName) }}" class="flex items-center gap-2" novalidate>
+                        @if ($sort && $direction)
+                            <input type="hidden" name="sort" value="{{ $sort }}">
+                            <input type="hidden" name="dir" value="{{ $direction }}">
+                        @endif
+                        @if ($currentStatus)
+                            <input type="hidden" name="status" value="{{ $currentStatus }}">
+                        @endif
+                        <div class="relative min-w-0 flex-1">
+                            <x-lucide-search class="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
+                            <input
+                                type="search"
+                                name="search"
+                                aria-label="Cari kode tiket, subjek, nota, atau nama pelanggan"
+                                value="{{ $searchQuery }}"
+                                spellcheck="false"
+                                autocomplete="off"
+                                enterkeyhint="search"
+                                placeholder="Cari tiket, nota, nama..."
+                                class="h-10 pointer-coarse:h-11 w-full min-w-0 rounded-xl border border-slate-200 bg-slate-50/70 pl-9 {{ $searchQuery !== '' ? 'pr-11' : 'pr-3' }} text-sm text-slate-800 transition-colors placeholder:text-slate-500 hover:border-slate-300 hover:bg-white focus:border-brand-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20"
+                            >
+                            @if ($searchQuery !== '')
+                                <a
+                                    href="{{ route($currentRouteName, array_filter(['status' => $currentStatus] + $sortParams)) }}"
+                                    class="absolute inset-y-0 right-0 inline-flex w-11 items-center justify-center rounded-r-xl text-slate-500 transition hover:text-slate-800 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-600"
+                                    data-tooltip="Hapus pencarian"
+                                    aria-label="Hapus pencarian"
+                                >
+                                    <x-lucide-x class="size-4" aria-hidden="true" />
+                                </a>
+                            @endif
+                        </div>
+                        <x-ui.button type="submit" size="md" class="h-10! pointer-coarse:h-11! shrink-0 px-3.5!">
+                            <x-lucide-search class="size-4 shrink-0" aria-hidden="true" />
+                            <span>Cari</span>
+                        </x-ui.button>
+                        @if ($hasFilters || $sort)
+                            <x-ui.button :href="route($currentRouteName)" variant="secondary" size="md" class="h-10! pointer-coarse:h-11! shrink-0 px-3!" data-tooltip="Reset semua filter">
+                                <x-lucide-rotate-ccw class="size-4 shrink-0" aria-hidden="true" />
+                                <span class="sr-only @5xl:not-sr-only">Reset</span>
+                            </x-ui.button>
+                        @endif
+                    </form>
+                </search>
             </div>
 
             @if ($complaints->isEmpty())
@@ -142,11 +138,11 @@
                         <caption class="sr-only">Daftar pengaduan pelanggan</caption>
                         <thead class="border-b border-slate-200/80 bg-slate-50/75 text-xs font-bold uppercase tracking-wider text-slate-600">
                             <tr>
-                                <th scope="col" class="py-3.5 pl-5 pr-3">Kode Tiket</th>
+                                <x-ui.sort-header column="code" label="Kode Tiket" :sort="$sort" :direction="$direction" class="py-3.5 pl-5 pr-3" />
                                 <th scope="col" class="px-3 py-3.5">Pelanggan &amp; Nota</th>
                                 <th scope="col" class="px-3 py-3.5">Kendala / Keluhan</th>
-                                <th scope="col" class="px-3 py-3.5">Batas SLA</th>
-                                <th scope="col" class="py-3.5 pl-3 pr-5">Status</th>
+                                <x-ui.sort-header column="deadline" label="Batas SLA" :sort="$sort" :direction="$direction" class="px-3 py-3.5" />
+                                <x-ui.sort-header column="status" label="Status" :sort="$sort" :direction="$direction" class="py-3.5 pl-3 pr-5" />
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-slate-100 text-slate-700">
@@ -162,13 +158,13 @@
                                                 data-detail-link
                                                 href="{{ route($routePrefix . '.complaints.show', $complaint) }}"
                                                 aria-label="{{ $rowActionLabel }} pengaduan {{ $complaint->complaint_code }}"
-                                                title="{{ $rowActionLabel }}"
+                                                data-tooltip="{{ $rowActionLabel }}"
                                                 class="rounded text-left font-mono font-bold text-brand-700 hover:text-brand-800 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 cursor-pointer"
                                             >
                                                 {{ $complaint->complaint_code }}
                                             </a>
                                             @if ($complaint->photo_path)
-                                                <span class="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600" title="Memiliki lampiran foto">
+                                                <span class="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600" data-tooltip="Memiliki lampiran foto">
                                                     <x-lucide-camera class="size-3" aria-hidden="true" />
                                                     <span>Foto</span>
                                                 </span>
@@ -238,7 +234,7 @@
                                             data-detail-link
                                             href="{{ route($routePrefix . '.complaints.show', $complaint) }}"
                                             aria-label="{{ $rowActionLabel }} pengaduan {{ $complaint->complaint_code }}"
-                                            title="{{ $rowActionLabel }}"
+                                            data-tooltip="{{ $rowActionLabel }}"
                                             class="rounded text-left font-mono text-sm font-bold tracking-tight text-brand-700 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 cursor-pointer"
                                         >
                                             {{ $complaint->complaint_code }}

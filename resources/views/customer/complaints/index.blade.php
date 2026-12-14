@@ -133,10 +133,9 @@
         </section>
 
         {{-- Filter & Pencarian Pengaduan --}}
-        <search class="block rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
-            <form method="GET" action="{{ route('customer.complaints.index') }}" class="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
-                {{-- Tabs Status Berhitung --}}
-                <nav aria-label="Filter status pengaduan" class="flex flex-wrap items-center gap-1.5">
+        <search class="@container block rounded-2xl border border-slate-200 bg-white p-3">
+            <div class="flex flex-wrap items-center gap-2.5">
+                <x-ui.tabs variant="segmented" aria-label="Filter status pengaduan" class="grid! w-full p-0.75! grid-cols-2 @xl:inline-flex! @xl:w-auto">
                     @php
                         $statusTabs = [
                             ['label' => 'Semua', 'count' => $stats['total_count'], 'status' => null],
@@ -150,57 +149,49 @@
                         @php
                             $isActive = ($tab['status'] === null && empty($currentStatus)) || ($currentStatus === $tab['status']);
                         @endphp
-                        <a
-                            href="{{ route('customer.complaints.index', array_filter(array_merge(request()->except(['page', 'status']), ['status' => $tab['status']]))) }}"
-                            @if ($isActive) aria-current="page" @endif
-                            @class([
-                                'inline-flex min-h-11 items-center rounded-lg px-3.5 py-2 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600',
-                                'bg-brand-700 text-white' => $isActive,
-                                'bg-slate-100 text-slate-700 hover:bg-slate-200' => ! $isActive,
-                            ])
+                        <x-ui.tab
+                            variant="segmented"
+                            :href="route('customer.complaints.index', ['search' => request('search'), 'status' => $tab['status']])"
+                            :active="$isActive"
+                            :badge="$tab['count']"
+                            class="min-h-8! pointer-coarse:min-h-11! w-full justify-center px-2! py-1! text-xs @xl:w-auto @xl:text-sm"
                         >
-                            <span>{{ $tab['label'] }}</span>
-                            <span class="ml-1.5 text-xs opacity-90 tabular-nums">({{ $tab['count'] }})</span>
-                        </a>
+                            {{ $tab['label'] }}
+                        </x-ui.tab>
                     @endforeach
-                </nav>
+                </x-ui.tabs>
 
-                {{-- Input Pencarian & Reset --}}
-                <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
+                <form method="GET" action="{{ route('customer.complaints.index') }}" class="flex min-w-0 flex-[1_1_22rem] items-center gap-2" novalidate>
                     @if ($currentStatus)
                         <input type="hidden" name="status" value="{{ $currentStatus }}">
                     @endif
-                    <div class="relative w-full min-w-0 sm:w-80">
+                    <div class="relative min-w-0 flex-1">
                         <label for="search-complaints" class="sr-only">Cari pengaduan</label>
-                        <x-lucide-search class="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-slate-500" aria-hidden="true" />
+                        <x-lucide-search class="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
                         <input
+                            id="search-complaints"
                             type="search"
                             name="search"
-                            id="search-complaints"
                             value="{{ request('search') }}"
                             spellcheck="false"
                             autocomplete="off"
                             enterkeyhint="search"
                             placeholder="Cari kode tiket, subjek, atau nota..."
-                            class="min-h-11 w-full rounded-lg border border-slate-200 bg-white py-2.5 pl-10 pr-3 text-base text-slate-800 placeholder:text-slate-500 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-500/20 sm:text-sm"
+                            class="h-10 pointer-coarse:h-11 w-full min-w-0 rounded-xl border border-slate-200 bg-slate-50/70 pl-9 pr-3 text-sm text-slate-800 transition-colors placeholder:text-slate-500 hover:border-slate-300 hover:bg-white focus:border-brand-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20"
                         />
                     </div>
-                    <div class="flex items-center gap-2">
-                        <x-ui.button type="submit" variant="primary" class="flex-1 sm:flex-initial">
-                            Cari
+                    <x-ui.button type="submit" size="md" class="h-10! pointer-coarse:h-11! shrink-0 px-3.5!">
+                        <x-lucide-search class="size-4 shrink-0" aria-hidden="true" />
+                        <span>Cari</span>
+                    </x-ui.button>
+                    @if ($hasFilters)
+                        <x-ui.button :href="route('customer.complaints.index')" variant="secondary" size="md" class="h-10! pointer-coarse:h-11! shrink-0 px-3!" data-tooltip="Reset semua filter">
+                            <x-lucide-rotate-ccw class="size-4 shrink-0" aria-hidden="true" />
+                            <span class="sr-only @5xl:not-sr-only">Reset</span>
                         </x-ui.button>
-                        @if ($hasFilters)
-                            <a
-                                href="{{ route('customer.complaints.index') }}"
-                                class="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 sm:flex-initial"
-                            >
-                                <x-lucide-rotate-ccw class="size-4 text-slate-500" aria-hidden="true" />
-                                <span>Reset</span>
-                            </a>
-                        @endif
-                    </div>
-                </div>
-            </form>
+                    @endif
+                </form>
+            </div>
         </search>
 
         {{-- Tabel Pengaduan --}}

@@ -32,7 +32,7 @@ class TransactionController extends Controller
             'customer',
             'details.service',
             'payments',
-        ])->latest();
+        ]);
 
         // Pencarian berdasarkan kode transaksi atau nama customer
         if ($request->filled('search')) {
@@ -67,9 +67,27 @@ class TransactionController extends Controller
 
         $unclaimedCount = Transaction::unclaimedStorage(14)->count();
 
+        $sortColumns = [
+            'code' => 'transaction_code',
+            'total' => 'total_amount',
+            'status' => 'status',
+        ];
+        $sort = $request->query('sort');
+        $direction = $request->query('dir');
+        if (! is_string($sort) || ! isset($sortColumns[$sort]) || ! in_array($direction, ['asc', 'desc'], true)) {
+            $sort = null;
+            $direction = null;
+        }
+
+        if ($sort !== null) {
+            $query->orderBy($sortColumns[$sort], $direction)->orderByDesc('id');
+        } else {
+            $query->latest();
+        }
+
         $transactions = $query->paginate(10)->withQueryString();
 
-        return view('staff.transactions.index', compact('transactions', 'unclaimedCount'));
+        return view('staff.transactions.index', compact('transactions', 'unclaimedCount', 'sort', 'direction'));
     }
 
     /**
