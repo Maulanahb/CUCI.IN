@@ -56,7 +56,16 @@ class ReportController extends Controller
         $services = Service::query()->orderBy('name')->get();
         $statuses = TransactionStatus::cases();
 
+        $firstTransaction = Transaction::query()->min('created_at');
+        $year = now()->year;
+        $firstYear = min($year - 2, $firstTransaction ? Carbon::parse($firstTransaction)->year : $year);
+        $start = $filters['start_date'];
+        $end = $filters['end_date'];
+
         return view('admin.reports.index', [
+            'availableYears' => range($year, $firstYear),
+            'selectedMonth' => $start?->day === 1 && $end->isSameMonth($start) && $end->day === $end->daysInMonth
+                ? $start->format('Y-m') : null,
             'transactions' => $transactions,
             'summary' => $summary,
             'services' => $services,
@@ -250,9 +259,32 @@ class ReportController extends Controller
 
     private function validateDateRange(Request $request): DateValidator
     {
+        $start = $request->input('start_date') ?? now()->startOfMonth()->toDateString();
+        $end = $request->input('end_date') ?? now()->toDateString();
+
+        if ($request->filled('month') && ! $request->filled('start_date') && ! $request->filled('end_date')) {
+            $validator = Validator::make([
+                'month' => $request->input('month'),
+                'start_date' => '',
+                'end_date' => '',
+            ], [
+                'month' => ['string', 'date_format:Y-m'],
+            ], [
+                'month.*' => 'Bulan tidak valid. Gunakan format YYYY-MM, misalnya 2026-01.',
+            ]);
+
+            if ($validator->fails()) {
+                return $validator;
+            }
+
+            $month = Carbon::createFromFormat('!Y-m', $validator->validated()['month']);
+            $start = $month->startOfMonth()->toDateString();
+            $end = $month->endOfMonth()->toDateString();
+        }
+
         return Validator::make([
-            'start_date' => $request->input('start_date') ?? now()->startOfMonth()->toDateString(),
-            'end_date' => $request->input('end_date') ?? now()->toDateString(),
+            'start_date' => $start,
+            'end_date' => $end,
         ], [
             'start_date' => ['bail', 'required', 'date_format:Y-m-d'],
             'end_date' => ['bail', 'required', 'date_format:Y-m-d', 'after_or_equal:start_date'],

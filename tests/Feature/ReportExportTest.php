@@ -12,6 +12,7 @@ use App\Models\TransactionDetail;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
+use Illuminate\View\View;
 use Tests\TestCase;
 
 class ReportExportTest extends TestCase
@@ -130,6 +131,57 @@ class ReportExportTest extends TestCase
 
         $response->assertOk();
         $response->assertSee($lateTransaction->transaction_code);
+    }
+
+    public function test_reports_index_and_exports_support_month_filter_for_past_months(): void
+    {
+        $this->travelTo(Carbon::parse('2026-04-15'));
+        $this->actingAs($this->admin);
+        $attributes = ['customer_id' => $this->customer->id, 'created_by' => $this->admin->id];
+        $january = Transaction::factory()->create($attributes + ['created_at' => '2026-01-31 23:59:59'])->transaction_code;
+        $current = Transaction::factory()->create($attributes + ['created_at' => now()])->transaction_code;
+        $query = ['month' => '2026-01'];
+
+        $this->get(route('admin.reports.index', $query))->assertOk()
+            ->assertViewHas('selectedMonth', '2026-01')->assertSee($january)->assertDontSee($current);
+        $this->get(route('admin.reports.export.excel', $query))->assertOk()->assertSee($january)->assertDontSee($current);
+        $csv = $this->get(route('admin.reports.export.csv', $query))->assertOk()->streamedContent();
+        $this->assertStringContainsString($january, $csv);
+        $this->assertStringNotContainsString($current, $csv);
+
+        $pdfCodes = [];
+        view()->composer('admin.reports.pdf', function (View $view) use (&$pdfCodes): void {
+            $pdfCodes = $view->getData()['transactions']->pluck('transaction_code')->all();
+        });
+        $this->get(route('admin.reports.export.pdf', $query))->assertOk();
+        $this->assertSame([$january], $pdfCodes);
+
+        $this->get(route('admin.reports.index', $query + ['start_date' => '2026-04-01']))
+            ->assertOk()->assertViewHas('selectedMonth', null)->assertSee($current)->assertDontSee($january);
+    }
+
+    public function test_reports_rejects_invalid_month_format(): void
+    {
+        $this->actingAs($this->admin);
+        $query = ['month' => '2026-13'];
+        $this->get(route('admin.reports.index', $query))->assertOk()->assertSee('Bulan tidak valid.')
+            ->assertViewHas('transactions', fn ($items): bool => $items->total() === 0);
+
+        foreach (['pdf', 'excel', 'csv'] as $format) {
+            $this->get(route('admin.reports.export.'.$format, $query))
+                ->assertRedirect(route('admin.reports.index', $query))->assertSessionHasErrors('month');
+        }
+    }
+
+    public function test_reports_index_renders_month_selector_and_multi_month_presets(): void
+    {
+        $response = $this->actingAs($this->admin)->get(route('admin.reports.index'))->assertOk()
+            ->assertSee('<select id="filter_month"', false)->assertSee('<select id="filter_year"', false)
+            ->assertSee('3 Bulan Terakhir')->assertSee('6 Bulan Terakhir')->assertSee('Tahun Ini');
+
+        foreach (['pdf', 'excel', 'csv'] as $format) {
+            $response->assertSee(':href="exportUrl(\''.route('admin.reports.export.'.$format).'\')"', false);
+        }
     }
 
     public function test_admin_can_export_pdf_executive_report(): void

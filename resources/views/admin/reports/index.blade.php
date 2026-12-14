@@ -1,7 +1,88 @@
 <x-layouts::app title="Laporan Operasional & Keuangan">
-    <div class="space-y-6">
+    @php
+        $today = now()->toImmutable();
+        $first = $today->startOfMonth();
+        $presets = [
+            'Hari Ini' => [$today, $today],
+            '7 Hari Terakhir' => [$today->subDays(6), $today],
+            'Bulan Ini' => [$first, $today],
+            'Bulan Lalu' => [$first->subMonth(), $first->subDay()],
+            '3 Bulan Terakhir' => [$first->subMonths(2), $today],
+            '6 Bulan Terakhir' => [$first->subMonths(5), $today],
+            'Tahun Ini' => [$today->startOfYear(), $today],
+        ];
+        $ranges = array_map(fn ($range) => [$range[0]->toDateString(), $range[1]->toDateString()], $presets);
+
+        $exportButton = 'inline-flex min-h-10 pointer-coarse:min-h-11 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-xs font-semibold text-slate-700 transition-colors hover:border-slate-300 hover:bg-slate-100 hover:text-slate-900 sm:flex-none sm:px-3 sm:text-sm';
+        $toolbarControl = 'h-10 pointer-coarse:h-11 w-full min-w-0 rounded-xl border border-slate-200 bg-slate-50/70 px-3 text-sm text-slate-800 transition-colors hover:border-slate-300 hover:bg-white focus:border-brand-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20';
+        $popoverControl = 'h-10 pointer-coarse:h-11 w-full min-w-0 rounded-xl border border-slate-300 bg-white px-2.5 text-sm text-slate-900 transition-colors focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-500/20 aria-invalid:border-rose-300';
+        $monthNames = [];
+        for ($m = 1; $m <= 12; $m++) {
+            $monthNames[sprintf('%02d', $m)] = $first->month($m)->locale('id')->monthName;
+        }
+        $hasActiveFilters = ($filters['status'] ?? 'all') !== 'all'
+            || ($filters['payment_status'] ?? 'all') !== 'all'
+            || filled($filters['search'] ?? '')
+            || request()->hasAny(['start_date', 'end_date', 'month']);
+    @endphp
+    <div class="@container space-y-5"
+        x-data="{
+            periodOpen: false,
+            startDate: @js(is_string($dateInputs['start_date']) ? $dateInputs['start_date'] : ''),
+            endDate: @js(is_string($dateInputs['end_date']) ? $dateInputs['end_date'] : ''),
+            status: @js($filters['status'] ?? 'all'),
+            paymentStatus: @js($filters['payment_status'] ?? 'all'),
+            search: @js($filters['search'] ?? ''),
+            selectedMonth: @js(substr($selectedMonth ?? '', 5)),
+            selectedYear: @js(substr($selectedMonth ?? $today->toDateString(), 0, 4)),
+            ranges: @js($ranges),
+            monthNames: @js($monthNames),
+            get filterQuery() {
+                return new URLSearchParams({
+                    start_date: this.startDate, end_date: this.endDate, status: this.status,
+                    payment_status: this.paymentStatus, search: this.search
+                }).toString();
+            },
+            get activePreset() {
+                return Object.keys(this.ranges).find(key =>
+                    this.ranges[key][0] === this.startDate && this.ranges[key][1] === this.endDate
+                );
+            },
+            formatShortDate(value) {
+                if (!value) return '...';
+                const date = new Date(value + 'T00:00:00');
+                return isNaN(date) ? value : date.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+            },
+            get periodPrimaryLabel() {
+                if (this.activePreset) return this.activePreset;
+                if (this.selectedMonth && this.monthNames[this.selectedMonth]) {
+                    return this.monthNames[this.selectedMonth] + ' ' + this.selectedYear;
+                }
+                return 'Rentang Kustom';
+            },
+            get periodRangeText() {
+                return this.formatShortDate(this.startDate) + ' - ' + this.formatShortDate(this.endDate);
+            },
+            exportUrl(base) {
+                if (!this.startDate && !this.endDate && @js($dateErrors->has('month'))) return base + '?' + new URLSearchParams(window.location.search);
+                return base + '?' + this.filterQuery;
+            },
+            applyRange([start, end]) {
+                this.startDate = start;
+                this.endDate = end;
+                this.periodOpen = false;
+                this.$nextTick(() => this.$refs.filterForm.submit());
+            },
+            applyMonth() {
+                if (!this.selectedMonth) return;
+                const prefix = this.selectedYear + '-' + this.selectedMonth + '-';
+                const lastDay = new Date(this.selectedYear, Number(this.selectedMonth), 0).getDate();
+                this.applyRange([prefix + '01', prefix + lastDay]);
+            }
+        }"
+    >
         {{-- Header & Aksi Ekspor --}}
-        <div class="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
+        <div class="flex flex-col gap-4 @min-[60rem]:flex-row @min-[60rem]:items-end @min-[60rem]:justify-between">
             <div>
                 <nav aria-label="Breadcrumb" class="mb-2 text-xs font-medium text-slate-500">
                     <ol class="flex flex-wrap items-center gap-1.5">
@@ -25,45 +106,264 @@
                     Laporan Operasional &amp; Keuangan
                 </h1>
                 <p class="mt-1.5 text-sm text-slate-600">
-                    Rekapitulasi performa transaksi, omzet kasir, piutang, dan unduh dokumen siap cetak.
+                    Rekap transaksi, omzet kasir, piutang, dan unduh dokumen siap cetak.
                 </p>
             </div>
 
-            {{-- Kelompok Tombol Ekspor Multi-Format --}}
-            <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <div role="group" aria-label="Ekspor laporan" class="flex shrink-0 items-center gap-2">
                 <a
                     href="{{ route('admin.reports.export.pdf', request()->query()) }}"
                     target="_blank"
                     rel="noopener noreferrer"
                     id="btn-export-pdf"
-                    class="inline-flex min-h-10 pointer-coarse:min-h-11 items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-semibold text-rose-700 transition hover:border-rose-300 hover:bg-rose-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 sm:text-sm"
-                    title="Cetak atau Unduh Dokumen Ringkasan PDF (DomPDF)"
+                    :href="exportUrl('{{ route('admin.reports.export.pdf') }}')"
+                    class="{{ $exportButton }}"
+                    title="Cetak atau unduh ringkasan PDF"
                 >
                     <x-lucide-file-text class="size-4 shrink-0 text-rose-700" aria-hidden="true" />
-                    <span>Cetak PDF</span>
+                    <span class="sr-only @md:not-sr-only">Cetak PDF</span>
+                    <span aria-hidden="true" class="@md:hidden">PDF</span>
                 </a>
 
                 <a
                     href="{{ route('admin.reports.export.excel', request()->query()) }}"
                     id="btn-export-excel"
-                    class="inline-flex min-h-10 pointer-coarse:min-h-11 items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs font-semibold text-emerald-700 transition hover:border-emerald-300 hover:bg-emerald-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 sm:text-sm"
-                    title="Unduh Rekap Spreadsheet Excel (.xls)"
+                    :href="exportUrl('{{ route('admin.reports.export.excel') }}')"
+                    class="{{ $exportButton }}"
+                    title="Unduh laporan Excel (.xls)"
                 >
                     <x-lucide-file-spreadsheet class="size-4 shrink-0 text-emerald-700" aria-hidden="true" />
-                    <span>Ekspor Excel (.xls)</span>
+                    <span class="sr-only @md:not-sr-only">Ekspor Excel (.xls)</span>
+                    <span aria-hidden="true" class="@md:hidden">Excel</span>
                 </a>
 
                 <a
                     href="{{ route('admin.reports.export.csv', request()->query()) }}"
                     id="btn-export-csv"
-                    class="inline-flex min-h-10 pointer-coarse:min-h-11 items-center gap-2 rounded-xl border border-brand-200 bg-brand-50 px-3.5 py-2 text-xs font-semibold text-brand-700 transition hover:border-brand-300 hover:bg-brand-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 sm:text-sm"
-                    title="Aliran CSV cepat hemat memori untuk dataset besar"
+                    :href="exportUrl('{{ route('admin.reports.export.csv') }}')"
+                    class="{{ $exportButton }}"
+                    title="Unduh seluruh transaksi hasil filter dalam format CSV"
                 >
                     <x-lucide-download class="size-4 shrink-0 text-brand-700" aria-hidden="true" />
-                    <span>CSV Streaming</span>
+                    <span class="sr-only @md:not-sr-only">CSV Streaming</span>
+                    <span aria-hidden="true" class="@md:hidden">CSV</span>
                 </a>
             </div>
         </div>
+
+        {{-- Toolbar Filter Tunggal (Ringkas + Popover Periode) --}}
+        <search aria-label="Filter laporan" class="block rounded-2xl border border-slate-200 bg-white p-3 sm:p-3.5">
+            <form x-ref="filterForm" method="GET" action="{{ route('admin.reports.index') }}" class="space-y-3">
+                <div class="flex flex-col gap-2.5 @min-[56rem]:flex-row @min-[56rem]:items-center">
+                    {{-- 1. Pemilih Periode Tunggal (Trigger + Popover) --}}
+                    <div class="relative shrink-0" @click.outside="periodOpen = false" @keydown.escape.window="periodOpen = false">
+                        <button
+                            type="button"
+                            id="btn-period-picker"
+                            @click="periodOpen = !periodOpen"
+                            :aria-expanded="periodOpen.toString()"
+                            aria-controls="report-period-panel"
+                            class="inline-flex h-10 pointer-coarse:h-11 w-full cursor-pointer items-center justify-between gap-2.5 rounded-xl border border-slate-200 bg-slate-50/70 px-3 text-left text-sm transition-colors hover:border-slate-300 hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 @min-[56rem]:w-auto"
+                            :class="periodOpen ? 'border-brand-600 bg-white ring-2 ring-brand-500/20' : ''"
+                        >
+                            <span class="flex min-w-0 items-center gap-2">
+                                <x-lucide-calendar-days class="size-4 shrink-0 text-brand-700" aria-hidden="true" />
+                                <span class="truncate font-semibold text-slate-900" x-text="periodPrimaryLabel">
+                                    {{ $selectedMonth ? ($monthNames[substr($selectedMonth, 5)] ?? '').' '.substr($selectedMonth, 0, 4) : 'Periode' }}
+                                </span>
+                                <span class="hidden text-slate-300 sm:inline" aria-hidden="true">|</span>
+                                <span class="hidden whitespace-nowrap font-mono text-xs tabular-nums text-slate-600 sm:inline" x-text="periodRangeText">
+                                    {{ $filters['start_date']?->translatedFormat('d M Y') }} - {{ $filters['end_date']?->translatedFormat('d M Y') }}
+                                </span>
+                            </span>
+                            <span class="inline-flex shrink-0 text-slate-500 transition-transform duration-150" :class="periodOpen ? 'rotate-180 text-brand-700' : ''">
+                                <x-lucide-chevron-down class="size-4" aria-hidden="true" />
+                            </span>
+                        </button>
+
+                        {{-- Popover Periode: Preset Cepat + Pilih Bulan + Rentang Kustom --}}
+                        <div
+                            id="report-period-panel"
+                            x-cloak
+                            x-show="periodOpen"
+                            class="absolute left-0 top-full z-30 mt-2 w-full min-w-[min(100vw-2rem,20rem)] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm ring-1 ring-slate-900/5 sm:w-[34rem]"
+                        >
+                            <div class="grid grid-cols-1 divide-y divide-slate-100 sm:grid-cols-[12.5rem_1fr] sm:divide-x sm:divide-y-0">
+                                {{-- Kolom Kiri: Preset Cepat --}}
+                                <div class="p-3">
+                                    <p class="mb-2 px-2 text-xs font-semibold text-slate-500">Preset Cepat</p>
+                                    <div class="grid grid-cols-2 gap-1 sm:grid-cols-1">
+                                        @foreach ($ranges as $label => $range)
+                                            <button
+                                                type="button"
+                                                @click="applyRange(ranges['{{ $label }}'])"
+                                                :aria-pressed="(activePreset === '{{ $label }}').toString()"
+                                                class="flex min-h-9 pointer-coarse:min-h-11 w-full cursor-pointer items-center justify-between rounded-lg px-2.5 text-left text-xs font-medium text-slate-700 transition-colors hover:bg-slate-100 aria-pressed:bg-brand-50 aria-pressed:font-semibold aria-pressed:text-brand-700"
+                                            >
+                                                <span>{{ $label }}</span>
+                                                <x-lucide-check
+                                                    class="size-3.5 shrink-0 text-brand-700"
+                                                    x-show="activePreset === '{{ $label }}'"
+                                                    aria-hidden="true"
+                                                />
+                                            </button>
+                                        @endforeach
+                                    </div>
+                                </div>
+
+                                {{-- Kolom Kanan: Pilih Bulan & Rentang Kustom --}}
+                                <div class="flex flex-col divide-y divide-slate-100">
+                                    <div class="p-3.5">
+                                        <p class="mb-2 text-xs font-semibold text-slate-500">Pilih per Bulan</p>
+                                        <div class="grid grid-cols-[1fr_6rem] gap-2">
+                                            <select id="filter_month" aria-label="Bulan" x-model="selectedMonth" @change="$nextTick(() => applyMonth())" class="{{ $popoverControl }}">
+                                                <option value="">Pilih bulan</option>
+                                                @foreach ($monthNames as $monthValue => $monthLabel)
+                                                    <option value="{{ $monthValue }}">{{ $monthLabel }}</option>
+                                                @endforeach
+                                            </select>
+                                            <select id="filter_year" aria-label="Tahun" x-model="selectedYear" @change="$nextTick(() => applyMonth())" class="{{ $popoverControl }}">
+                                                @foreach ($availableYears as $year)
+                                                    <option value="{{ $year }}">{{ $year }}</option>
+                                                @endforeach
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    <div class="flex flex-1 flex-col justify-between gap-3 p-3.5">
+                                        <div>
+                                            <p class="mb-2 text-xs font-semibold text-slate-500">Atau Rentang Tanggal Kustom</p>
+                                            <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                                                <div>
+                                                    <x-ui.label for="input_start_date" class="mb-1">Dari Tanggal</x-ui.label>
+                                                    <input
+                                                        type="date"
+                                                        id="input_start_date"
+                                                        name="start_date"
+                                                        x-model="startDate"
+                                                        value="{{ is_string($dateInputs['start_date']) ? $dateInputs['start_date'] : '' }}"
+                                                        @if ($dateErrors->has('start_date')) aria-invalid="true" aria-describedby="report-date-error" @endif
+                                                        @change="selectedMonth = ''"
+                                                        class="{{ $popoverControl }}"
+                                                    >
+                                                </div>
+                                                <div>
+                                                    <x-ui.label for="input_end_date" class="mb-1">Sampai Tanggal</x-ui.label>
+                                                    <input
+                                                        type="date"
+                                                        id="input_end_date"
+                                                        name="end_date"
+                                                        x-model="endDate"
+                                                        value="{{ is_string($dateInputs['end_date']) ? $dateInputs['end_date'] : '' }}"
+                                                        @if ($dateErrors->has('end_date')) aria-invalid="true" aria-describedby="report-date-error" @endif
+                                                        @change="selectedMonth = ''"
+                                                        class="{{ $popoverControl }}"
+                                                    >
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="flex items-center justify-end gap-2 pt-1">
+                                            <button
+                                                type="button"
+                                                @click="periodOpen = false"
+                                                class="inline-flex min-h-9 cursor-pointer items-center rounded-lg px-3 text-xs font-semibold text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900"
+                                            >
+                                                Tutup
+                                            </button>
+                                            <x-ui.button type="submit" size="sm">
+                                                Terapkan Rentang
+                                            </x-ui.button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {{-- 2. Status Cucian (Auto-submit) --}}
+                    <div class="min-w-0 @min-[56rem]:w-44">
+                        <label for="filter_status" class="sr-only">Status Cucian</label>
+                        <select
+                            id="filter_status"
+                            name="status"
+                            x-model="status"
+                            @change="$refs.filterForm.submit()"
+                            class="{{ $toolbarControl }}"
+                        >
+                            <option value="all">Semua Status Cucian</option>
+                            @foreach ($statuses as $status)
+                                <option value="{{ $status->value }}" @selected($filters['status'] === $status->value)>
+                                    {{ $status->value === 'Diproses' ? 'Sedang Diproses' : $status->value }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    {{-- 3. Status Bayar (Auto-submit) --}}
+                    <div class="min-w-0 @min-[56rem]:w-44">
+                        <label for="filter_payment" class="sr-only">Status Bayar</label>
+                        <select
+                            id="filter_payment"
+                            name="payment_status"
+                            x-model="paymentStatus"
+                            @change="$refs.filterForm.submit()"
+                            class="{{ $toolbarControl }}"
+                        >
+                            <option value="all">Semua Status Bayar</option>
+                            <option value="Lunas" @selected($filters['payment_status'] === 'Lunas')>Lunas</option>
+                            <option value="DP" @selected($filters['payment_status'] === 'DP')>DP (Sebagian)</option>
+                            <option value="Belum Bayar" @selected($filters['payment_status'] === 'Belum Bayar')>Belum Bayar</option>
+                            <option value="Perlu Refund" @selected($filters['payment_status'] === 'Perlu Refund')>Perlu Refund</option>
+                            <option value="Dibatalkan" @selected($filters['payment_status'] === 'Dibatalkan')>Dibatalkan</option>
+                        </select>
+                    </div>
+
+                    {{-- 4. Pencarian Nota / Nama --}}
+                    <div class="relative min-w-0 flex-1">
+                        <label for="filter_search" class="sr-only">Cari Nota atau Nama Pelanggan</label>
+                        <x-lucide-search class="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
+                        <input
+                            type="search"
+                            id="filter_search"
+                            name="search"
+                            x-model="search"
+                            value="{{ $filters['search'] }}"
+                            spellcheck="false"
+                            autocomplete="off"
+                            enterkeyhint="search"
+                            placeholder="Cari nota atau nama pelanggan..."
+                            class="{{ $toolbarControl }} pl-9"
+                        >
+                    </div>
+
+                    {{-- 5. Aksi Cari & Reset --}}
+                    <div class="flex shrink-0 items-center gap-2">
+                        <x-ui.button type="submit" id="btn-apply-filter" size="md" class="flex-1 @min-[56rem]:flex-initial">
+                            <x-lucide-search class="size-4 shrink-0" aria-hidden="true" />
+                            <span>Terapkan</span>
+                        </x-ui.button>
+                        @if ($hasActiveFilters)
+                            <x-ui.button
+                                :href="route('admin.reports.index')"
+                                variant="secondary"
+                                size="md"
+                                title="Reset semua filter ke bulan berjalan"
+                            >
+                                <x-lucide-rotate-ccw class="size-4 shrink-0" aria-hidden="true" />
+                                <span class="sr-only sm:not-sr-only">Reset</span>
+                            </x-ui.button>
+                        @endif
+                    </div>
+                </div>
+
+                @if ($dateErrors->isNotEmpty())
+                    <div id="report-date-error" role="alert" class="rounded-xl border border-rose-300 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-800">
+                        {{ $dateErrors->first() }}
+                    </div>
+                @endif
+            </form>
+        </search>
 
         {{-- Strip KPI Ringkasan Kinerja --}}
         <section aria-label="Ringkasan kinerja keuangan" class="grid grid-cols-1 overflow-hidden rounded-2xl border border-slate-200 bg-white sm:grid-cols-2 xl:grid-cols-4">
@@ -121,196 +421,6 @@
                 <p class="mt-1.5 text-xs text-slate-500">Rerata nilai per pesanan cucian</p>
             </div>
         </section>
-
-        {{-- Panel Filter Lanjutan --}}
-        <search
-            class="block rounded-2xl border border-slate-200 bg-white p-4 sm:p-5"
-            x-data="{
-                activePreset: null,
-                rangeFor(type) {
-                    const now = new Date();
-                    const pad = (n) => String(n).padStart(2, '0');
-                    const fmt = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-
-                    let start = new Date();
-                    let end = new Date();
-
-                    if (type === 'today') {
-                        // hari ini
-                    } else if (type === '7days') {
-                        start.setDate(now.getDate() - 6);
-                    } else if (type === 'this_month') {
-                        start = new Date(now.getFullYear(), now.getMonth(), 1);
-                    } else if (type === 'last_month') {
-                        start = new Date(now.getFullYear(), now.getMonth() - 1, 1);
-                        end = new Date(now.getFullYear(), now.getMonth(), 0);
-                    }
-
-                    return { start: fmt(start), end: fmt(end) };
-                },
-                detectPreset() {
-                    const s = document.getElementById('input_start_date')?.value;
-                    const e = document.getElementById('input_end_date')?.value;
-                    this.activePreset = ['today', '7days', 'this_month', 'last_month'].find((t) => {
-                        const r = this.rangeFor(t);
-                        return r.start === s && r.end === e;
-                    }) ?? null;
-                },
-                setDateRange(type) {
-                    const r = this.rangeFor(type);
-                    document.getElementById('input_start_date').value = r.start;
-                    document.getElementById('input_end_date').value = r.end;
-                    this.activePreset = type;
-                }
-            }"
-            x-init="detectPreset()"
-        >
-            <form method="GET" action="{{ route('admin.reports.index') }}" class="space-y-4">
-                @if ($dateErrors->isNotEmpty())
-                    <div id="report-date-error" role="alert" class="rounded-xl border border-rose-300 bg-rose-50 p-3 text-sm text-rose-800">
-                        {{ $dateErrors->first() }}
-                    </div>
-                @endif
-                <div class="grid grid-cols-1 gap-4 xl:grid-cols-5">
-                    {{-- Rentang Tanggal --}}
-                    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:col-span-2">
-                        <div>
-                            <label for="input_start_date" class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-600">
-                                Dari Tanggal
-                            </label>
-                            <input
-                                type="date"
-                                id="input_start_date"
-                                name="start_date"
-                                value="{{ is_string($dateInputs['start_date']) ? $dateInputs['start_date'] : '' }}"
-                                @if ($dateErrors->has('start_date')) aria-invalid="true" aria-describedby="report-date-error" @endif
-                                @change="detectPreset()"
-                                class="min-h-11 w-full rounded-xl border border-slate-300 aria-invalid:border-rose-300 bg-white px-3.5 py-2 text-base text-slate-900 transition focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-500/20 sm:text-sm"
-                            >
-                        </div>
-                        <div>
-                            <label for="input_end_date" class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-600">
-                                Sampai Tanggal
-                            </label>
-                            <input
-                                type="date"
-                                id="input_end_date"
-                                name="end_date"
-                                value="{{ is_string($dateInputs['end_date']) ? $dateInputs['end_date'] : '' }}"
-                                @if ($dateErrors->has('end_date')) aria-invalid="true" aria-describedby="report-date-error" @endif
-                                @change="detectPreset()"
-                                class="min-h-11 w-full rounded-xl border border-slate-300 aria-invalid:border-rose-300 bg-white px-3.5 py-2 text-base text-slate-900 transition focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-500/20 sm:text-sm"
-                            >
-                        </div>
-                    </div>
-
-                    {{-- Status Cucian, Status Bayar & Pencarian --}}
-                    <div class="grid grid-cols-1 gap-3 sm:grid-cols-3 xl:col-span-3">
-                        <div>
-                            <label for="filter_status" class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-600">
-                                Status Cucian
-                            </label>
-                            <select
-                                id="filter_status"
-                                name="status"
-                                class="min-h-11 w-full rounded-xl border border-slate-300 bg-white py-2.5 pl-3.5 pr-8 text-base text-slate-900 transition focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-500/20 sm:text-sm"
-                            >
-                                <option value="all">Semua Status</option>
-                                @foreach ($statuses as $status)
-                                    <option value="{{ $status->value }}" @selected($filters['status'] === $status->value)>
-                                        {{ $status->value === 'Diproses' ? 'Sedang Diproses' : $status->value }}
-                                    </option>
-                                @endforeach
-                            </select>
-                        </div>
-
-                        <div>
-                            <label for="filter_payment" class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-600">
-                                Status Bayar
-                            </label>
-                            <select
-                                id="filter_payment"
-                                name="payment_status"
-                                class="min-h-11 w-full rounded-xl border border-slate-300 bg-white py-2.5 pl-3.5 pr-8 text-base text-slate-900 transition focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-500/20 sm:text-sm"
-                            >
-                                <option value="all">Semua Status</option>
-                                <option value="Lunas" @selected($filters['payment_status'] === 'Lunas')>Lunas</option>
-                                <option value="DP" @selected($filters['payment_status'] === 'DP')>DP (Sebagian)</option>
-                                <option value="Belum Bayar" @selected($filters['payment_status'] === 'Belum Bayar')>Belum Bayar</option>
-                                <option value="Perlu Refund" @selected($filters['payment_status'] === 'Perlu Refund')>Perlu Refund</option>
-                                <option value="Dibatalkan" @selected($filters['payment_status'] === 'Dibatalkan')>Dibatalkan</option>
-                            </select>
-                        </div>
-
-                        <div>
-                            <label for="filter_search" class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-600">
-                                Cari Nota / Nama
-                            </label>
-                            <input
-                                type="search"
-                                id="filter_search"
-                                name="search"
-                                value="{{ $filters['search'] }}"
-                                spellcheck="false"
-                                autocomplete="off"
-                                enterkeyhint="search"
-                                placeholder="TRX-XXXX / Nama..."
-                                class="min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-base text-slate-900 transition placeholder:text-slate-500 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-500/20 sm:text-sm"
-                            >
-                        </div>
-                    </div>
-                </div>
-
-                {{-- Preset Rentang & Tombol Terapkan --}}
-                <div class="flex flex-col gap-3 border-t border-slate-100 pt-3.5 sm:flex-row sm:items-center sm:justify-between">
-                    <div class="flex flex-wrap items-center gap-1.5 text-xs">
-                        <span class="mr-1 font-medium text-slate-500">Preset Rentang:</span>
-                        <button
-                            type="button"
-                            @click="setDateRange('today')"
-                            :class="activePreset === 'today' ? 'border-brand-200 bg-brand-50/70 font-semibold text-brand-700 hover:bg-brand-100' : 'border-slate-200 bg-slate-50 font-medium text-slate-700 hover:bg-slate-100'"
-                            class="inline-flex min-h-9 pointer-coarse:min-h-11 cursor-pointer items-center rounded-lg border px-2.5 py-1 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
-                        >
-                            Hari Ini
-                        </button>
-                        <button
-                            type="button"
-                            @click="setDateRange('7days')"
-                            :class="activePreset === '7days' ? 'border-brand-200 bg-brand-50/70 font-semibold text-brand-700 hover:bg-brand-100' : 'border-slate-200 bg-slate-50 font-medium text-slate-700 hover:bg-slate-100'"
-                            class="inline-flex min-h-9 pointer-coarse:min-h-11 cursor-pointer items-center rounded-lg border px-2.5 py-1 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
-                        >
-                            7 Hari Terakhir
-                        </button>
-                        <button
-                            type="button"
-                            @click="setDateRange('this_month')"
-                            :class="activePreset === 'this_month' ? 'border-brand-200 bg-brand-50/70 font-semibold text-brand-700 hover:bg-brand-100' : 'border-slate-200 bg-slate-50 font-medium text-slate-700 hover:bg-slate-100'"
-                            class="inline-flex min-h-9 pointer-coarse:min-h-11 cursor-pointer items-center rounded-lg border px-2.5 py-1 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
-                        >
-                            Bulan Ini
-                        </button>
-                        <button
-                            type="button"
-                            @click="setDateRange('last_month')"
-                            :class="activePreset === 'last_month' ? 'border-brand-200 bg-brand-50/70 font-semibold text-brand-700 hover:bg-brand-100' : 'border-slate-200 bg-slate-50 font-medium text-slate-700 hover:bg-slate-100'"
-                            class="inline-flex min-h-9 pointer-coarse:min-h-11 cursor-pointer items-center rounded-lg border px-2.5 py-1 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
-                        >
-                            Bulan Lalu
-                        </button>
-                    </div>
-
-                    <div class="flex items-center gap-2">
-                        <x-ui.button :href="route('admin.reports.index')" variant="secondary" size="md" class="flex-1 whitespace-nowrap sm:flex-initial">
-                            Reset
-                        </x-ui.button>
-                        <x-ui.button type="submit" id="btn-apply-filter" size="md" class="flex-1 whitespace-nowrap sm:flex-initial">
-                            <x-lucide-filter class="size-4 shrink-0" aria-hidden="true" />
-                            <span>Terapkan</span>
-                        </x-ui.button>
-                    </div>
-                </div>
-            </form>
-        </search>
 
         {{-- Evaluasi Durasi Operasional Laundry per Jenis Layanan (FR-31) --}}
         <section aria-labelledby="duration-eval-heading" class="overflow-hidden rounded-2xl border border-slate-200 bg-white">
