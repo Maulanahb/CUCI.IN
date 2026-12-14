@@ -58,13 +58,12 @@ class StoreComplaintRequest extends FormRequest
                         return;
                     }
 
-                    // 2. Anti-spam: tidak boleh memiliki komplain aktif yang belum selesai
-                    $hasActiveComplaint = Complaint::where('transaction_id', $transaction->id)
-                        ->whereIn('status', ['Menunggu', 'Diproses'])
+                    // 2. Anti-spam: 1 transaksi maksimal 1 komplain (termasuk yang sudah Selesai)
+                    $hasExistingComplaint = Complaint::where('transaction_id', $transaction->id)
                         ->exists();
 
-                    if ($hasActiveComplaint) {
-                        $fail('Nota transaksi ini masih memiliki pengaduan aktif yang sedang ditangani.');
+                    if ($hasExistingComplaint) {
+                        $fail('Nota transaksi ini sudah pernah diajukan pengaduan.');
                     }
                 },
             ],

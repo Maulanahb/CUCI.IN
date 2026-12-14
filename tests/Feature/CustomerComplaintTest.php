@@ -146,6 +146,72 @@ class CustomerComplaintTest extends TestCase
         $response->assertSessionHasErrors('transaction_id');
     }
 
+    public function test_customer_cannot_submit_second_complaint_even_after_first_complaint_is_resolved(): void
+    {
+        $staff = User::factory()->create(['role' => 'staff']);
+        $user = User::factory()->create(['role' => 'customer']);
+        $customer = Customer::factory()->create(['user_id' => $user->id]);
+        $transaction = Transaction::factory()->create([
+            'customer_id' => $customer->id,
+            'status' => TransactionStatus::Selesai,
+        ]);
+
+        Complaint::create([
+            'complaint_code' => ComplaintCodeGenerator::generate(),
+            'transaction_id' => $transaction->id,
+            'subject' => 'Komplain pertama sudah selesai',
+            'description' => 'Keluhan pertama pada nota ini sudah ditangani hingga tuntas.',
+            'status' => 'Selesai',
+            'response' => 'Sudah kami tangani dan cuci ulang hingga bersih.',
+            'handled_by' => $staff->id,
+            'handled_at' => now(),
+            'deadline_at' => now()->addDays(2),
+        ]);
+
+        $response = $this->actingAs($user)->post(route('customer.complaints.store'), [
+            'transaction_id' => $transaction->id,
+            'subject' => 'Komplain kedua pada nota yang sama',
+            'description' => 'Mencoba mengajukan pengaduan kedua setelah pengaduan sebelumnya selesai.',
+        ]);
+
+        $response->assertSessionHasErrors('transaction_id');
+        $this->assertDatabaseCount('complaints', 1);
+    }
+
+    public function test_create_complaint_page_excludes_transactions_with_existing_complaint(): void
+    {
+        $this->withoutVite();
+
+        $staff = User::factory()->create(['role' => 'staff']);
+        $user = User::factory()->create(['role' => 'customer']);
+        $customer = Customer::factory()->create(['user_id' => $user->id]);
+        $transaction = Transaction::factory()->create([
+            'customer_id' => $customer->id,
+            'transaction_code' => 'TRX-20261214-ONE1',
+            'status' => TransactionStatus::Selesai,
+        ]);
+
+        Complaint::create([
+            'complaint_code' => ComplaintCodeGenerator::generate(),
+            'transaction_id' => $transaction->id,
+            'subject' => 'Komplain pertama tuntas',
+            'description' => 'Keluhan pertama telah selesai ditangani staf outlet.',
+            'status' => 'Selesai',
+            'response' => 'Sudah diselesaikan.',
+            'handled_by' => $staff->id,
+            'handled_at' => now(),
+            'deadline_at' => now()->addDays(2),
+        ]);
+
+        $response = $this->actingAs($user)->get(route('customer.complaints.create', [
+            'transaction_code' => $transaction->transaction_code,
+        ]));
+
+        $response->assertOk();
+        $response->assertSee('Tidak Ada Transaksi yang Dapat Dilaporkan');
+        $response->assertDontSee($transaction->transaction_code);
+    }
+
     public function test_customer_can_view_their_own_complaint_detail(): void
     {
         $user = User::factory()->create(['role' => 'customer']);

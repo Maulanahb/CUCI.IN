@@ -61,7 +61,7 @@
                     </div>
                     <h2 class="text-base font-bold text-slate-900">Tidak Ada Transaksi yang Dapat Dilaporkan</h2>
                     <p class="mx-auto mt-1 max-w-md text-sm leading-relaxed text-slate-600">
-                        Anda saat ini belum memiliki transaksi aktif yang selesai/diproses, atau transaksi Anda telah memiliki tiket pengaduan aktif yang sedang ditangani staf kami.
+                        Anda saat ini belum memiliki transaksi aktif yang selesai/diproses, atau seluruh nota transaksi Anda sudah pernah diajukan pengaduan.
                     </p>
                     <div class="mt-6 flex flex-wrap justify-center gap-2.5">
                         <x-ui.button :href="route('customer.complaints.index')" variant="primary" size="md">

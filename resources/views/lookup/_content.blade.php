@@ -236,12 +236,23 @@
         $isCanceled = $transaction->status->value === 'Dibatalkan';
         $authUser = auth()->user();
 
-        $canCustomerSubmitComplaint = Route::has('customer.complaints.create')
-            && ! $isCanceled
+        $isOwningCustomer = ! $isCanceled
             && $authUser !== null
             && $authUser->role === 'customer'
             && $authUser->customer !== null
             && $transaction->customer_id === $authUser->customer->id;
+
+        $existingComplaint = $isOwningCustomer
+            ? $transaction->complaints->sortByDesc('id')->first()
+            : null;
+
+        $canCustomerSubmitComplaint = Route::has('customer.complaints.create')
+            && $isOwningCustomer
+            && $existingComplaint === null;
+
+        $canViewExistingComplaint = Route::has('customer.complaints.show')
+            && $isOwningCustomer
+            && $existingComplaint !== null;
 
         $needsProfileCompletion = ! $isCanceled
             && $authUser !== null
@@ -781,6 +792,15 @@
                     >
                         <x-lucide-alert-triangle class="size-4 text-amber-600" aria-hidden="true" />
                         <span>Ajukan Pengaduan</span>
+                    </x-ui.button>
+                @elseif ($canViewExistingComplaint)
+                    <x-ui.button
+                        :href="route('customer.complaints.show', $existingComplaint)"
+                        variant="soft"
+                        size="md"
+                    >
+                        <x-lucide-alert-circle class="size-4 text-brand-700" aria-hidden="true" />
+                        <span>Lihat Pengaduan</span>
                     </x-ui.button>
                 @elseif ($needsProfileCompletion)
                     <x-ui.button
