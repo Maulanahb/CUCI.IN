@@ -8,6 +8,10 @@ use Illuminate\Validation\Rule;
 
 class ServiceRequest extends FormRequest
 {
+    public const array ALLOWED_UNITS = ['kg', 'pcs', 'meter'];
+
+    public const array ALLOWED_SERVICE_TYPES = ['reguler', 'express', 'khusus'];
+
     /**
      * Tentukan apakah user berwenang melakukan aksi ini (Hanya Admin).
      */
@@ -64,13 +68,22 @@ class ServiceRequest extends FormRequest
     public function rules(): array
     {
         $serviceId = $this->route('service')?->id ?? $this->route('service');
+        $rules = self::baseFieldRules();
+        $rules['name'][] = Rule::unique('services', 'name')->ignore($serviceId);
 
+        return $rules;
+    }
+
+    /**
+     * @return array<string, list<mixed>>
+     */
+    public static function baseFieldRules(): array
+    {
         return [
             'name' => [
                 'required',
                 'string',
                 'max:100',
-                Rule::unique('services', 'name')->ignore($serviceId),
             ],
             'price' => [
                 'required',
@@ -80,12 +93,12 @@ class ServiceRequest extends FormRequest
             'unit' => [
                 'sometimes',
                 'string',
-                Rule::in(['kg', 'pcs', 'meter']),
+                Rule::in(self::ALLOWED_UNITS),
             ],
             'service_type' => [
                 'sometimes',
                 'string',
-                Rule::in(['reguler', 'express', 'khusus']),
+                Rule::in(self::ALLOWED_SERVICE_TYPES),
             ],
             'is_express' => [
                 'sometimes',
@@ -120,6 +133,14 @@ class ServiceRequest extends FormRequest
      * @return array<string, string>
      */
     public function messages(): array
+    {
+        return self::fieldMessages();
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public static function fieldMessages(): array
     {
         return [
             'name.required' => 'Nama layanan laundry wajib diisi.',

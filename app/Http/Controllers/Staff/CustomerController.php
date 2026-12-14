@@ -5,12 +5,15 @@ namespace App\Http\Controllers\Staff;
 use App\Enums\TransactionStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\CustomerRequest;
+use App\Http\Requests\ImportMasterDataRequest;
 use App\Models\Customer;
+use App\Services\ImportCustomers;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class CustomerController extends Controller
 {
@@ -129,6 +132,19 @@ class CustomerController extends Controller
             'statusFilter',
             'routePrefix'
         ));
+    }
+
+    public function downloadImportTemplate(ImportCustomers $importer): StreamedResponse
+    {
+        return $importer->template();
+    }
+
+    public function import(ImportMasterDataRequest $request, ImportCustomers $importer): RedirectResponse
+    {
+        $result = $importer->import($request->file('file'));
+
+        return redirect()->route('admin.customers.index')
+            ->with('import_result', $result->toSessionArray('pelanggan'));
     }
 
     /**

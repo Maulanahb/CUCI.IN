@@ -1,5 +1,6 @@
 @php
     $currentRoutePrefix = $routePrefix ?? (request()->routeIs('admin.*') ? 'admin' : 'staff');
+    $canImportCustomers = auth()->user()?->role === 'admin' && $currentRoutePrefix === 'admin';
 @endphp
 
 <x-layouts::app title="Data Pelanggan">
@@ -14,15 +15,31 @@
                 <p class="mt-2 text-sm text-slate-600">Kontak pelanggan dan riwayat cucian dalam satu daftar.</p>
             </div>
 
-            <x-ui.button
-                type="button"
-                @click="openCreate()"
-                class="w-full shrink-0 whitespace-nowrap sm:w-auto"
-            >
-                <x-lucide-user-plus class="size-4 shrink-0" aria-hidden="true" />
-                <span>Tambah Pelanggan</span>
-            </x-ui.button>
+            <div class="flex flex-wrap items-center gap-2 sm:justify-end">
+                @if ($canImportCustomers)
+                    <x-ui.csv-import
+                        title="Impor Data Pelanggan (CSV)"
+                        :action="route('admin.customers.import')"
+                        :template-url="route('admin.customers.import.template')"
+                        columns-summary="name, phone, address"
+                        duplicate-note="Nomor HP yang sudah terdaftar (termasuk format lama atau duplikat dalam berkas) dilewati otomatis."
+                    />
+                @endif
+
+                <x-ui.button
+                    type="button"
+                    @click="openCreate()"
+                    class="grow whitespace-nowrap sm:grow-0"
+                >
+                    <x-lucide-user-plus class="size-4 shrink-0" aria-hidden="true" />
+                    <span>Tambah Pelanggan</span>
+                </x-ui.button>
+            </div>
         </div>
+
+        @if ($canImportCustomers)
+            <x-ui.csv-import-summary />
+        @endif
 
         {{-- Pesan Error Validasi --}}
         @if ($errors->any())

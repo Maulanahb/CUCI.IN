@@ -26,17 +26,24 @@ class CustomerRequest extends FormRequest
         }
     }
 
+    /**
+     * @return array{name: list<string>, address: list<string>}
+     */
+    public static function baseFieldRules(): array
+    {
+        return [
+            'name' => ['required', 'string', 'max:100'],
+            'address' => ['nullable', 'string', 'max:500'],
+        ];
+    }
+
     public function rules(): array
     {
-        // Mendapatkan pelanggan saat proses update.
         $customer = $this->route('customer');
+        $baseRules = self::baseFieldRules();
 
         return [
-            'name' => [
-                'required',
-                'string',
-                'max:100',
-            ],
+            'name' => $baseRules['name'],
 
             'phone' => [
                 'bail',
@@ -55,15 +62,19 @@ class CustomerRequest extends FormRequest
                 },
             ],
 
-            'address' => [
-                'nullable',
-                'string',
-                'max:500',
-            ],
+            'address' => $baseRules['address'],
         ];
     }
 
     public function messages(): array
+    {
+        return self::fieldMessages();
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public static function fieldMessages(): array
     {
         return [
             'name.required' => 'Nama pelanggan wajib diisi.',

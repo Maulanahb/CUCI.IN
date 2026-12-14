@@ -2,12 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\ImportMasterDataRequest;
 use App\Http\Requests\ServiceRequest;
 use App\Models\Service;
+use App\Services\ImportServices;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ServiceController extends Controller
 {
@@ -84,6 +87,19 @@ class ServiceController extends Controller
             'typeFilter',
             'routePrefix'
         ));
+    }
+
+    public function downloadImportTemplate(ImportServices $importer): StreamedResponse
+    {
+        return $importer->template();
+    }
+
+    public function import(ImportMasterDataRequest $request, ImportServices $importer): RedirectResponse
+    {
+        $result = $importer->import($request->file('file'));
+
+        return redirect()->route('admin.services.index')
+            ->with('import_result', $result->toSessionArray('layanan'));
     }
 
     /**

@@ -1,6 +1,7 @@
 @php
     $currentRoutePrefix = $routePrefix ?? (request()->routeIs('admin.*') ? 'admin' : 'staff');
     $isAdmin = auth()->user()?->role === 'admin';
+    $canImport = $isAdmin && $routePrefix === 'admin';
 @endphp
 
 <x-layouts::app title="Katalog Layanan Laundry">
@@ -118,7 +119,7 @@
         {{-- ============================================================
             HEADER & ACTIONS
         ============================================================= --}}
-        <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div class="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
             <div>
                 <h1 class="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
                     Katalog Layanan Laundry
@@ -129,7 +130,17 @@
                 </p>
             </div>
 
-            <div class="flex w-full shrink-0 items-center gap-2 sm:w-auto">
+            <div class="flex w-full shrink-0 flex-wrap items-center gap-2 sm:w-auto">
+                @if ($canImport)
+                    <x-ui.csv-import
+                        title="Impor Katalog Layanan (CSV)"
+                        :action="route('admin.services.import')"
+                        :template-url="route('admin.services.import.template')"
+                        columns-summary="name, price, unit, service_type, is_express, minimum_order, estimated_duration, description, is_active"
+                        duplicate-note="Nama layanan yang sudah ada (termasuk layanan nonaktif atau duplikat dalam berkas) dilewati otomatis."
+                    />
+                @endif
+
                 @if ($isAdmin)
                     <x-ui.button
                         id="btn-open-create-service"
@@ -154,6 +165,10 @@
                 </x-ui.button>
             </div>
         </div>
+
+        @if ($canImport)
+            <x-ui.csv-import-summary />
+        @endif
 
         {{-- ============================================================
             ALERT VALIDASI
