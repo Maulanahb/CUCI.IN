@@ -334,6 +334,7 @@ class PublicTransactionLookup
             'details.service',
             'payments',
             'statusHistories.changedBy',
+            'complaints',
         ]);
     }
 

@@ -3,12 +3,14 @@
 namespace Tests\Feature;
 
 use App\Enums\TransactionStatus;
+use App\Models\Complaint;
 use App\Models\Customer;
 use App\Models\Payment;
 use App\Models\Service;
 use App\Models\Transaction;
 use App\Models\TransactionDetail;
 use App\Models\User;
+use App\Services\ComplaintCodeGenerator;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -743,6 +745,60 @@ class TransactionLookupTest extends TestCase
         $this->get($this->transactionWithPendingProof(10000)->public_lookup_url)
             ->assertOk()->assertSeeText('Uang Muka (DP)')->assertSeeText('Bukti Pembayaran Sedang Diverifikasi')
             ->assertDontSeeText('Menunggu Verifikasi');
+    }
+
+    /**
+     * Test 1 TRX = 1 CMP: Jika nota sudah memiliki pengaduan (termasuk Selesai), /lookup menampilkan "Lihat Pengaduan" untuk pemilik nota.
+     */
+    public function test_lookup_shows_view_complaint_button_instead_of_create_when_transaction_already_has_complaint(): void
+    {
+        $this->withoutVite();
+
+        $staff = User::factory()->staff()->create();
+        $ownerUser = User::factory()->customer()->create();
+        $ownerCustomer = Customer::factory()->create(['user_id' => $ownerUser->id]);
+        $otherUser = User::factory()->customer()->create();
+        Customer::factory()->create(['user_id' => $otherUser->id]);
+
+        $transaction = Transaction::factory()->create([
+            'customer_id' => $ownerCustomer->id,
+            'created_by' => $staff->id,
+            'transaction_code' => 'TRX-20261214-ONE2',
+            'status' => TransactionStatus::Selesai,
+        ]);
+
+        $complaint = Complaint::create([
+            'complaint_code' => ComplaintCodeGenerator::generate(),
+            'transaction_id' => $transaction->id,
+            'subject' => 'Komplain sudah selesai ditangani',
+            'description' => 'Keluhan sebelumnya sudah dituntaskan oleh petugas outlet.',
+            'status' => 'Selesai',
+            'response' => 'Sudah diselesaikan.',
+            'handled_by' => $staff->id,
+            'handled_at' => now(),
+            'deadline_at' => now()->addDays(2),
+        ]);
+
+        $createUrl = route('customer.complaints.create', ['transaction_code' => $transaction->transaction_code]);
+        $showUrl = route('customer.complaints.show', $complaint);
+
+        $ownerResponse = $this->actingAs($ownerUser)->get($transaction->public_lookup_url);
+        $ownerResponse->assertOk();
+        $ownerResponse->assertDontSee($createUrl, false);
+        $ownerResponse->assertDontSee('>Ajukan Pengaduan<', false);
+        $ownerResponse->assertSee('Lihat Pengaduan');
+        $ownerResponse->assertSee($showUrl, false);
+
+        // Pelanggan lain maupun guest tidak boleh melihat link detail komplain milik pemilik nota (anti-IDOR)
+        $otherResponse = $this->actingAs($otherUser)->get($transaction->public_lookup_url);
+        $otherResponse->assertOk();
+        $otherResponse->assertDontSee($showUrl, false);
+        $otherResponse->assertDontSee('Lihat Pengaduan');
+
+        $guestResponse = $this->get($transaction->public_lookup_url);
+        $guestResponse->assertOk();
+        $guestResponse->assertDontSee($showUrl, false);
+        $guestResponse->assertDontSee('Lihat Pengaduan');
     }
 
     private function transactionWithPendingProof(int $paid): Transaction

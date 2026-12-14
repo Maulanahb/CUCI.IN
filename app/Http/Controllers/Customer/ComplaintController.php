@@ -14,8 +14,10 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class ComplaintController extends Controller
@@ -115,15 +117,13 @@ class ComplaintController extends Controller
                 ->latest('id')
                 ->get();
 
-            // Saring transaksi yang belum punya pengaduan aktif ('Menunggu' / 'Diproses')
+            // Saring transaksi yang belum pernah diajukan pengaduan (1 transaksi maksimal 1 komplain)
             $eligibleTransactions = $allTransactions->filter(function (Transaction $trx): bool {
-                return ! $trx->complaints->contains(function (Complaint $complaint): bool {
-                    return in_array($complaint->status, ['Menunggu', 'Diproses'], true);
-                });
+                return $trx->complaints->isEmpty();
             });
 
             if ($preselectedCode !== '') {
-                $selectedTransaction = $allTransactions->firstWhere('transaction_code', $preselectedCode);
+                $selectedTransaction = $eligibleTransactions->firstWhere('transaction_code', $preselectedCode);
             }
         }
 
@@ -140,21 +140,43 @@ class ComplaintController extends Controller
     public function store(StoreComplaintRequest $request): RedirectResponse
     {
         $validated = $request->validated();
-
+        $photoFile = $request->file('photo');
         $photoPath = null;
-        if ($request->hasFile('photo')) {
-            $photoPath = $request->file('photo')->store(Complaint::PHOTO_DIRECTORY, Complaint::PHOTO_DISK);
-        }
 
-        $complaint = Complaint::create([
-            'complaint_code' => ComplaintCodeGenerator::generate(),
-            'transaction_id' => $validated['transaction_id'],
-            'subject' => $validated['subject'],
-            'description' => $validated['description'],
-            'photo_path' => $photoPath,
-            'status' => 'Menunggu',
-            'deadline_at' => now()->addDays(2),
-        ]);
+        try {
+            $complaint = DB::transaction(function () use ($validated, $photoFile, &$photoPath): Complaint {
+                // Kunci baris transaksi untuk mencegah race condition double-submit pengaduan bersamaan
+                $lockedTransaction = Transaction::whereKey($validated['transaction_id'])
+                    ->lockForUpdate()
+                    ->firstOrFail();
+
+                if (Complaint::where('transaction_id', $lockedTransaction->id)->exists()) {
+                    throw ValidationException::withMessages([
+                        'transaction_id' => ['Nota transaksi ini sudah pernah diajukan pengaduan.'],
+                    ]);
+                }
+
+                if ($photoFile !== null) {
+                    $photoPath = $photoFile->store(Complaint::PHOTO_DIRECTORY, Complaint::PHOTO_DISK);
+                }
+
+                return Complaint::create([
+                    'complaint_code' => ComplaintCodeGenerator::generate(),
+                    'transaction_id' => $lockedTransaction->id,
+                    'subject' => $validated['subject'],
+                    'description' => $validated['description'],
+                    'photo_path' => $photoPath,
+                    'status' => 'Menunggu',
+                    'deadline_at' => now()->addDays(2),
+                ]);
+            });
+        } catch (\Throwable $e) {
+            if ($photoPath !== null) {
+                Storage::disk(Complaint::PHOTO_DISK)->delete($photoPath);
+            }
+
+            throw $e;
+        }
 
         if ($photoPath) {
             CompressComplaintPhoto::dispatch($complaint->id)->afterCommit();
