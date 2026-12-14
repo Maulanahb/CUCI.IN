@@ -364,6 +364,7 @@ class AdminDashboardTest extends TestCase
     public function test_admin_dashboard_supports_monthly_period_filter(): void
     {
         $this->travelTo(Carbon::parse('2026-12-14 12:00'));
+        $this->customer->forceFill(['created_at' => now()])->save();
 
         $recentCustomer = Customer::factory()->create(['name' => 'Pelanggan 20 Hari', 'created_at' => now()->subDays(20)]);
         $oldCustomer = Customer::factory()->create(['name' => 'Pelanggan 40 Hari', 'created_at' => now()->subDays(40)]);
