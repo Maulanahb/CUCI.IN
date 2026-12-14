@@ -221,7 +221,7 @@
                                             <span>Edit</span>
                                         </button>
 
-                                        @if ($customer->transactions_count === 0)
+                                        @if ($customer->transactions_count === 0 && $customer->user_id === null)
                                             <button
                                                 type="button"
                                                 @click="openDelete({{ json_encode($cData) }})"
@@ -231,6 +231,11 @@
                                                 <x-lucide-trash-2 class="size-3.5 text-rose-700 transition-colors group-hover/act:text-white" aria-hidden="true" />
                                                 <span>Hapus</span>
                                             </button>
+                                        @elseif ($customer->transactions_count === 0)
+                                            <x-ui.badge tone="neutral" size="sm" title="Terkunci: Pelanggan terhubung dengan akun login. Kelola melalui menu Manajemen Pengguna.">
+                                                <x-lucide-lock class="size-3" aria-hidden="true" />
+                                                <span>Akun Terdaftar</span>
+                                            </x-ui.badge>
                                         @else
                                             <x-ui.badge tone="neutral" size="sm" title="Terkunci: Pelanggan memiliki riwayat transaksi aktif/selesai">
                                                 <x-lucide-lock class="size-3" aria-hidden="true" />
@@ -338,7 +343,7 @@
                                     <x-lucide-pencil class="size-3.5 shrink-0" aria-hidden="true" />
                                     <span>Edit</span>
                                 </button>
-                                @if ($customer->transactions_count === 0)
+                                @if ($customer->transactions_count === 0 && $customer->user_id === null)
                                     <button
                                         type="button"
                                         @click="openDelete({{ json_encode($cData) }})"
@@ -347,6 +352,11 @@
                                         <x-lucide-trash-2 class="size-3.5 shrink-0" aria-hidden="true" />
                                         <span>Hapus</span>
                                     </button>
+                                @elseif ($customer->transactions_count === 0)
+                                    <x-ui.badge tone="neutral" size="sm" title="Terkunci: Pelanggan terhubung dengan akun login. Kelola melalui menu Manajemen Pengguna.">
+                                        <x-lucide-lock class="size-3" aria-hidden="true" />
+                                        <span>Akun Terdaftar</span>
+                                    </x-ui.badge>
                                 @endif
                             </div>
                         </div>

@@ -101,6 +101,7 @@ class CustomerController extends Controller
                 'update_url' => route("{$routePrefix}.customers.update", $c),
                 'delete_url' => route("{$routePrefix}.customers.destroy", $c),
                 'has_transactions' => $c->transactions_count > 0,
+                'has_user_account' => $c->user_id !== null,
                 'active_status' => $activeTrx ? ($activeTrx->status?->value ?? (string) $activeTrx->status) : null,
                 'transactions' => $c->transactions->map(fn ($t) => [
                     'id' => $t->id,
@@ -175,6 +176,12 @@ class CustomerController extends Controller
     public function destroy(Request $request, Customer $customer): RedirectResponse
     {
         $routePrefix = $request->routeIs('admin.*') ? 'admin' : 'staff';
+
+        if ($customer->user_id !== null) {
+            return back()->withErrors([
+                'error' => 'Pelanggan ini terhubung dengan akun login terdaftar. Kelola penghapusan atau penonaktifan melalui menu Manajemen Pengguna.',
+            ]);
+        }
 
         if ($customer->transactions()->exists()) {
             return redirect()->route("{$routePrefix}.customers.index", ['customer_id' => $customer->id])

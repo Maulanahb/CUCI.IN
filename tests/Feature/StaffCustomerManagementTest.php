@@ -274,6 +274,25 @@ class StaffCustomerManagementTest extends TestCase
         $response->assertSessionHasErrors('error');
     }
 
+    public function test_customer_linked_to_user_account_cannot_be_deleted_from_customer_menu(): void
+    {
+        $customer = Customer::factory()->withAccount()->create();
+
+        foreach (['staff', 'admin'] as $role) {
+            $actor = User::factory()->create(['role' => $role]);
+            $index = route("{$role}.customers.index");
+            $response = $this->actingAs($actor)->get($index)->assertOk()
+                ->assertDontSee('@click="openDelete(', false);
+            $this->assertSame(2, substr_count($response->getContent(), 'Akun Terdaftar'));
+
+            $this->from($index)->delete(route("{$role}.customers.destroy", $customer))
+                ->assertRedirect($index)
+                ->assertSessionHasErrors(['error' => 'Pelanggan ini terhubung dengan akun login terdaftar. Kelola penghapusan atau penonaktifan melalui menu Manajemen Pengguna.']);
+            $this->assertDatabaseHas('customers', ['id' => $customer->id, 'user_id' => $customer->user_id]);
+            $this->assertDatabaseHas('users', ['id' => $customer->user_id]);
+        }
+    }
+
     public function test_customer_without_transactions_can_be_deleted(): void
     {
         $staff = User::factory()->staff()->create();
