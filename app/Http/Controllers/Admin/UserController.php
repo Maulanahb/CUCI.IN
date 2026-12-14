@@ -32,8 +32,7 @@ class UserController extends Controller
                 'laundryStatusHistories',
                 'handledComplaints',
                 'customer as has_customer_transactions' => fn (Builder $q) => $q->whereHas('transactions'),
-            ])
-            ->latest('id');
+            ]);
 
         // Pencarian Nama atau Email
         if ($search !== '') {
@@ -56,7 +55,23 @@ class UserController extends Controller
             $query->where('is_active', false);
         }
 
-        $users = $query->paginate(10)->withQueryString();
+        $sort = $request->query('sort');
+        $direction = $request->query('dir');
+        $columns = [
+            'name' => 'name',
+            'role' => 'role',
+            'status' => 'is_active',
+            'created_at' => 'created_at',
+        ];
+
+        if (is_string($sort) && isset($columns[$sort]) && in_array($direction, ['asc', 'desc'], true)) {
+            $query->orderBy($columns[$sort], $direction);
+        } else {
+            $sort = null;
+            $direction = null;
+        }
+
+        $users = $query->latest('id')->paginate(10)->withQueryString();
 
         // Statistik ringkas untuk tab filter
         $counts = [
@@ -70,6 +85,8 @@ class UserController extends Controller
 
         return view('admin.users.index', compact(
             'users',
+            'sort',
+            'direction',
             'counts',
             'search',
             'roleFilter',

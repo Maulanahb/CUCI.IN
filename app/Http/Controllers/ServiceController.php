@@ -72,15 +72,29 @@ class ServiceController extends Controller
             $servicesQuery->where('service_type', 'khusus');
         }
 
-        // Urutan: Layanan aktif di atas, lalu urut abjad nama layanan
-        $services = $servicesQuery
-            ->orderByDesc('is_active')
-            ->orderBy('name')
-            ->paginate(12)
-            ->withQueryString();
+        $sort = $request->query('sort');
+        $direction = $request->query('dir');
+        $columns = [
+            'name' => 'name',
+            'price' => 'price',
+            'duration' => 'estimated_duration',
+            'status' => 'is_active',
+        ];
+
+        if (is_string($sort) && isset($columns[$sort]) && in_array($direction, ['asc', 'desc'], true)) {
+            $servicesQuery->orderBy($columns[$sort], $direction)->orderBy('id');
+        } else {
+            $sort = null;
+            $direction = null;
+            $servicesQuery->orderByDesc('is_active')->orderBy('name');
+        }
+
+        $services = $servicesQuery->paginate(12)->withQueryString();
 
         return view('services.index', compact(
             'services',
+            'sort',
+            'direction',
             'stats',
             'search',
             'statusFilter',

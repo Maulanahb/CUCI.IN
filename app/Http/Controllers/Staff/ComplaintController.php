@@ -27,8 +27,7 @@ class ComplaintController extends Controller
             'resolved' => (clone $baseQuery)->where('status', 'Selesai')->count(),
         ];
 
-        $query = Complaint::with(['transaction.customer', 'handler'])
-            ->latest('id');
+        $query = Complaint::with(['transaction.customer', 'handler']);
 
         // Filter status tiket
         if ($status = $request->query('status')) {
@@ -52,13 +51,31 @@ class ComplaintController extends Controller
             });
         }
 
-        $complaints = $query->paginate(10)->withQueryString();
+        $sortColumns = [
+            'code' => 'complaint_code',
+            'deadline' => 'deadline_at',
+            'status' => 'status',
+        ];
+        $sort = $request->query('sort');
+        $direction = $request->query('dir');
+        if (! is_string($sort) || ! isset($sortColumns[$sort]) || ! in_array($direction, ['asc', 'desc'], true)) {
+            $sort = null;
+            $direction = null;
+        }
+
+        if ($sort !== null) {
+            $query->orderBy($sortColumns[$sort], $direction);
+        }
+
+        $complaints = $query->orderByDesc('id')->paginate(10)->withQueryString();
 
         return view('staff.complaints.index', [
             'complaints' => $complaints,
             'stats' => $stats,
             'currentStatus' => $status,
             'currentSearch' => $search,
+            'sort' => $sort,
+            'direction' => $direction,
         ]);
     }
 

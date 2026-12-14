@@ -63,14 +63,30 @@ class PaymentController extends Controller
             });
         }
 
-        // Antrean menunggu diurutkan dari yang paling lama agar diproses lebih dulu.
-        $statusFilter === Payment::PENDING_STATUS
-            ? $query->oldest('paid_at')->oldest('id')
-            : $query->latest('id');
+        $sortColumns = [
+            'paid_at' => 'paid_at',
+            'method' => 'method',
+            'amount' => 'amount',
+            'status' => 'verification_status',
+        ];
+        $sort = $request->query('sort');
+        $direction = $request->query('dir');
+        if (! is_string($sort) || ! isset($sortColumns[$sort]) || ! in_array($direction, ['asc', 'desc'], true)) {
+            $sort = null;
+            $direction = null;
+        }
+
+        if ($sort !== null) {
+            $query->orderBy($sortColumns[$sort], $direction)->orderByDesc('id');
+        } elseif ($statusFilter === Payment::PENDING_STATUS) {
+            $query->oldest('paid_at')->oldest('id');
+        } else {
+            $query->latest('id');
+        }
 
         $payments = $query->paginate(10)->withQueryString();
 
-        return view('staff.payments.index', compact('payments', 'counts', 'statusFilter', 'search', 'routePrefix'));
+        return view('staff.payments.index', compact('payments', 'counts', 'statusFilter', 'search', 'routePrefix', 'sort', 'direction'));
     }
 
     /**

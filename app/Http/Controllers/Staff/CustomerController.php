@@ -74,11 +74,18 @@ class CustomerController extends Controller
             });
         }
 
-        // Urutkan berdasarkan id desc
-        $customers = $customersQuery
-            ->latest('id')
-            ->paginate(10)
-            ->withQueryString();
+        $sort = $request->query('sort');
+        $direction = $request->query('dir');
+        $columns = ['name' => 'name', 'orders' => 'transactions_count'];
+
+        if (is_string($sort) && isset($columns[$sort]) && in_array($direction, ['asc', 'desc'], true)) {
+            $customersQuery->orderBy($columns[$sort], $direction);
+        } else {
+            $sort = null;
+            $direction = null;
+        }
+
+        $customers = $customersQuery->latest('id')->paginate(10)->withQueryString();
 
         // Siapkan payload Map untuk Alpine drawer agar 0ms latency tanpa extra network request
         $customersPayloadMap = $customers->getCollection()->keyBy('id')->map(function ($c) use ($routePrefix) {
@@ -124,6 +131,8 @@ class CustomerController extends Controller
 
         return view('staff.customers.index', compact(
             'customers',
+            'sort',
+            'direction',
             'customersPayloadMap',
             'autoOpenCustomerId',
             'totalCustomersCount',

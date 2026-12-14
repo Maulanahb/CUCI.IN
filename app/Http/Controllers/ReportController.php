@@ -30,6 +30,19 @@ class ReportController extends Controller
         $dateErrors = $validator->errors();
         $filters = $this->resolveDateFilters($request, $validator);
 
+        $sortColumns = [
+            'code' => 'transaction_code',
+            'date' => 'created_at',
+            'total' => 'total_amount',
+            'status' => 'status',
+        ];
+        $sort = $request->query('sort');
+        $direction = $request->query('dir');
+        if (! is_string($sort) || ! isset($sortColumns[$sort]) || ! in_array($direction, ['asc', 'desc'], true)) {
+            $sort = null;
+            $direction = null;
+        }
+
         if ($dateErrors->isNotEmpty()) {
             $transactions = new LengthAwarePaginator([], 0, 15);
             $summary = [
@@ -48,7 +61,8 @@ class ReportController extends Controller
             $summary = $this->calculateSummary($filters);
             $transactions = $this->buildReportQuery($filters)
                 ->with(['customer', 'details.service', 'payments', 'creator'])
-                ->latest('id')
+                ->when($sort !== null, fn (Builder $query) => $query->orderBy($sortColumns[$sort], $direction))
+                ->orderByDesc('id')
                 ->paginate(15)
                 ->withQueryString();
         }
@@ -72,6 +86,8 @@ class ReportController extends Controller
             'statuses' => $statuses,
             'dateErrors' => $dateErrors,
             'dateInputs' => $validator->getData(),
+            'sort' => $sort,
+            'direction' => $direction,
             'filters' => $filters,
         ]);
     }
