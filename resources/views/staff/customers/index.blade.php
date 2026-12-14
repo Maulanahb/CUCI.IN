@@ -1,6 +1,7 @@
 @php
     $currentRoutePrefix = $routePrefix ?? (request()->routeIs('admin.*') ? 'admin' : 'staff');
     $canImportCustomers = auth()->user()?->role === 'admin' && $currentRoutePrefix === 'admin';
+    $sortParams = ['sort' => $sort, 'dir' => $direction];
 @endphp
 
 <x-layouts::app title="Data Pelanggan">
@@ -53,57 +54,14 @@
         @endif
 
         {{-- TABEL UTAMA PELANGGAN --}}
-        <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white">
-            {{-- Header Tabel & Kontrol Pencarian / Filter --}}
-            <div class="border-b border-slate-100 p-4 sm:p-5">
-                <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                    <div>
-                        <h2 id="customers-table-heading" class="text-base font-bold tracking-tight text-slate-900 sm:text-lg">Daftar Pelanggan Laundry</h2>
-                        <p class="text-xs text-slate-500 sm:text-sm">Klik baris pelanggan untuk membuka riwayat nota dan kelola data di panel samping.</p>
-                    </div>
-
-                    {{-- Search Input Form --}}
-                    <search class="block w-full shrink-0 sm:w-72">
-                        <form method="GET" action="{{ route("{$currentRoutePrefix}.customers.index") }}">
-                            @if ($statusFilter !== 'all')
-                                <input type="hidden" name="status" value="{{ $statusFilter }}">
-                            @endif
-                            <div class="relative">
-                                <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-500">
-                                    <x-lucide-search class="size-4" aria-hidden="true" />
-                                </div>
-                                <input
-                                    type="search"
-                                    name="q"
-                                    aria-label="Cari pelanggan berdasarkan nama, telepon, atau alamat"
-                                    value="{{ $search }}"
-                                    spellcheck="false"
-                                    autocomplete="off"
-                                    enterkeyhint="search"
-                                    placeholder="Cari nama, telepon, alamat..."
-                                    class="min-h-11 w-full rounded-xl border border-slate-200 bg-slate-50/70 py-2.5 pl-10 {{ $search !== '' ? 'pr-11' : 'pr-4' }} text-base text-slate-900 transition placeholder:text-slate-500 focus:border-brand-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 sm:text-sm"
-                                >
-                                @if ($search !== '')
-                                    <a
-                                        href="{{ route("{$currentRoutePrefix}.customers.index", ['status' => $statusFilter]) }}"
-                                        class="absolute inset-y-0 right-0 inline-flex size-11 items-center justify-center rounded-r-xl text-slate-500 transition hover:text-slate-800 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-600"
-                                        title="Hapus pencarian"
-                                        aria-label="Hapus pencarian"
-                                    >
-                                        <x-lucide-x class="size-4" aria-hidden="true" />
-                                    </a>
-                                @endif
-                            </div>
-                        </form>
-                    </search>
-                </div>
-
-                {{-- Tab Filter Status --}}
-                <x-ui.tabs variant="segmented" class="mt-4 grid! w-full grid-cols-2 sm:inline-flex! sm:w-auto" aria-label="Filter pelanggan">
+        <div class="@container overflow-hidden rounded-2xl border border-slate-200 bg-white">
+            <h2 id="customers-table-heading" class="sr-only">Daftar Pelanggan Laundry</h2>
+            <div class="flex flex-wrap items-center gap-2.5 border-b border-slate-100 p-3">
+                <x-ui.tabs variant="segmented" class="grid! w-full p-0.75! grid-cols-[auto_1fr_auto] @lg:inline-flex! @lg:w-auto" aria-label="Filter pelanggan">
                     <x-ui.tab
                         variant="segmented"
-                        class="w-full justify-center text-xs sm:w-auto sm:text-sm"
-                        :href="route($currentRoutePrefix . '.customers.index', array_filter(['q' => $search, 'status' => 'all']))"
+                        class="min-h-8! pointer-coarse:min-h-11! w-full justify-center px-1.5! @max-sm:flex-col @max-sm:gap-0.5! @lg:px-2.5! py-1! text-xs @lg:w-auto @lg:text-sm"
+                        :href="route($currentRoutePrefix . '.customers.index', array_filter(['q' => $search, 'status' => 'all']) + $sortParams)"
                         :active="$statusFilter === 'all'"
                         :badge="$counts['all']"
                     >
@@ -111,8 +69,8 @@
                     </x-ui.tab>
                     <x-ui.tab
                         variant="segmented"
-                        class="w-full justify-center text-xs sm:w-auto sm:text-sm"
-                        :href="route($currentRoutePrefix . '.customers.index', array_filter(['q' => $search, 'status' => 'processing']))"
+                        class="min-h-8! pointer-coarse:min-h-11! w-full justify-center px-1.5! @max-sm:flex-col @max-sm:gap-0.5! @lg:px-2.5! py-1! text-xs @lg:w-auto @lg:text-sm"
+                        :href="route($currentRoutePrefix . '.customers.index', array_filter(['q' => $search, 'status' => 'processing']) + $sortParams)"
                         :active="$statusFilter === 'processing'"
                         :badge="$counts['processing']"
                     >
@@ -120,14 +78,60 @@
                     </x-ui.tab>
                     <x-ui.tab
                         variant="segmented"
-                        class="w-full justify-center text-xs sm:w-auto sm:text-sm"
-                        :href="route($currentRoutePrefix . '.customers.index', array_filter(['q' => $search, 'status' => 'completed']))"
+                        class="min-h-8! pointer-coarse:min-h-11! w-full justify-center px-1.5! @max-sm:flex-col @max-sm:gap-0.5! @lg:px-2.5! py-1! text-xs @lg:w-auto @lg:text-sm"
+                        :href="route($currentRoutePrefix . '.customers.index', array_filter(['q' => $search, 'status' => 'completed']) + $sortParams)"
                         :active="$statusFilter === 'completed'"
                         :badge="$counts['completed']"
                     >
                         Selesai
                     </x-ui.tab>
                 </x-ui.tabs>
+
+                <search class="min-w-0 flex-[1_1_20rem]">
+                    <form method="GET" action="{{ route("{$currentRoutePrefix}.customers.index") }}" class="flex items-center gap-2">
+                        @if ($sort !== null)
+                            <input type="hidden" name="sort" value="{{ $sort }}">
+                            <input type="hidden" name="dir" value="{{ $direction }}">
+                        @endif
+                        @if ($statusFilter !== 'all')
+                            <input type="hidden" name="status" value="{{ $statusFilter }}">
+                        @endif
+                        <div class="relative min-w-0 flex-1">
+                            <x-lucide-search class="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
+                            <input
+                                type="search"
+                                name="q"
+                                aria-label="Cari pelanggan berdasarkan nama, telepon, atau alamat"
+                                value="{{ $search }}"
+                                spellcheck="false"
+                                autocomplete="off"
+                                enterkeyhint="search"
+                                placeholder="Cari nama, telepon, alamat..."
+                                class="h-10 pointer-coarse:h-11 w-full min-w-0 rounded-xl border border-slate-200 bg-slate-50/70 pl-9 {{ $search !== '' ? 'pr-11' : 'pr-3' }} text-sm text-slate-800 transition-colors placeholder:text-slate-500 hover:border-slate-300 hover:bg-white focus:border-brand-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20"
+                            >
+                            @if ($search !== '')
+                                <a
+                                    href="{{ route("{$currentRoutePrefix}.customers.index", ['status' => $statusFilter] + $sortParams) }}"
+                                    class="absolute inset-y-0 right-0 inline-flex w-11 items-center justify-center rounded-r-xl text-slate-500 transition hover:text-slate-800 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-600"
+                                    title="Hapus pencarian"
+                                    aria-label="Hapus pencarian"
+                                >
+                                    <x-lucide-x class="size-4" aria-hidden="true" />
+                                </a>
+                            @endif
+                        </div>
+                        <x-ui.button type="submit" size="md" class="h-10! pointer-coarse:h-11! shrink-0 px-3.5!">
+                            <x-lucide-search class="size-4 shrink-0" aria-hidden="true" />
+                            <span>Cari</span>
+                        </x-ui.button>
+                        @if ($search !== '' || $statusFilter !== 'all' || $sort !== null)
+                            <x-ui.button :href="route($currentRoutePrefix . '.customers.index')" variant="secondary" size="md" class="h-10! pointer-coarse:h-11! shrink-0 px-3!" title="Reset semua filter">
+                                <x-lucide-rotate-ccw class="size-4 shrink-0" aria-hidden="true" />
+                                <span class="sr-only @5xl:not-sr-only">Reset</span>
+                            </x-ui.button>
+                        @endif
+                    </form>
+                </search>
             </div>
 
             {{-- Desktop Table View (>=xl) --}}
@@ -141,10 +145,10 @@
                     <caption class="sr-only">Daftar pelanggan laundry terdaftar</caption>
                     <thead class="border-b border-slate-200/80 bg-slate-50/75 text-xs font-bold uppercase tracking-wider text-slate-600">
                         <tr>
-                            <th scope="col" class="px-4 py-3">Pelanggan</th>
+                            <x-ui.sort-header column="name" label="Pelanggan" :sort="$sort" :direction="$direction" class="px-4 py-3" />
                             <th scope="col" class="px-4 py-3">Kontak / WhatsApp</th>
                             <th scope="col" class="px-4 py-3">Alamat Domisili</th>
-                            <th scope="col" class="px-4 py-3">Total Nota</th>
+                            <x-ui.sort-header column="orders" label="Total Nota" :sort="$sort" :direction="$direction" class="px-4 py-3" />
                             <th scope="col" class="px-4 py-3 text-right">Aksi</th>
                         </tr>
                     </thead>

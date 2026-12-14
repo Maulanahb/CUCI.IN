@@ -34,12 +34,12 @@
                         <span>Kasir POS</span>
                         <kbd class="hidden rounded-md border border-brand-500/40 bg-brand-800/80 px-1.5 py-0.5 font-mono text-xs font-bold text-white sm:inline">F2</kbd>
                     </x-ui.button>
-                    <x-ui.button :href="route('admin.services.index')" variant="secondary" size="md">
-                        <x-lucide-sparkles class="size-4 text-brand-600" aria-hidden="true" />
+                    <x-ui.button :href="route('admin.services.index')" variant="soft" size="md">
+                        <x-lucide-sparkles class="size-4 text-brand-700" aria-hidden="true" />
                         <span>Master Layanan</span>
                     </x-ui.button>
-                    <x-ui.button :href="route('admin.customers.index')" variant="secondary" size="md">
-                        <x-lucide-users class="size-4 text-slate-500" aria-hidden="true" />
+                    <x-ui.button :href="route('admin.customers.index')" variant="soft" size="md">
+                        <x-lucide-users class="size-4 text-brand-700" aria-hidden="true" />
                         <span>Data Pelanggan</span>
                     </x-ui.button>
                 </div>

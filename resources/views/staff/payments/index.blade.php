@@ -1,6 +1,7 @@
 @php
     $currentRoutePrefix = $routePrefix ?? (request()->routeIs('admin.*') ? 'admin' : 'staff');
     $pendingCount = $counts['Menunggu Verifikasi'] ?? 0;
+    $sortParams = ['sort' => $sort, 'dir' => $direction];
     $tabs = [
         'Menunggu Verifikasi' => ['label' => 'Menunggu', 'count' => $pendingCount],
         'Terverifikasi' => ['label' => 'Terverifikasi', 'count' => $counts['Terverifikasi'] ?? 0],
@@ -40,59 +41,67 @@
             </x-ui.alert>
         @endif
 
-        <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white">
-            <div class="border-b border-slate-100 p-4 sm:p-5">
-                <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                    <div>
-                        <h2 id="payments-queue-heading" class="text-base font-bold tracking-tight text-slate-900 sm:text-lg">Antrean Bukti Pembayaran</h2>
-                        <p class="mt-0.5 text-xs text-slate-500 sm:text-sm">Bukti yang paling lama menunggu ditampilkan paling atas.</p>
-                    </div>
+        <search aria-label="Filter pembayaran" class="flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-slate-200 bg-white p-3">
+            <x-ui.tabs variant="segmented" aria-label="Filter status verifikasi pembayaran" class="flex-nowrap! overflow-x-auto">
+                @foreach ($tabs as $value => $tab)
+                    <x-ui.tab
+                        :href="route($currentRoutePrefix . '.payments.index', array_filter(['status' => $value, 'search' => $search] + $sortParams))"
+                        :active="$statusFilter === $value"
+                        :badge="$tab['count']"
+                        class="min-h-8! pointer-coarse:min-h-11! whitespace-nowrap px-2! py-1! text-xs focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-600"
+                    >
+                        {{ $tab['label'] }}
+                    </x-ui.tab>
+                @endforeach
+            </x-ui.tabs>
 
-                    <search class="block w-full sm:w-72">
-                        <form method="GET" action="{{ route("{$currentRoutePrefix}.payments.index") }}">
-                            <input type="hidden" name="status" value="{{ $statusFilter }}">
-                            <div class="relative">
-                                <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-500">
-                                    <x-lucide-search class="size-4" aria-hidden="true" />
-                                </div>
-                                <input
-                                    type="search"
-                                    name="search"
-                                    aria-label="Cari kode nota atau nama pelanggan"
-                                    value="{{ $search }}"
-                                    spellcheck="false"
-                                    autocomplete="off"
-                                    enterkeyhint="search"
-                                    placeholder="Cari kode nota atau nama pelanggan..."
-                                    class="min-h-11 w-full rounded-xl border border-slate-200 bg-slate-50/70 py-2.5 pl-10 {{ $search !== '' ? 'pr-11' : 'pr-4' }} text-base text-slate-900 transition placeholder:text-slate-500 focus:border-brand-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 sm:text-sm"
-                                >
-                                @if ($search !== '')
-                                    <a
-                                        href="{{ route("{$currentRoutePrefix}.payments.index", ['status' => $statusFilter]) }}"
-                                        class="absolute inset-y-0 right-0 inline-flex size-11 items-center justify-center rounded-r-xl text-slate-500 transition hover:text-slate-800 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-600"
-                                        title="Hapus pencarian"
-                                        aria-label="Hapus pencarian"
-                                    >
-                                        <x-lucide-x class="size-4" aria-hidden="true" />
-                                    </a>
-                                @endif
-                            </div>
-                        </form>
-                    </search>
-                </div>
-
-                <x-ui.tabs variant="segmented" aria-label="Filter status verifikasi pembayaran" class="mt-4 grid! w-full grid-cols-2 sm:inline-flex! sm:w-auto">
-                    @foreach ($tabs as $value => $tab)
-                        <x-ui.tab
-                            :href="route($currentRoutePrefix . '.payments.index', array_filter(['status' => $value, 'search' => $search]))"
-                            :active="$statusFilter === $value"
-                            :badge="$tab['count']"
-                            class="w-full justify-center sm:w-auto"
+            <form method="GET" action="{{ route("{$currentRoutePrefix}.payments.index") }}" class="flex w-full min-w-0 items-center gap-2 sm:w-auto sm:flex-1 sm:max-w-sm">
+                @if ($sort && $direction)
+                    <input type="hidden" name="sort" value="{{ $sort }}">
+                    <input type="hidden" name="dir" value="{{ $direction }}">
+                @endif
+                <input type="hidden" name="status" value="{{ $statusFilter }}">
+                <div class="relative min-w-0 flex-1">
+                    <x-lucide-search class="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
+                    <input
+                        type="search"
+                        name="search"
+                        aria-label="Cari kode nota atau nama pelanggan"
+                        value="{{ $search }}"
+                        spellcheck="false"
+                        autocomplete="off"
+                        enterkeyhint="search"
+                        placeholder="Cari kode nota atau nama..."
+                        class="h-10 pointer-coarse:h-11 w-full min-w-0 rounded-xl border border-slate-200 bg-slate-50/70 pl-9 {{ $search !== '' ? 'pr-11' : 'pr-3' }} text-sm text-slate-800 transition-colors placeholder:text-slate-500 hover:border-slate-300 hover:bg-white focus:border-brand-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20"
+                    >
+                    @if ($search !== '')
+                        <a
+                            href="{{ route("{$currentRoutePrefix}.payments.index", ['status' => $statusFilter] + $sortParams) }}"
+                            class="absolute inset-y-0 right-0 inline-flex w-11 items-center justify-center rounded-r-xl text-slate-500 transition hover:text-slate-800 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-600"
+                            title="Hapus pencarian"
+                            aria-label="Hapus pencarian"
                         >
-                            {{ $tab['label'] }}
-                        </x-ui.tab>
-                    @endforeach
-                </x-ui.tabs>
+                            <x-lucide-x class="size-4" aria-hidden="true" />
+                        </a>
+                    @endif
+                </div>
+                <x-ui.button type="submit" size="md" class="h-10! pointer-coarse:h-11! shrink-0 px-3.5!">
+                    <x-lucide-search class="size-4 shrink-0" aria-hidden="true" />
+                    <span>Cari</span>
+                </x-ui.button>
+                @if ($search !== '' || $statusFilter !== 'pending')
+                    <x-ui.button :href="route($currentRoutePrefix . '.payments.index')" variant="secondary" size="md" class="h-10! pointer-coarse:h-11! shrink-0 px-3!" title="Reset semua filter">
+                        <x-lucide-rotate-ccw class="size-4 shrink-0" aria-hidden="true" />
+                        <span class="sr-only sm:not-sr-only">Reset</span>
+                    </x-ui.button>
+                @endif
+            </form>
+        </search>
+
+        <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+            <div class="border-b border-slate-100 px-4 py-3 sm:px-5">
+                <h2 id="payments-queue-heading" class="text-base font-bold tracking-tight text-slate-900 sm:text-lg">Antrean Bukti Pembayaran</h2>
+                <p class="mt-0.5 text-xs text-slate-500 sm:text-sm">Bukti yang paling lama menunggu ditampilkan paling atas.</p>
             </div>
 
             @if ($payments->isNotEmpty())
@@ -107,11 +116,11 @@
                         <caption class="sr-only">Antrean verifikasi bukti pembayaran</caption>
                         <thead class="border-b border-slate-200/80 bg-slate-50/80 text-xs font-bold uppercase tracking-wider text-slate-600">
                             <tr>
-                                <th scope="col" class="px-4 py-3">Diunggah</th>
+                                <x-ui.sort-header column="paid_at" label="Diunggah" :sort="$sort" :direction="$direction" class="px-4 py-3" />
                                 <th scope="col" class="px-4 py-3">Nota &amp; Pelanggan</th>
-                                <th scope="col" class="px-4 py-3">Metode</th>
-                                <th scope="col" class="px-4 py-3 text-right">Nominal</th>
-                                <th scope="col" class="px-4 py-3">Status</th>
+                                <x-ui.sort-header column="method" label="Metode" :sort="$sort" :direction="$direction" class="px-4 py-3" />
+                                <x-ui.sort-header column="amount" label="Nominal" :sort="$sort" :direction="$direction" align="right" class="px-4 py-3 text-right" />
+                                <x-ui.sort-header column="status" label="Status" :sort="$sort" :direction="$direction" class="px-4 py-3" />
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-slate-100">
@@ -206,7 +215,7 @@
                     </p>
                     @if ($search !== '')
                         <div class="mt-4">
-                            <x-ui.button :href="route($currentRoutePrefix . '.payments.index', ['status' => $statusFilter])" variant="secondary" size="sm">
+                            <x-ui.button :href="route($currentRoutePrefix . '.payments.index', ['status' => $statusFilter] + $sortParams)" variant="secondary" size="sm">
                                 Hapus Pencarian
                             </x-ui.button>
                         </div>

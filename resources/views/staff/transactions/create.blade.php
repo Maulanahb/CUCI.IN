@@ -30,11 +30,11 @@
 
             <div class="flex items-center gap-2 shrink-0">
                 <x-ui.button
-                    variant="secondary"
+                    variant="soft"
                     size="md"
                     href="{{ $transactionIndexRoute }}"
                 >
-                    <x-lucide-arrow-left class="size-4 text-slate-500" aria-hidden="true" />
+                    <x-lucide-arrow-left class="size-4 text-brand-700" aria-hidden="true" />
                     <span>Daftar Transaksi</span>
                 </x-ui.button>
             </div>

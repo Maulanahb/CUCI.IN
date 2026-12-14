@@ -18,7 +18,7 @@
 >
     <x-ui.button
         type="button"
-        variant="secondary"
+        variant="soft"
         size="md"
         @click="importOpen = true"
     >

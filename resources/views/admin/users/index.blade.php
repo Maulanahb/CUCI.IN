@@ -1,5 +1,6 @@
 @php
-    $hasFilters = $search !== '' || $roleFilter !== 'all' || $statusFilter !== 'all';
+    $hasFilters = $search !== '' || $roleFilter !== 'all' || $statusFilter !== 'all' || $sort !== null;
+    $sortParams = ['sort' => $sort, 'dir' => $direction];
 
     $roleTabs = [
         'all' => ['label' => 'Semua Peran', 'short' => 'Semua', 'count' => $counts['all']],
@@ -76,28 +77,45 @@
         @endif
 
         {{-- Daftar Pengguna --}}
-        <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white">
-            {{-- Header Tabel, Pencarian & Filter --}}
-            <div class="border-b border-slate-100 p-4 sm:p-5">
-                <div class="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
-                    <div>
-                        <h2 id="users-table-heading" class="text-base font-bold tracking-tight text-slate-900 sm:text-lg">
-                            Daftar Pengguna
-                        </h2>
-                        <p class="mt-0.5 text-xs text-slate-500 sm:text-sm">
-                            Atur peran akses, status keaktifan, dan detail akun pengguna.
-                        </p>
-                    </div>
+        <div class="@container overflow-hidden rounded-2xl border border-slate-200 bg-white">
+            <h2 id="users-table-heading" class="sr-only">Daftar Pengguna</h2>
+            <div class="flex flex-wrap items-center gap-2.5 border-b border-slate-100 p-3">
+                <x-ui.tabs variant="segmented" aria-label="Filter peran pengguna" class="grid! w-full p-0.75! grid-cols-2 @xl:inline-flex! @xl:w-auto">
+                    @foreach ($roleTabs as $key => $tab)
+                        <x-ui.tab
+                            :href="route('admin.users.index', array_filter(['role' => $key, 'status' => $statusFilter !== 'all' ? $statusFilter : null, 'q' => $search !== '' ? $search : null]) + $sortParams)"
+                            :active="$roleFilter === $key"
+                            :badge="$tab['count']"
+                            class="min-h-8! pointer-coarse:min-h-11! w-full justify-center px-2! py-1! text-xs @xl:w-auto @xl:text-sm"
+                        >
+                            <span class="sm:hidden">{{ $tab['short'] }}</span>
+                            <span class="hidden sm:inline">{{ $tab['label'] }}</span>
+                        </x-ui.tab>
+                    @endforeach
+                </x-ui.tabs>
 
-                    {{-- Pencarian & Filter Status --}}
-                    <search class="block w-full shrink-0 xl:w-auto">
-                        <form method="GET" action="{{ route('admin.users.index') }}" class="flex flex-col gap-2 sm:flex-row sm:items-center">
-                            <input type="hidden" name="role" value="{{ $roleFilter }}">
+                <search class="min-w-0 flex-[1_1_23rem]">
+                    <form method="GET" action="{{ route('admin.users.index') }}" class="flex flex-col gap-2 @md:flex-row @md:items-center">
+                        <input type="hidden" name="role" value="{{ $roleFilter }}">
+                        @if ($sort !== null)
+                            <input type="hidden" name="sort" value="{{ $sort }}">
+                            <input type="hidden" name="dir" value="{{ $direction }}">
+                        @endif
 
-                            <div class="relative min-w-0 flex-1 sm:w-64">
-                                <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-500">
-                                    <x-lucide-search class="size-4" aria-hidden="true" />
-                                </div>
+                        <select
+                            name="status"
+                            aria-label="Filter status keaktifan"
+                            @change="$el.form.requestSubmit()"
+                            class="h-10 pointer-coarse:h-11 w-full min-w-0 rounded-xl border border-slate-200 bg-slate-50/70 px-3 text-sm text-slate-800 transition-colors hover:border-slate-300 hover:bg-white focus:border-brand-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 cursor-pointer @md:w-auto"
+                        >
+                            <option value="all" @selected($statusFilter === 'all')>Semua Status</option>
+                            <option value="active" @selected($statusFilter === 'active')>Hanya Aktif</option>
+                            <option value="inactive" @selected($statusFilter === 'inactive')>Hanya Nonaktif</option>
+                        </select>
+
+                        <div class="flex min-w-0 flex-1 items-center gap-2">
+                            <div class="relative min-w-0 flex-1">
+                                <x-lucide-search class="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
                                 <input
                                     type="search"
                                     name="q"
@@ -107,12 +125,12 @@
                                     autocomplete="off"
                                     enterkeyhint="search"
                                     placeholder="Cari nama atau email..."
-                                    class="min-h-11 w-full rounded-xl border border-slate-200 bg-slate-50/70 py-2.5 pl-10 {{ $search !== '' ? 'pr-11' : 'pr-4' }} text-base text-slate-900 transition placeholder:text-slate-500 focus:border-brand-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 sm:text-sm"
+                                    class="h-10 pointer-coarse:h-11 w-full min-w-0 rounded-xl border border-slate-200 bg-slate-50/70 pl-9 {{ $search !== '' ? 'pr-11' : 'pr-3' }} text-sm text-slate-800 transition-colors placeholder:text-slate-500 hover:border-slate-300 hover:bg-white focus:border-brand-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20"
                                 >
                                 @if ($search !== '')
                                     <a
-                                        href="{{ route('admin.users.index', array_filter(['role' => $roleFilter !== 'all' ? $roleFilter : null, 'status' => $statusFilter !== 'all' ? $statusFilter : null])) }}"
-                                        class="absolute inset-y-0 right-0 inline-flex size-11 items-center justify-center rounded-r-xl text-slate-500 transition hover:text-slate-800 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-600"
+                                        href="{{ route('admin.users.index', array_filter(['role' => $roleFilter !== 'all' ? $roleFilter : null, 'status' => $statusFilter !== 'all' ? $statusFilter : null]) + $sortParams) }}"
+                                        class="absolute inset-y-0 right-0 inline-flex w-11 items-center justify-center rounded-r-xl text-slate-500 transition hover:text-slate-800 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-600"
                                         title="Hapus pencarian"
                                         aria-label="Hapus pencarian"
                                     >
@@ -120,46 +138,19 @@
                                     </a>
                                 @endif
                             </div>
-
-                            <div class="flex flex-wrap items-center gap-2 sm:flex-nowrap">
-                                <select
-                                    name="status"
-                                    aria-label="Filter status keaktifan"
-                                    class="min-h-11 min-w-40 flex-1 rounded-xl border border-slate-200 bg-white py-2.5 pl-3.5 pr-8 text-base text-slate-800 transition focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-500/20 sm:w-40 sm:flex-initial sm:text-sm"
-                                >
-                                    <option value="all" @selected($statusFilter === 'all')>Semua Status</option>
-                                    <option value="active" @selected($statusFilter === 'active')>Hanya Aktif</option>
-                                    <option value="inactive" @selected($statusFilter === 'inactive')>Hanya Nonaktif</option>
-                                </select>
-
-                                <x-ui.button type="submit" variant="secondary" size="md" class="shrink-0">
-                                    Terapkan
+                            <x-ui.button type="submit" size="md" class="h-10! pointer-coarse:h-11! shrink-0 px-3.5!">
+                                <x-lucide-search class="size-4 shrink-0" aria-hidden="true" />
+                                <span>Cari</span>
+                            </x-ui.button>
+                            @if ($hasFilters)
+                                <x-ui.button :href="route('admin.users.index')" variant="secondary" size="md" class="h-10! pointer-coarse:h-11! shrink-0 px-3!" title="Reset semua filter">
+                                    <x-lucide-rotate-ccw class="size-4 shrink-0" aria-hidden="true" />
+                                    <span class="sr-only @5xl:not-sr-only">Reset</span>
                                 </x-ui.button>
-
-                                @if ($hasFilters)
-                                    <x-ui.button :href="route('admin.users.index')" variant="ghost" size="md" class="shrink-0" title="Reset semua filter">
-                                        Reset
-                                    </x-ui.button>
-                                @endif
-                            </div>
-                        </form>
-                    </search>
-                </div>
-
-                {{-- Tab Filter Peran --}}
-                <x-ui.tabs variant="segmented" aria-label="Filter peran pengguna" class="mt-4 grid! w-full grid-cols-2 sm:inline-flex! sm:w-auto">
-                    @foreach ($roleTabs as $key => $tab)
-                        <x-ui.tab
-                            :href="route('admin.users.index', array_filter(['role' => $key, 'status' => $statusFilter !== 'all' ? $statusFilter : null, 'q' => $search !== '' ? $search : null]))"
-                            :active="$roleFilter === $key"
-                            :badge="$tab['count']"
-                            class="w-full justify-center text-xs sm:w-auto sm:text-sm"
-                        >
-                            <span class="sm:hidden">{{ $tab['short'] }}</span>
-                            <span class="hidden sm:inline">{{ $tab['label'] }}</span>
-                        </x-ui.tab>
-                    @endforeach
-                </x-ui.tabs>
+                            @endif
+                        </div>
+                    </form>
+                </search>
             </div>
 
             @if ($users->isEmpty())
@@ -191,10 +182,10 @@
                         <caption class="sr-only">Daftar akun pengguna sistem CUCI.IN</caption>
                         <thead class="border-b border-slate-200/80 bg-slate-50/75 text-xs font-bold uppercase tracking-wider text-slate-600">
                             <tr>
-                                <th scope="col" class="py-3.5 pl-5 pr-3">Pengguna</th>
-                                <th scope="col" class="px-3 py-3.5">Peran</th>
-                                <th scope="col" class="px-3 py-3.5">Status Keaktifan</th>
-                                <th scope="col" class="px-3 py-3.5">Tanggal Dibuat</th>
+                                <x-ui.sort-header column="name" label="Pengguna" :sort="$sort" :direction="$direction" class="py-3.5 pl-5 pr-3" />
+                                <x-ui.sort-header column="role" label="Peran" :sort="$sort" :direction="$direction" class="px-3 py-3.5" />
+                                <x-ui.sort-header column="status" label="Status Keaktifan" :sort="$sort" :direction="$direction" class="px-3 py-3.5" />
+                                <x-ui.sort-header column="created_at" label="Tanggal Dibuat" :sort="$sort" :direction="$direction" class="px-3 py-3.5" />
                                 <th scope="col" class="py-3.5 pl-3 pr-5 text-right">Aksi</th>
                             </tr>
                         </thead>

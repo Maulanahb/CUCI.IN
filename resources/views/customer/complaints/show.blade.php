@@ -87,7 +87,7 @@
                 </div>
 
                 <div class="shrink-0">
-                    <x-ui.button :href="route('customer.complaints.index')" variant="secondary" size="md">
+                    <x-ui.button :href="route('customer.complaints.index')" variant="soft" size="md">
                         <x-lucide-arrow-left class="size-4" aria-hidden="true" />
                         <span>Kembali ke Daftar</span>
                     </x-ui.button>

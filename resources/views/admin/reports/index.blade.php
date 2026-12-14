@@ -13,7 +13,7 @@
         ];
         $ranges = array_map(fn ($range) => [$range[0]->toDateString(), $range[1]->toDateString()], $presets);
 
-        $exportButton = 'inline-flex min-h-10 pointer-coarse:min-h-11 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-xs font-semibold text-slate-700 transition-colors hover:border-slate-300 hover:bg-slate-100 hover:text-slate-900 sm:flex-none sm:px-3 sm:text-sm';
+        $exportButton = 'inline-flex min-h-10 pointer-coarse:min-h-11 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-brand-200 bg-brand-50 px-2.5 py-2 text-xs font-semibold text-brand-700 transition-colors hover:border-brand-300 hover:bg-brand-100 hover:text-brand-800 sm:flex-none sm:px-3 sm:text-sm';
         $toolbarControl = 'h-10 pointer-coarse:h-11 w-full min-w-0 rounded-xl border border-slate-200 bg-slate-50/70 px-3 text-sm text-slate-800 transition-colors hover:border-slate-300 hover:bg-white focus:border-brand-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20';
         $popoverControl = 'h-10 pointer-coarse:h-11 w-full min-w-0 rounded-xl border border-slate-300 bg-white px-2.5 text-sm text-slate-900 transition-colors focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-500/20 aria-invalid:border-rose-300';
         $monthNames = [];
@@ -154,6 +154,10 @@
         {{-- Toolbar Filter Tunggal (Ringkas + Popover Periode) --}}
         <search aria-label="Filter laporan" class="block rounded-2xl border border-slate-200 bg-white p-3 sm:p-3.5">
             <form x-ref="filterForm" method="GET" action="{{ route('admin.reports.index') }}" class="space-y-3">
+                @if ($sort && $direction)
+                    <input type="hidden" name="sort" value="{{ $sort }}">
+                    <input type="hidden" name="dir" value="{{ $direction }}">
+                @endif
                 <div class="flex flex-col gap-2.5 @min-[56rem]:flex-row @min-[56rem]:items-center">
                     {{-- 1. Pemilih Periode Tunggal (Trigger + Popover) --}}
                     <div class="relative shrink-0" @click.outside="periodOpen = false" @keydown.escape.window="periodOpen = false">
@@ -339,15 +343,16 @@
 
                     {{-- 5. Aksi Cari & Reset --}}
                     <div class="flex shrink-0 items-center gap-2">
-                        <x-ui.button type="submit" id="btn-apply-filter" size="md" class="flex-1 @min-[56rem]:flex-initial">
+                        <x-ui.button type="submit" id="btn-apply-filter" size="md" class="h-10! pointer-coarse:h-11! flex-1 px-3.5! @min-[56rem]:flex-initial">
                             <x-lucide-search class="size-4 shrink-0" aria-hidden="true" />
                             <span>Terapkan</span>
                         </x-ui.button>
-                        @if ($hasActiveFilters)
+                        @if ($hasActiveFilters || $sort)
                             <x-ui.button
                                 :href="route('admin.reports.index')"
                                 variant="secondary"
                                 size="md"
+                                class="h-10! pointer-coarse:h-11! shrink-0 px-3!"
                                 title="Reset semua filter ke bulan berjalan"
                             >
                                 <x-lucide-rotate-ccw class="size-4 shrink-0" aria-hidden="true" />
@@ -576,13 +581,13 @@
                         <caption class="sr-only">Pratinjau data transaksi operasional</caption>
                         <thead class="border-b border-slate-200/80 bg-slate-50/75 text-xs font-bold uppercase tracking-wider text-slate-600">
                             <tr>
-                                <th scope="col" class="py-3.5 pl-4 pr-2.5">No. Nota</th>
-                                <th scope="col" class="px-2.5 py-3.5">Tanggal</th>
+                                <x-ui.sort-header column="code" label="No. Nota" :sort="$sort" :direction="$direction" class="py-3.5 pl-4 pr-2.5" />
+                                <x-ui.sort-header column="date" label="Tanggal" :sort="$sort" :direction="$direction" class="px-2.5 py-3.5" />
                                 <th scope="col" class="px-2.5 py-3.5">Pelanggan</th>
                                 <th scope="col" class="px-2.5 py-3.5">Layanan</th>
-                                <th scope="col" class="px-2.5 py-3.5 text-center">Status</th>
+                                <x-ui.sort-header column="status" label="Status" :sort="$sort" :direction="$direction" align="center" class="px-2.5 py-3.5 text-center" />
                                 <th scope="col" class="px-2.5 py-3.5 text-center">Bayar</th>
-                                <th scope="col" class="py-3.5 pl-2.5 pr-4 text-right">Total</th>
+                                <x-ui.sort-header column="total" label="Total" :sort="$sort" :direction="$direction" align="right" class="py-3.5 pl-2.5 pr-4 text-right" />
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-slate-100">

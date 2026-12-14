@@ -62,7 +62,7 @@
             </div>
 
             <div class="shrink-0">
-                <x-ui.button :href="$indexRoute" variant="secondary" size="md">
+                <x-ui.button :href="$indexRoute" variant="soft" size="md">
                     <x-lucide-arrow-left class="size-4" aria-hidden="true" />
                     <span>Kembali</span>
                 </x-ui.button>

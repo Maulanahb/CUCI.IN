@@ -95,108 +95,91 @@
             </x-ui.alert>
         @endif
 
-        {{-- Filter & Search Card --}}
-        <search class="block rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
+        <search aria-label="Filter transaksi" class="block space-y-2 rounded-2xl border border-slate-200 bg-white p-3">
             <form
                 method="GET"
                 action="{{ route($routePrefix . '.transactions.index') }}"
-                class="flex flex-col gap-3 sm:flex-row sm:items-end"
+                class="flex flex-wrap items-center gap-2"
             >
+                @if ($sort && $direction)
+                    <input type="hidden" name="sort" value="{{ $sort }}">
+                    <input type="hidden" name="dir" value="{{ $direction }}">
+                @endif
                 @if (request()->query('date') === 'today')
                     <input type="hidden" name="date" value="today">
                 @endif
                 @if (request()->filled('status'))
                     <input type="hidden" name="status" value="{{ request('status') }}">
                 @endif
+                @if (request()->filled('payment'))
+                    <input type="hidden" name="payment" value="{{ $currentPayment }}">
+                @endif
 
-                {{-- Input Pencarian --}}
-                <div class="relative min-w-0 flex-1">
-                    <label for="search" class="mb-1.5 block text-sm font-bold text-slate-700">
-                        Cari Transaksi
-                    </label>
-                    <div class="relative">
-                        <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-500">
-                            <x-lucide-search class="size-4" aria-hidden="true" />
-                        </div>
-                        <input
-                            type="search"
-                            name="search"
-                            id="search"
-                            value="{{ request('search') }}"
-                            spellcheck="false"
-                            autocomplete="off"
-                            enterkeyhint="search"
-                            placeholder="Nomor nota atau nama pelanggan..."
-                            class="min-h-11 w-full rounded-xl border border-slate-300 bg-slate-50/50 py-2.5 pl-10 pr-4 text-base text-slate-900 transition placeholder:text-slate-500 focus:border-brand-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 sm:text-sm lg:pr-10"
-                        >
-                        <div class="pointer-events-none absolute inset-y-0 right-0 hidden items-center pr-3 lg:flex">
-                            <kbd class="rounded-md border border-slate-200 bg-slate-100 px-1.5 py-0.5 font-mono text-xs font-bold text-slate-500" title="Tekan '/' untuk fokus">/</kbd>
-                        </div>
-                    </div>
-                </div>
-
-                {{-- Action Buttons --}}
-                <div class="flex w-full shrink-0 items-center gap-2 sm:w-auto">
-                    @if ($hasFilters)
-                        <x-ui.button
-                            :href="route($routePrefix . '.transactions.index')"
-                            variant="secondary"
-                            size="md"
-                            class="flex-1 whitespace-nowrap sm:flex-initial"
-                        >
-                            <x-lucide-rotate-ccw class="size-4 shrink-0 text-slate-500" aria-hidden="true" />
-                            <span>Reset</span>
-                        </x-ui.button>
-                    @endif
-                    <x-ui.button
-                        type="submit"
-                        variant="primary"
-                        size="md"
-                        class="flex-1 whitespace-nowrap sm:flex-initial"
+                <div class="relative min-w-0 basis-full sm:flex-1">
+                    <label for="search" class="sr-only">Cari Transaksi</label>
+                    <x-lucide-search class="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
+                    <input
+                        type="search"
+                        name="search"
+                        id="search"
+                        value="{{ request('search') }}"
+                        spellcheck="false"
+                        autocomplete="off"
+                        enterkeyhint="search"
+                        placeholder="Nomor nota atau nama pelanggan..."
+                        class="h-10 pointer-coarse:h-11 w-full min-w-0 rounded-xl border border-slate-200 bg-slate-50/70 pl-9 pr-3 text-sm text-slate-800 transition-colors placeholder:text-slate-500 hover:border-slate-300 hover:bg-white focus:border-brand-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 lg:pr-10"
                     >
-                        <x-lucide-search class="size-4 shrink-0" aria-hidden="true" />
-                        <span>Cari</span>
-                    </x-ui.button>
+                    <kbd class="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 rounded-md border border-slate-200 bg-slate-100 px-1.5 py-0.5 font-mono text-xs font-bold text-slate-500 lg:block" title="Tekan '/' untuk fokus">/</kbd>
                 </div>
+
+                <x-ui.button type="submit" class="h-10! pointer-coarse:h-11! grow px-3.5! sm:grow-0">
+                    <x-lucide-search class="size-4 shrink-0" aria-hidden="true" />
+                    <span>Cari</span>
+                </x-ui.button>
+                @if ($hasFilters || $sort)
+                    <x-ui.button :href="route($routePrefix . '.transactions.index')" variant="secondary" class="h-10! pointer-coarse:h-11! grow px-3! sm:grow-0">
+                        <x-lucide-rotate-ccw class="size-4 shrink-0" aria-hidden="true" />
+                        <span>Reset</span>
+                    </x-ui.button>
+                @endif
             </form>
-        </search>
 
-        @if (request()->query('date') === 'today' || in_array($currentStatus, ['active', 'overdue'], true))
-            <p class="text-sm font-semibold text-slate-700">
-                Filter aktif: {{ request()->query('date') === 'today' ? 'Nota masuk hari ini' : ($currentStatus === 'active' ? 'Perlu dikerjakan' : 'Terlambat') }}
-            </p>
-        @endif
+            @if (request()->query('date') === 'today' || in_array($currentStatus, ['active', 'overdue'], true))
+                <p class="text-xs font-semibold text-slate-700">
+                    Filter aktif: {{ request()->query('date') === 'today' ? 'Nota masuk hari ini' : ($currentStatus === 'active' ? 'Perlu dikerjakan' : 'Terlambat') }}
+                </p>
+            @endif
 
-        {{-- Quick Status Filter Tabs --}}
-        <nav aria-label="Filter status cucian" class="-mx-1 flex items-center gap-2 overflow-x-auto px-1 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
-            @php
-                $statusTabs = [
-                    ['label' => 'Semua Nota', 'status' => null],
-                    ['label' => 'Diterima', 'status' => 'Diterima'],
-                    ['label' => 'Sedang Diproses', 'status' => 'Diproses'],
-                    ['label' => 'Selesai', 'status' => 'Selesai'],
-                    ['label' => 'Lewat Simpan (>14 Hari)', 'status' => 'unclaimed', 'count' => $unclaimedCount ?? 0],
-                    ['label' => 'Diambil', 'status' => 'Diambil'],
-                    ['label' => 'Dibatalkan', 'status' => 'Dibatalkan'],
-                ];
-            @endphp
-
-            @foreach ($statusTabs as $tab)
+            <nav aria-label="Filter status cucian" class="flex items-center gap-1.5 overflow-x-auto sm:flex-wrap">
                 @php
-                    $isActive = ($tab['status'] === null && $currentStatus === null) || ($currentStatus === $tab['status']);
+                    $statusTabs = [
+                        ['label' => 'Semua Nota', 'status' => null],
+                        ['label' => 'Diterima', 'status' => 'Diterima'],
+                        ['label' => 'Sedang Diproses', 'status' => 'Diproses'],
+                        ['label' => 'Selesai', 'status' => 'Selesai'],
+                        ['label' => 'Lewat Simpan (>14 Hari)', 'status' => 'unclaimed', 'count' => $unclaimedCount ?? 0],
+                        ['label' => 'Diambil', 'status' => 'Diambil'],
+                        ['label' => 'Dibatalkan', 'status' => 'Dibatalkan'],
+                    ];
                 @endphp
-                <a
-                    href="{{ route($routePrefix . '.transactions.index', array_filter(array_merge(request()->except(['page', 'status']), ['status' => $tab['status']]))) }}"
-                    @if ($isActive) aria-current="page" @endif
-                    class="inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border px-3.5 py-2 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 {{ $isActive ? 'border-brand-700 bg-brand-700 text-white' : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900' }}"
-                >
-                    <span>{{ $tab['label'] }}</span>
-                    @if (!empty($tab['count']))
-                        <span class="rounded-full bg-rose-600 px-1.5 py-0.5 font-mono text-xs font-bold text-white">{{ $tab['count'] }}</span>
-                    @endif
-                </a>
-            @endforeach
-        </nav>
+
+                @foreach ($statusTabs as $tab)
+                    @php
+                        $isActive = ($tab['status'] === null && $currentStatus === null) || ($currentStatus === $tab['status']);
+                    @endphp
+                    <a
+                        href="{{ route($routePrefix . '.transactions.index', array_filter(array_merge(request()->except(['page', 'status']), ['status' => $tab['status']]))) }}"
+                        @if ($isActive) aria-current="page" @endif
+                        class="inline-flex min-h-9 pointer-coarse:min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border px-2.5 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-600 {{ $isActive ? 'border-brand-700 bg-brand-700 text-white' : 'border-slate-200 bg-slate-50/70 text-slate-700 hover:border-slate-300 hover:bg-white hover:text-slate-900' }}"
+                    >
+                        <span>{{ $tab['label'] }}</span>
+                        @if (!empty($tab['count']))
+                            <span class="rounded-full bg-rose-600 px-1.5 py-0.5 font-mono text-xs font-bold text-white">{{ $tab['count'] }}</span>
+                        @endif
+                    </a>
+                @endforeach
+            </nav>
+        </search>
 
         {{-- Daftar Transaksi --}}
         <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white">
@@ -235,11 +218,11 @@
                                     class="size-4 rounded border-slate-300 text-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 cursor-pointer"
                                 >
                             </th>
-                            <th scope="col" class="px-3 py-3">Kode Nota</th>
+                            <x-ui.sort-header column="code" label="Kode Nota" :sort="$sort" :direction="$direction" class="px-3 py-3" />
                             <th scope="col" class="px-3 py-3">Pelanggan</th>
                             <th scope="col" class="px-3 py-3">Layanan &amp; Bobot</th>
-                            <th scope="col" class="px-3 py-3">Total &amp; Pembayaran</th>
-                            <th scope="col" class="px-3 py-3">Status</th>
+                            <x-ui.sort-header column="total" label="Total & Pembayaran" :sort="$sort" :direction="$direction" class="px-3 py-3" />
+                            <x-ui.sort-header column="status" label="Status" :sort="$sort" :direction="$direction" class="px-3 py-3" />
                             <th scope="col" class="py-3 pl-3 pr-4 text-right">Aksi</th>
                         </tr>
                     </thead>

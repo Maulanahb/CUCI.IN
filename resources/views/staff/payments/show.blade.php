@@ -62,11 +62,11 @@
             </div>
 
             <div class="flex w-full items-center gap-2 sm:w-auto">
-                <x-ui.button :href="$transactionRoute" variant="secondary" size="md" class="flex-1 whitespace-nowrap sm:flex-initial">
+                <x-ui.button :href="$transactionRoute" variant="soft" size="md" class="flex-1 whitespace-nowrap sm:flex-initial">
                     <x-lucide-receipt class="size-4 shrink-0" aria-hidden="true" />
                     <span>Lihat Nota</span>
                 </x-ui.button>
-                <x-ui.button :href="$indexRoute" variant="ghost" size="md" class="flex-1 whitespace-nowrap sm:flex-initial">
+                <x-ui.button :href="$indexRoute" variant="soft" size="md" class="flex-1 whitespace-nowrap sm:flex-initial">
                     <x-lucide-arrow-left class="size-4 shrink-0" aria-hidden="true" />
                     <span>Kembali</span>
                 </x-ui.button>

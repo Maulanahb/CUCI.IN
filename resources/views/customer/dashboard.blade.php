@@ -17,7 +17,7 @@
                         <x-lucide-receipt class="size-4" aria-hidden="true" />
                         <span>Riwayat Transaksi</span>
                     </x-ui.button>
-                    <x-ui.button :href="route('transactions.lookup')" variant="secondary" size="md">
+                    <x-ui.button :href="route('transactions.lookup')" variant="soft" size="md">
                         <x-lucide-search class="size-4" aria-hidden="true" />
                         <span>Lacak Kode Nota</span>
                     </x-ui.button>

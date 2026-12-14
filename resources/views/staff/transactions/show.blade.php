@@ -303,23 +303,23 @@
                         <x-ui.button
                             id="btn-print-receipt"
                             :href="route($currentRoutePrefix . '.transactions.print', $transaction)"
-                            variant="{{ ($isCancelled || $isPickedUp) ? 'primary' : 'secondary' }}"
+                            variant="{{ ($isCancelled || $isPickedUp) ? 'primary' : 'soft' }}"
                             size="sm"
                             target="_blank"
                             rel="noopener noreferrer"
                             class="inline-flex items-center gap-1.5 cursor-pointer"
                         >
-                            <x-lucide-printer class="size-4 {{ ($isCancelled || $isPickedUp) ? 'text-white' : 'text-slate-500' }}" aria-hidden="true" />
+                            <x-lucide-printer class="size-4 {{ ($isCancelled || $isPickedUp) ? 'text-white' : 'text-brand-700' }}" aria-hidden="true" />
                             <span>Cetak Struk</span>
                         </x-ui.button>
 
                         <x-ui.button
                             :href="route($currentRoutePrefix . '.transactions.index')"
-                            variant="secondary"
+                            variant="soft"
                             size="sm"
                             class="inline-flex items-center gap-1.5 cursor-pointer"
                         >
-                            <x-lucide-arrow-left class="size-4 text-slate-500" aria-hidden="true" />
+                            <x-lucide-arrow-left class="size-4 text-brand-700" aria-hidden="true" />
                             <span>Kembali</span>
                         </x-ui.button>
                     </div>
