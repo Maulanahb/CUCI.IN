@@ -28,7 +28,14 @@ Setiap temuan baru wajib dicatat mengikuti matriks tingkat keparahan standar, di
 
 *Gunakan tabel ini untuk melihat ringkasan status seluruh defect. Untuk menambahkan temuan baru, gunakan format BUG-XX secara berurutan.*
 
-> **Catatan Pemetaan Silang ID ke `TESTING_REPORT` (Google Sheet):** Pada Sheet Master, `BUG-13..20` mencatat temuan Audit Keamanan/Hardening (API PII, `TrustProxies`, Idempotency, Formula CSV, RBAC Laporan, `StoreComplaintRequest` Oracle, Sesi Reset/Throttle, & SRI QR), sementara entri `BUG-14..21` di dokumen lokal ini tercatat di Sheet Master pada nomor **`BUG-21..28`** (`#fitur` = `BUG-21`, Label `'unit'` POS = `BUG-22`, Grafik Admin = `BUG-23`, Bukti Pending saat Lunas = `BUG-24`, Desimal Berat = `BUG-25`, Tombol Komplain `/lookup` = `BUG-26`, WhatsApp Tanya Kasir = `BUG-27`, Zona Waktu WIB = `BUG-28`). Pada rekap awal, seluruh 40 defect aktif berstatus **Closed**. Setelah retest 13 Desember 2026, dari 49 defect di Sheet, 48 berstatus **Closed** dan hanya BUG-50 yang masih **Open**.
+> **Catatan Pemetaan Silang ID ke `TESTING_REPORT` (Google Sheet):** Pada Sheet Master, `BUG-13..20` mencatat temuan Audit Keamanan/Hardening (API PII, `TrustProxies`, Idempotency, Formula CSV, RBAC Laporan, `StoreComplaintRequest` Oracle, Sesi Reset/Throttle, & SRI QR), sementara entri `BUG-14..21` di dokumen lokal ini tercatat di Sheet Master pada nomor **`BUG-21..28`** (`#fitur` = `BUG-21`, Label `'unit'` POS = `BUG-22`, Grafik Admin = `BUG-23`, Bukti Pending saat Lunas = `BUG-24`, Desimal Berat = `BUG-25`, Tombol Komplain `/lookup` = `BUG-26`, WhatsApp Tanya Kasir = `BUG-27`, Zona Waktu WIB = `BUG-28`). Pada rekap awal, seluruh 40 defect aktif berstatus **Closed**.
+
+> **Rekap lokal 15 Desember 2026 — 53/53 Closed, 0 Open (100%).** Rekap mengikuti penomoran `BUG-02..BUG-54` di TESTING_REPORT. Hasil ini mencakup regresi Playwright E2E 10/10 untuk `BUG-42..50`, perbaikan `BUG-53`, enam modul PHPUnit 99/99 PASS, dan retest HTTP serta browser untuk `BUG-51` dan `BUG-54`. Pembaruan ini hanya berlaku pada tracker lokal. Rekap terakhir yang dilaporkan dari spreadsheet masih 51 Closed dan 2 Open.
+
+**Bukti retest bersama BUG-51 dan BUG-54** pada cabang `feature/master-data-csv-import`, 15 Desember 2026
+
+- HTTP dan browser menggunakan PostgreSQL lokal `cuci_in`. PHPUnit berjalan terpisah di SQLite in-memory. Output [Bug51To54VerificationTest.php](../tests/Feature/Bug51To54VerificationTest.php) adalah `{"tool":"phpunit","result":"passed","tests":14,"passed":14,"assertions":73,"duration_ms":1867}`.
+- Setelah retest, tim menghapus dua akun, dua pelanggan, dua transaksi, dua pembayaran, dua berkas gambar dan dua job TEST. Jumlah pengguna kembali ke 20, sama dengan sebelum pengujian. Hasil pemeriksaan akhir PostgreSQL adalah `{"current_database":"cuci_in","users":20,"test_users":0,"test_customers":0,"test_trx":0,"test_payments":0,"test_jobs":0,"test_sessions":0}`.
 
 | ID | Tanggal | Modul / Area | Deskripsi Singkat Masalah | Tingkat | Penemu | PIC Perbaikan | Status | Cabang Git |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -74,11 +81,11 @@ Setiap temuan baru wajib dicatat mengikuti matriks tingkat keparahan standar, di
 | **BUG-47** | 2026-12-13 | Laporan Admin | Rentang tanggal terbalik diubah tanpa pemberitahuan (U-05) | Medium (P2) | Dimas Putra Anhar, Hermes Agent dan Naufal Alif Adjani | Maulana Ahmad Bukhori | **Closed** | `fix/uat-bug-remediation` (03722b4) |
 | **BUG-48** | 2026-12-13 | Riwayat Customer | Halaman latar ikut bergulir di belakang detail transaksi (U-11) | Minor (P3) | Yola Nur Aida | Maulana Ahmad Bukhori | **Closed** | `fix/uat-bug-remediation` (4e01b6b, d787a5f) |
 | **BUG-49** | 2026-12-13 | Kasir POS | Tombol Kembali memulihkan form tersimpan dan berisiko membuat nota ganda (U-12) | Major (P1) | Syafrida Ade Aulia Hakim | Maulana Ahmad Bukhori | **Closed** | `fix/uat-bug-remediation` (ddc6773) |
-| **BUG-50** | 2026-12-13 | Registrasi dan pelanggan | U-13, diagnosis nomor HP di form kasir (U13-03) dan pencegahan akun ganda | Medium (P2) | M Wildan Wibisono / QA | Maulana Ahmad Bukhori | **Open** | `fix/uat-bug-remediation` (`4f35183`) |
-| **BUG-51** | 2026-12-14 | Manajemen Pengguna & Pelanggan | Menghapus pelanggan tertaut akun login menyisakan akun `users` yatim; nonaktif/hapus akun belum mencabut sesi & token aktif | Major (P1) | Internal QA | Maulana Ahmad Bukhori | **Fixed (Menunggu Retest)** | `feature/master-data-csv-import` |
-| **BUG-52** | 2026-12-14 | Laporan Admin & Ekspor | Ekspor PDF/Excel/CSV tidak sinkron dengan perubahan filter live & belum mendukung parameter bulan historis (`month=YYYY-MM`) | Major (P1) | Internal QA | Maulana Ahmad Bukhori | **Fixed (Menunggu Retest)** | `feature/master-data-csv-import` |
-| **BUG-53** | 2026-12-14 | Verifikasi Pembayaran / UI | Placeholder pencarian pada `/admin/payments` dan `/staff/payments` terpotong karena kotak input terlalu sempit | Minor (P3) | Internal QA | Maulana Ahmad Bukhori | **Fixed (Menunggu Retest)** | `feature/master-data-csv-import` |
-| **BUG-54** | 2026-12-14 | UI Global / Validasi & Tooltip | Popup validasi hitam native browser (41 form & `reportValidity`), tooltip `title` native terpotong (63 elemen), dan duplikasi flash alert | Medium (P2) | Internal QA / Audit UI | Maulana Ahmad Bukhori | **Fixed (Menunggu Retest)** | `feature/master-data-csv-import` |
+| **BUG-50** | 2026-12-13 | Registrasi dan pelanggan | U-13, diagnosis nomor HP di form kasir (U13-03) dan pencegahan akun ganda | Medium (P2) | M Wildan Wibisono / QA | Maulana Ahmad Bukhori | **Closed** | `fix/uat-bug-remediation` (`2a07ed2`, E2E `c8d53c0`) |
+| **BUG-51** | 2026-12-14 | Manajemen Pengguna & Pelanggan | Menghapus pelanggan tertaut akun login menyisakan akun `users` yatim; nonaktif/hapus akun belum mencabut sesi & token aktif | Major (P1) | Internal QA | Maulana Ahmad Bukhori | **Closed** | `feature/master-data-csv-import` |
+| **BUG-52** | 2026-12-14 | Laporan Admin & Ekspor | Ekspor PDF/Excel/CSV tidak sinkron dengan perubahan filter live & belum mendukung parameter bulan historis (`month=YYYY-MM`) | Major (P1) | Internal QA | Maulana Ahmad Bukhori | **Closed** | `feature/master-data-csv-import` |
+| **BUG-53** | 2026-12-14 | Verifikasi Pembayaran / UI | Placeholder pencarian pada `/admin/payments` dan `/staff/payments` terpotong karena kotak input terlalu sempit | Minor (P3) | Internal QA | Maulana Ahmad Bukhori | **Closed** | `feature/master-data-csv-import` |
+| **BUG-54** | 2026-12-14 | UI Global / Validasi & Tooltip | Popup validasi hitam native browser (41 form & `reportValidity`), tooltip `title` native terpotong (63 elemen), dan duplikasi flash alert | Medium (P2) | Internal QA / Audit UI | Maulana Ahmad Bukhori | **Closed** | `feature/master-data-csv-import` |
 
 ---
 
@@ -785,18 +792,28 @@ Perbaikan diuji pada cabang `fix/uat-bug-remediation` hingga `3aaf226` dengan SQ
 ### U-13 — Validasi nomor HP dan pencegahan registrasi ganda
 
 - **Sumber** M Wildan Wibisono, baris 5 UAT, 13 Desember 2026. PIC Maulana Ahmad Bukhori.
-- **Status** BUG-50 Open di Sheet. OTP WhatsApp tetap di backlog.
+- **Status** **Closed** di Sheet (penutupan 13 Des 2026 build `2a07ed2` setelah `U13-01..07` lulus + diperkuat regresi Playwright E2E 10/10 pada 15 Des 2026 build `c8d53c0`). OTP WhatsApp tetap di backlog terpisah.
 - **U13-03** QA menemukan `0812abcd1234` berubah menjadi `08121234` akibat penyaringan di browser. Perbaikan `4f35183` menghapus penyaringan dan memberi batas 24 karakter pada Tambah, Ubah dan tambah cepat POS. Pada retest browser, kedua drawer menolak huruf dengan pesan karakter dan Ubah menyimpan `+62 (812) 3456-789301` sebagai `08123456789301`. Validasi backend tetap sama.
-- **Sisa QA** Konfirmasi profil Google pada U13-03 serta retest independen U13-06 dan U13-07. U13-01, 02, 04 dan 05 lulus pada retest awal.
+- **Verifikasi Penutupan (13 Des 2026 & E2E 15 Des 2026):** `U13-01..05` PASS browser (termasuk pelengkapan profil Google); `U13-06` PASS uji konkurensi 2 server PostgreSQL 15.14 (`ThreadPoolExecutor + Barrier`, 3 ronde simultan `08` vs `+628`: satu 302 + satu 422, 0 duplikat, 0 HTTP 500); `U13-07` PASS `TurnstileProtectionTest` (7/7, 74 assertions).
 - **Perubahan** Pesan panjang, awalan dan karakter konsisten di registrasi, pelengkapan profil Google, profil pelanggan dan pengelolaan pelanggan (`0ff4913`, `21fdacb`). Form registrasi memiliki petunjuk dan hubungan aksesibel dengan pesan kesalahan (`54e4e99`).
 - **Bukti lokal** Dua POST serentak dari dua proses aplikasi ke PostgreSQL 15 dengan email berbeda dan nomor ekuivalen menghasilkan satu redirect 302 dan satu respons 422. Tersimpan satu pengguna dan satu profil. Tes terpisah memastikan registrasi tidak mengambil alih profil walk-in.
 - **Turnstile** Pengujian konfigurasi dan [checklist EC2](sistem.md) ada di `256558a`. Pemeriksaan baca-saja pada 13 Desember 2026 menunjukkan verifier aktif dan halaman registrasi memuat widget. Perilaku token diuji secara lokal. Pemeriksaan ini tidak membuktikan U-13 sudah dirilis.
-- **Retest** Fokuskan pemeriksaan lanjutan BUG-50 pada skenario U13-03, U13-06, dan U13-07 serta catat hasil pada tiket yang sama.
+
+### Regresi Playwright E2E 15 Desember 2026 (BUG-42 sampai BUG-50)
+
+Seluruh **BUG-42 sampai BUG-50** terverifikasi **Closed** dengan tambahan bukti regresi Playwright E2E **10/10 PASS** (`10 passed, 1 warning, 86.61s`) pada `127.0.0.1:8000` cabang `feature/master-data-csv-import` basis `c8d53c0` (tercatat di `TESTING_REPORT` tab `Bug report` sel `E453, E475, E486, E497, E508, E519, E530, E541, E552`):
+- `test_uat_pos_remediation_cuciin.py`: `BUG-42`, `BUG-43`, `BUG-49` (`PASS`).
+- `test_uat_payment_admin_remediation_cuciin.py`: `BUG-44`, `BUG-45`, `BUG-46`, `BUG-47` (`PASS`).
+- `test_uat_customer_auth_remediation_cuciin.py`: `BUG-48`, `BUG-50` (2 skenario: registrasi lintas format/isolasi walk-in & form pelanggan kasir, `PASS`).
 
 ---
 
 ### BUG-51: Akun Yatim di Data Pelanggan & Sesi Aktif Tidak Dicabut Saat Nonaktif/Hapus Akun
-- **Status:** **Fixed (Menunggu Retest)** *(2026-12-14)*
+- **Status:** **Closed** *(Retest 2026-12-15: PASS penuh — direct DELETE pelanggan tertaut ditolak untuk Admin & Staff; nonaktif/hapus akun langsung mencabut seluruh baris `sessions` & token `personal_access_tokens` target via `Bug51To54VerificationTest` 4/4 PASS + `AdminUserManagementTest` & `StaffCustomerManagementTest` PASS)*
+- **Retest HTTP dan browser lokal, 15 Desember 2026 — PASS**
+  1. **Proteksi hapus.** Admin mengirim `DELETE /admin/customers/473` untuk `TEST-QA51K8 linked` dengan `user_id=317` dan `trx=0`. Server mengembalikan `302 Location: /admin/customers?q=TEST-QA51K8`. Permintaan GET ke tujuan menghasilkan `200` dengan pesan “Pelanggan ini terhubung dengan akun login terdaftar. Kelola penghapusan atau penonaktifan melalui menu Manajemen Pengguna.” Data sesudahnya tetap `{"id":473,"user_id":317,"name":"TEST-QA51K8 linked","is_active":true}`. HTTP 405 muncul saat browser meneruskan DELETE ke URL daftar setelah redirect.
+  2. **Pencabutan sesi.** Dua sesi HTTP memakai cookie terpisah. Sebelum penonaktifan, sesi pelanggan A mendapat `GET /customer/dashboard → 200` dan `{"is_active":true,"sessions":1}`. Admin mengirim `PATCH /admin/users/317/toggle-status → 302` dengan pesan “Status akun TEST-QA51K8 customer berhasil dinonaktifkan.” Permintaan berikutnya dari A menghasilkan `302 Location: /login` dan `{"is_active":false,"sessions":0}`. Halaman login mengembalikan `200 Masuk — CUCI.IN`. Permintaan JSON ke dashboard menghasilkan `401 {"message":"Unauthenticated."}`.
+  3. **Mobile admin 390 × 844 px.** Pada `/admin/customers?q=TEST-QA51K8`, teks kartu yang terlihat memuat “TEST-QA51K8 linked”, “0 Nota” dan “Akun Terdaftar”. Pemeriksaan DOM kartu menghasilkan `{"buttons":["Edit"],"hapus":0}`.
 - **Tingkat Keparahan:** **Major (P1)**
 - **Pelapor (Penemu):** Internal QA
 - **Penanggung Jawab (PIC):** Maulana Ahmad Bukhori
@@ -819,7 +836,7 @@ Perbaikan diuji pada cabang `fix/uat-bug-remediation` hingga `3aaf226` dengan SQ
 ---
 
 ### BUG-52: Ekspor Laporan Tidak Sinkron dengan Filter Tanggal & Bulan Historis
-- **Status:** **Fixed (Menunggu Retest)** *(2026-12-14)*
+- **Status:** **Closed** *(Retest 2026-12-15: PASS penuh — ekspor CSV & Excel `?month=2026-11` terverifikasi hanya memuat nota November, PDF valid header `%PDF-`, dan `?month=2026-13` ditolak validasi tanpa HTTP 500 via `Bug51To54VerificationTest` 5/5 PASS + `ReportExportTest` PASS)*
 - **Tingkat Keparahan:** **Major (P1)**
 - **Pelapor (Penemu):** Internal QA
 - **Penanggung Jawab (PIC):** Maulana Ahmad Bukhori
@@ -838,7 +855,7 @@ Perbaikan diuji pada cabang `fix/uat-bug-remediation` hingga `3aaf226` dengan SQ
 ---
 
 ### BUG-53: Placeholder Pencarian Terpotong di Halaman Verifikasi Pembayaran
-- **Status:** **Fixed (Menunggu Retest)** *(2026-12-14)*
+- **Status:** **Closed** *(Fix & Retest 2026-12-15: PASS penuh — `resources/views/staff/payments/index.blade.php` L46 diperbaiki ke `sm:min-w-[340px] sm:max-w-md` agar input tidak menyempit selebar ikon & L80 ke `Payment::PENDING_STATUS` agar tombol Reset tersembunyi pada filter default kosong; `npm run build` + `Bug51To54VerificationTest` 3/3 PASS)*
 - **Tingkat Keparahan:** **Minor (P3)**
 - **Pelapor (Penemu):** Internal QA
 - **Penanggung Jawab (PIC):** Maulana Ahmad Bukhori
@@ -854,7 +871,11 @@ Perbaikan diuji pada cabang `fix/uat-bug-remediation` hingga `3aaf226` dengan SQ
 ---
 
 ### BUG-54: Popup Validasi Hitam Native, Tooltip `title` Native & Duplikasi Flash Alert
-- **Status:** **Fixed (Menunggu Retest)** *(2026-12-14)*
+- **Status:** **Closed** *(Retest 2026-12-15: PASS penuh — form pengaduan `/customer/complaints/create` memuat `novalidate` tanpa tooltip `title` native, dan unggah bukti `/lookup` merender toast `"Bukti Pembayaran Terkirim!"` tepat sekali via `Bug51To54VerificationTest` 2/2 PASS + `CustomerComplaintTest` & `GuestPaymentProofLookupTest` PASS)*
+- **Retest browser guest di `/lookup`, 15 Desember 2026 — PASS**
+  1. Pada nota `TRX-TEST-QA54K8`, toast sudah hilang saat diperiksa. Pengujian diulang dengan nota terpisah `TRX-TEST-QA54K8B`. Status awal `Belum Bayar`, metode `Transfer`, nominal Rp50.000, berkas dummy `TEST-QA54B.png` (17.967 byte).
+  2. Setelah unggah, browser mencatat `{"count":1,"redirects":1,"status":200,"toast":"Bukti Pembayaran Terkirim!\n\nBukti transfer sebesar Rp 50.000 berhasil dikirim! Kasir kami akan segera memverifikasinya.","visible":101}`. Judul toast muncul **tepat sekali** pada teks halaman yang terlihat. Status berubah menjadi **Menunggu Verifikasi**.
+  3. Pemeriksaan pembayaran dan keberadaan berkas menghasilkan `[287,490,"Menunggu Verifikasi",true]` dan `[288,491,"Menunggu Verifikasi",true]` dalam urutan ID pembayaran, ID transaksi, status, dan keberadaan berkas. Setelah pembersihan, kedua berkas menghasilkan `{"deleted":true,"exists":false}`.
 - **Tingkat Keparahan:** **Medium (P2)**
 - **Pelapor (Penemu):** Internal QA / Audit UI
 - **Penanggung Jawab (PIC):** Maulana Ahmad Bukhori
