@@ -43,7 +43,7 @@
                 @endforeach
             </x-ui.tabs>
 
-            <form method="GET" action="{{ route("{$currentRoutePrefix}.payments.index") }}" class="flex w-full min-w-0 items-center gap-2 sm:w-auto sm:flex-1 sm:max-w-sm" novalidate>
+            <form method="GET" action="{{ route("{$currentRoutePrefix}.payments.index") }}" class="flex w-full min-w-0 items-center gap-2 sm:flex-1 sm:min-w-[340px] sm:max-w-md" novalidate>
                 @if ($sort && $direction)
                     <input type="hidden" name="sort" value="{{ $sort }}">
                     <input type="hidden" name="dir" value="{{ $direction }}">
@@ -77,7 +77,7 @@
                     <x-lucide-search class="size-4 shrink-0" aria-hidden="true" />
                     <span>Cari</span>
                 </x-ui.button>
-                @if ($search !== '' || $statusFilter !== 'pending')
+                @if ($search !== '' || $statusFilter !== \App\Models\Payment::PENDING_STATUS)
                     <x-ui.button :href="route($currentRoutePrefix . '.payments.index')" variant="secondary" size="md" class="h-10! pointer-coarse:h-11! shrink-0 px-3!" data-tooltip="Reset semua filter">
                         <x-lucide-rotate-ccw class="size-4 shrink-0" aria-hidden="true" />
                         <span class="sr-only sm:not-sr-only">Reset</span>
