@@ -100,6 +100,10 @@
             }
         @endphp
         <title>{{ isset($title) ? $title.' — ' : '' }}{{ $brandName }}</title>
+        <link rel="icon" type="image/svg+xml" href="{{ asset('logo.svg') }}">
+        <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
+        <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
+        <meta name="theme-color" content="#0e7490">
 
         @fonts
         @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -165,7 +169,7 @@
                     </div>
 
                     @if (Route::has('logout'))
-                        <form method="POST" action="{{ route('logout') }}">
+                        <form method="POST" action="{{ route('logout') }}" novalidate>
                             @csrf
                             <button type="submit" id="logout-button" class="mt-1 w-full rounded-lg px-3 py-2 pointer-coarse:min-h-11 text-left text-sm font-medium text-slate-600 transition-colors hover:bg-rose-50 hover:text-rose-600">
                                 Keluar
@@ -205,12 +209,6 @@
             </header>
 
             <main id="main-content" class="mx-auto w-full max-w-7xl flex-1 p-4 pb-[calc(5.5rem+env(safe-area-inset-bottom))] sm:p-6 sm:pb-[calc(5.5rem+env(safe-area-inset-bottom))] lg:pb-6">
-                @if (session('status'))
-                    <x-ui.alert variant="success" dismissible class="mb-5 shadow-2xs print:hidden">
-                        {{ session('status') }}
-                    </x-ui.alert>
-                @endif
-
                 {{ $slot }}
             </main>
         </div>
@@ -261,6 +259,8 @@
             </div>
         </nav>
 
+        <x-ui.toast />
+        <x-ui.tooltip />
         @livewireScripts
     </body>
 </html>

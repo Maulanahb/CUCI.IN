@@ -54,6 +54,10 @@
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
         <title>Cek Status Cucian — CUCI.IN</title>
+        <link rel="icon" type="image/svg+xml" href="{{ asset('logo.svg') }}">
+        <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
+        <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
+        <meta name="theme-color" content="#0e7490">
         <meta name="description" content="{{ $lookupDescription }}">
         <link rel="canonical" href="{{ $lookupCanonical }}">
         <meta name="robots" content="index, follow">
@@ -122,6 +126,9 @@
                 </a>
             </div>
         </footer>
+
+        <x-ui.toast />
+        <x-ui.tooltip />
         @livewireScripts
     </body>
     </html>

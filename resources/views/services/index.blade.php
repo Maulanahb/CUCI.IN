@@ -220,7 +220,7 @@
                 </x-ui.tab>
             </x-ui.tabs>
 
-            <form method="GET" action="{{ route("{$currentRoutePrefix}.services.index") }}" class="flex min-w-0 grow basis-[29rem] flex-wrap items-center gap-2.5">
+            <form novalidate method="GET" action="{{ route("{$currentRoutePrefix}.services.index") }}" class="flex min-w-0 grow basis-[29rem] flex-wrap items-center gap-2.5">
                 @if ($sort !== null)
                     <input type="hidden" name="sort" value="{{ $sort }}">
                     <input type="hidden" name="dir" value="{{ $direction }}">
@@ -258,7 +258,7 @@
                         <a
                             href="{{ route("{$currentRoutePrefix}.services.index", ['status' => $statusFilter, 'type' => $typeFilter ?? 'all', 'sort' => $sort, 'dir' => $direction]) }}"
                             class="absolute inset-y-0 right-0 inline-flex w-11 items-center justify-center rounded-r-xl text-slate-500 transition hover:text-slate-800 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-600"
-                            title="Hapus pencarian"
+                            data-tooltip="Hapus pencarian"
                             aria-label="Hapus pencarian"
                         >
                             <x-lucide-x class="size-4" aria-hidden="true" />
@@ -270,7 +270,7 @@
                     <span>Cari</span>
                 </x-ui.button>
                 @if ($statusFilter !== 'all' || $typeFilter !== 'all' || $search !== '' || $sort !== null)
-                    <x-ui.button :href="route($currentRoutePrefix . '.services.index')" variant="secondary" class="h-10! pointer-coarse:h-11! shrink-0 px-3!" title="Reset semua filter">
+                    <x-ui.button :href="route($currentRoutePrefix . '.services.index')" variant="secondary" class="h-10! pointer-coarse:h-11! shrink-0 px-3!" data-tooltip="Reset semua filter">
                         <x-lucide-rotate-ccw class="size-4 shrink-0" aria-hidden="true" />
                         <span class="sr-only xl:not-sr-only">Reset</span>
                     </x-ui.button>
@@ -375,12 +375,12 @@
                                 {{-- Status Ketersediaan --}}
                                 <td class="block px-4 py-2 xl:table-cell xl:whitespace-nowrap xl:py-3.5">
                                     @if ($isAdmin)
-                                        <form method="POST" action="{{ route('admin.services.toggle', $service) }}" class="inline">
+                                        <form novalidate method="POST" action="{{ route('admin.services.toggle', $service) }}" class="inline">
                                             @csrf
                                             @method('PATCH')
                                             <button
                                                 type="submit"
-                                                title="Klik untuk mengubah status ketersediaan"
+                                                data-tooltip="Klik untuk mengubah status ketersediaan"
                                                 @class([
                                                     'inline-flex min-h-9 pointer-coarse:min-h-11 select-none items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ring-1 ring-inset transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 cursor-pointer',
                                                     'bg-emerald-50 text-emerald-700 ring-emerald-600/20 hover:bg-emerald-100/70' => $service->is_active,
@@ -422,7 +422,7 @@
                                             variant="soft"
                                             size="icon"
                                             @click="openDetailModal({{ json_encode($service) }})"
-                                            title="Lihat Detail & Simulasi"
+                                            data-tooltip="Lihat Detail & Simulasi"
                                             aria-label="Lihat detail dan simulasi {{ $service->name }}"
                                         >
                                             <x-lucide-eye class="size-4" aria-hidden="true" />
@@ -435,7 +435,7 @@
                                                 variant="soft-warning"
                                                 size="icon"
                                                 @click="openEditModal({{ json_encode($service) }})"
-                                                title="Ubah Layanan"
+                                                data-tooltip="Ubah Layanan"
                                                 aria-label="Ubah layanan {{ $service->name }}"
                                             >
                                                 <x-lucide-pencil class="size-4" aria-hidden="true" />
@@ -449,7 +449,7 @@
                                                     size="icon"
                                                     @click="openDeleteModal({{ json_encode($service) }})"
                                                     aria-label="Hapus layanan {{ $service->name }}"
-                                                    title="Hapus Layanan"
+                                                    data-tooltip="Hapus Layanan"
                                                 >
                                                     <x-lucide-trash-2 class="size-4" aria-hidden="true" />
                                                 </x-ui.button>
@@ -505,7 +505,7 @@
                 description="Daftarkan paket layanan laundry baru ke dalam sistem."
                 maxWidth="lg"
             >
-                <form method="POST" action="{{ route('admin.services.store') }}" @submit="createSubmitting = true" class="space-y-4">
+                <form novalidate method="POST" action="{{ route('admin.services.store') }}" @submit="createSubmitting = true" class="space-y-4">
                     @csrf
 
                     {{-- Nama Layanan --}}
@@ -706,6 +706,7 @@
                 maxWidth="lg"
             >
                 <form
+                    novalidate
                     method="POST"
                     :action="'{{ url('admin/services') }}/' + editForm.id"
                     @submit="editSubmitting = true"
@@ -957,6 +958,7 @@
                             Tindakan ini bersifat permanen karena layanan belum memiliki riwayat order.
                         </p>
                         <form
+                            novalidate
                             method="POST"
                             :action="'{{ url('admin/services') }}/' + deleteForm.id"
                             class="mt-6 flex flex-col-reverse gap-2 border-t border-slate-100 pt-4 sm:flex-row sm:items-center sm:justify-end"

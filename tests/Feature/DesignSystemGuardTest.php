@@ -127,4 +127,29 @@ class DesignSystemGuardTest extends TestCase
             'text-slate-400 kontrasnya kurang dari 4,5:1; pakai text-slate-500.'
         );
     }
+
+    public function test_all_forms_use_novalidate_and_avoid_report_validity(): void
+    {
+        $this->assertNoMatches(
+            '/<form(?!(?:->|[^>])*\bnovalidate\b)(?:->|[^>])*>/si',
+            'Setiap <form> wajib memakai novalidate agar validasi inline merah CUCI.IN aktif tanpa bubble hitam browser.',
+            [],
+            true
+        );
+
+        $this->assertNoMatches(
+            '/\breportValidity\s*\(/i',
+            'Gunakan requestSubmit() bersama helper validasi inline global, bukan reportValidity().'
+        );
+    }
+
+    public function test_views_use_custom_data_tooltip_instead_of_native_html_title(): void
+    {
+        $this->assertNoMatches(
+            '/<(?!x-layouts::|x-ui\.(?:alert|modal|sheet|csv-import)\b)(?:[a-z][a-z0-9:.-]*)\b(?:->|[^>])*\s(?::|x-bind:)?title=/si',
+            'Gunakan data-tooltip="..." untuk tooltip custom CUCI.IN, bukan atribut HTML title="..." bawaan browser.',
+            [],
+            true
+        );
+    }
 }

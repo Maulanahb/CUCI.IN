@@ -67,7 +67,7 @@
                                     {{ $customer->transactions_count }} transaksi
                                 </x-ui.badge>
                             @else
-                                <x-ui.badge tone="warning" size="sm" class="shrink-0" title="Pelanggan belum memiliki transaksi">
+                                <x-ui.badge tone="warning" size="sm" class="shrink-0" data-tooltip="Pelanggan belum memiliki transaksi">
                                     0 transaksi
                                 </x-ui.badge>
                             @endif

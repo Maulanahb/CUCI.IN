@@ -63,19 +63,6 @@
             </x-ui.button>
         </div>
 
-        {{-- Alert Status --}}
-        @if (session('success'))
-            <x-ui.alert variant="success" dismissible>
-                {{ session('success') }}
-            </x-ui.alert>
-        @endif
-
-        @if (session('error'))
-            <x-ui.alert variant="destructive" dismissible>
-                {{ session('error') }}
-            </x-ui.alert>
-        @endif
-
         {{-- Daftar Pengguna --}}
         <div class="@container overflow-hidden rounded-2xl border border-slate-200 bg-white">
             <h2 id="users-table-heading" class="sr-only">Daftar Pengguna</h2>
@@ -95,7 +82,7 @@
                 </x-ui.tabs>
 
                 <search class="min-w-0 flex-[1_1_23rem]">
-                    <form method="GET" action="{{ route('admin.users.index') }}" class="flex flex-col gap-2 @md:flex-row @md:items-center">
+                    <form novalidate method="GET" action="{{ route('admin.users.index') }}" class="flex flex-col gap-2 @md:flex-row @md:items-center">
                         <input type="hidden" name="role" value="{{ $roleFilter }}">
                         @if ($sort !== null)
                             <input type="hidden" name="sort" value="{{ $sort }}">
@@ -131,7 +118,7 @@
                                     <a
                                         href="{{ route('admin.users.index', array_filter(['role' => $roleFilter !== 'all' ? $roleFilter : null, 'status' => $statusFilter !== 'all' ? $statusFilter : null]) + $sortParams) }}"
                                         class="absolute inset-y-0 right-0 inline-flex w-11 items-center justify-center rounded-r-xl text-slate-500 transition hover:text-slate-800 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-600"
-                                        title="Hapus pencarian"
+                                        data-tooltip="Hapus pencarian"
                                         aria-label="Hapus pencarian"
                                     >
                                         <x-lucide-x class="size-4" aria-hidden="true" />
@@ -143,7 +130,7 @@
                                 <span>Cari</span>
                             </x-ui.button>
                             @if ($hasFilters)
-                                <x-ui.button :href="route('admin.users.index')" variant="secondary" size="md" class="h-10! pointer-coarse:h-11! shrink-0 px-3!" title="Reset semua filter">
+                                <x-ui.button :href="route('admin.users.index')" variant="secondary" size="md" class="h-10! pointer-coarse:h-11! shrink-0 px-3!" data-tooltip="Reset semua filter">
                                     <x-lucide-rotate-ccw class="size-4 shrink-0" aria-hidden="true" />
                                     <span class="sr-only @5xl:not-sr-only">Reset</span>
                                 </x-ui.button>
@@ -229,7 +216,7 @@
 
                                     {{-- Sakelar Status Keaktifan --}}
                                     <td class="whitespace-nowrap px-3 py-3.5">
-                                        <form method="POST" action="{{ route('admin.users.toggle-status', $user) }}" class="inline-block">
+                                        <form novalidate method="POST" action="{{ route('admin.users.toggle-status', $user) }}" class="inline-block">
                                             @csrf
                                             @method('PATCH')
                                             <button
@@ -279,7 +266,8 @@
                                                     <x-ui.badge
                                                         tone="neutral"
                                                         size="sm"
-                                                        title="Terkunci: Akun memiliki riwayat transaksi atau aktivitas operasional. Nonaktifkan akun sebagai gantinya."
+                                                        tabindex="0"
+                                                        data-tooltip="Terkunci: Akun memiliki riwayat transaksi atau aktivitas operasional. Nonaktifkan akun sebagai gantinya."
                                                         aria-label="Akun {{ $user->name }} terkunci karena memiliki riwayat operasional"
                                                     >
                                                         <x-lucide-lock class="size-3" aria-hidden="true" />
@@ -343,7 +331,7 @@
 
                             {{-- Baris 2: Status & Tanggal Terdaftar --}}
                             <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200/80 bg-slate-50/80 px-3 py-2">
-                                <form method="POST" action="{{ route('admin.users.toggle-status', $user) }}" class="inline-block">
+                                <form novalidate method="POST" action="{{ route('admin.users.toggle-status', $user) }}" class="inline-block">
                                     @csrf
                                     @method('PATCH')
                                     <button
@@ -396,7 +384,8 @@
                                         <x-ui.badge
                                             tone="neutral"
                                             size="sm"
-                                            title="Terkunci: Akun memiliki riwayat transaksi atau aktivitas operasional. Nonaktifkan akun sebagai gantinya."
+                                            tabindex="0"
+                                            data-tooltip="Terkunci: Akun memiliki riwayat transaksi atau aktivitas operasional. Nonaktifkan akun sebagai gantinya."
                                             aria-label="Akun {{ $user->name }} terkunci karena memiliki riwayat operasional"
                                         >
                                             <x-lucide-lock class="size-3" aria-hidden="true" />
@@ -458,6 +447,7 @@
                 </x-ui.button>
 
                 <form
+                    novalidate
                     method="POST"
                     :action="deleteUser.url"
                     @submit="isDeleting = true"

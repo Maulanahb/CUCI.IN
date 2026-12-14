@@ -161,7 +161,7 @@
                     @endforeach
                 </x-ui.tabs>
 
-                <form method="GET" action="{{ route('customer.complaints.index') }}" class="flex min-w-0 flex-[1_1_22rem] items-center gap-2">
+                <form method="GET" action="{{ route('customer.complaints.index') }}" class="flex min-w-0 flex-[1_1_22rem] items-center gap-2" novalidate>
                     @if ($currentStatus)
                         <input type="hidden" name="status" value="{{ $currentStatus }}">
                     @endif
@@ -185,7 +185,7 @@
                         <span>Cari</span>
                     </x-ui.button>
                     @if ($hasFilters)
-                        <x-ui.button :href="route('customer.complaints.index')" variant="secondary" size="md" class="h-10! pointer-coarse:h-11! shrink-0 px-3!" title="Reset semua filter">
+                        <x-ui.button :href="route('customer.complaints.index')" variant="secondary" size="md" class="h-10! pointer-coarse:h-11! shrink-0 px-3!" data-tooltip="Reset semua filter">
                             <x-lucide-rotate-ccw class="size-4 shrink-0" aria-hidden="true" />
                             <span class="sr-only @5xl:not-sr-only">Reset</span>
                         </x-ui.button>

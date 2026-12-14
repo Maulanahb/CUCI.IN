@@ -110,7 +110,7 @@
                                 @click="{{ $closeAction }}"
                                 class="inline-flex size-10 pointer-coarse:size-11 shrink-0 items-center justify-center rounded-xl text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 cursor-pointer"
                                 aria-label="{{ $closeTitle }}"
-                                title="{{ $closeTitle }}"
+                                data-tooltip="{{ $closeTitle }}"
                             >
                                 <x-lucide-x class="size-5" aria-hidden="true" />
                             </button>

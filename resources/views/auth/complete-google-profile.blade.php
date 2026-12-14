@@ -36,6 +36,7 @@
             class="mt-6 space-y-4"
             x-data="{ submitting: false }"
             @submit="submitting = true"
+            novalidate
         >
             @csrf
 
@@ -139,7 +140,7 @@
 
     {{-- Opsi Keluar / Ganti Akun --}}
     <div class="mt-5 text-center">
-        <form method="POST" action="{{ route('logout') }}" class="inline">
+        <form method="POST" action="{{ route('logout') }}" class="inline" novalidate>
             @csrf
             <button
                 type="submit"

@@ -71,7 +71,7 @@
                 this.startDate = start;
                 this.endDate = end;
                 this.periodOpen = false;
-                this.$nextTick(() => this.$refs.filterForm.submit());
+                this.$nextTick(() => this.$refs.filterForm.requestSubmit());
             },
             applyMonth() {
                 if (!this.selectedMonth) return;
@@ -118,7 +118,7 @@
                     id="btn-export-pdf"
                     :href="exportUrl('{{ route('admin.reports.export.pdf') }}')"
                     class="{{ $exportButton }}"
-                    title="Cetak atau unduh ringkasan PDF"
+                    data-tooltip="Cetak atau unduh ringkasan PDF"
                 >
                     <x-lucide-file-text class="size-4 shrink-0 text-rose-700" aria-hidden="true" />
                     <span class="sr-only @md:not-sr-only">Cetak PDF</span>
@@ -130,7 +130,7 @@
                     id="btn-export-excel"
                     :href="exportUrl('{{ route('admin.reports.export.excel') }}')"
                     class="{{ $exportButton }}"
-                    title="Unduh laporan Excel (.xls)"
+                    data-tooltip="Unduh laporan Excel (.xls)"
                 >
                     <x-lucide-file-spreadsheet class="size-4 shrink-0 text-emerald-700" aria-hidden="true" />
                     <span class="sr-only @md:not-sr-only">Ekspor Excel (.xls)</span>
@@ -142,7 +142,7 @@
                     id="btn-export-csv"
                     :href="exportUrl('{{ route('admin.reports.export.csv') }}')"
                     class="{{ $exportButton }}"
-                    title="Unduh seluruh transaksi hasil filter dalam format CSV"
+                    data-tooltip="Unduh seluruh transaksi hasil filter dalam format CSV"
                 >
                     <x-lucide-download class="size-4 shrink-0 text-brand-700" aria-hidden="true" />
                     <span class="sr-only @md:not-sr-only">CSV Streaming</span>
@@ -153,7 +153,7 @@
 
         {{-- Toolbar Filter Tunggal (Ringkas + Popover Periode) --}}
         <search aria-label="Filter laporan" class="block rounded-2xl border border-slate-200 bg-white p-3 sm:p-3.5">
-            <form x-ref="filterForm" method="GET" action="{{ route('admin.reports.index') }}" class="space-y-3">
+            <form novalidate x-ref="filterForm" method="GET" action="{{ route('admin.reports.index') }}" class="space-y-3">
                 @if ($sort && $direction)
                     <input type="hidden" name="sort" value="{{ $sort }}">
                     <input type="hidden" name="dir" value="{{ $direction }}">
@@ -292,7 +292,7 @@
                             id="filter_status"
                             name="status"
                             x-model="status"
-                            @change="$refs.filterForm.submit()"
+                            @change="$refs.filterForm.requestSubmit()"
                             class="{{ $toolbarControl }}"
                         >
                             <option value="all">Semua Status Cucian</option>
@@ -311,7 +311,7 @@
                             id="filter_payment"
                             name="payment_status"
                             x-model="paymentStatus"
-                            @change="$refs.filterForm.submit()"
+                            @change="$refs.filterForm.requestSubmit()"
                             class="{{ $toolbarControl }}"
                         >
                             <option value="all">Semua Status Bayar</option>
@@ -353,7 +353,7 @@
                                 variant="secondary"
                                 size="md"
                                 class="h-10! pointer-coarse:h-11! shrink-0 px-3!"
-                                title="Reset semua filter ke bulan berjalan"
+                                data-tooltip="Reset semua filter ke bulan berjalan"
                             >
                                 <x-lucide-rotate-ccw class="size-4 shrink-0" aria-hidden="true" />
                                 <span class="sr-only sm:not-sr-only">Reset</span>
@@ -631,7 +631,7 @@
                                     <td class="max-w-[165px] px-2.5 py-3.5">
                                         <div
                                             class="truncate text-xs text-slate-800"
-                                            title="{{ $tx->details->map(fn ($d) => ($d->service?->name ?? 'Layanan') . ' (' . number_format((float) $d->weight, 2, ',', '.') . ' ' . ($d->service?->unit === 'meter' ? 'm²' : ($d->service?->unit ?? 'kg')) . ')')->implode(', ') }}"
+                                            data-tooltip="{{ $tx->details->map(fn ($d) => ($d->service?->name ?? 'Layanan') . ' (' . number_format((float) $d->weight, 2, ',', '.') . ' ' . ($d->service?->unit === 'meter' ? 'm²' : ($d->service?->unit ?? 'kg')) . ')')->implode(', ') }}"
                                         >
                                             @if ($tx->details->isNotEmpty())
                                                 @php $firstDetail = $tx->details->first(); @endphp

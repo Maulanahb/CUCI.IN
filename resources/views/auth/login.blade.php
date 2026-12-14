@@ -25,13 +25,6 @@
             </p>
         </div>
 
-        {{-- Status Notification --}}
-        @if (session('status'))
-            <x-ui.alert variant="success" class="mt-5 shadow-2xs">
-                {{ session('status') }}
-            </x-ui.alert>
-        @endif
-
         {{-- Form Login --}}
         <form
             method="POST"

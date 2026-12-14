@@ -19,18 +19,6 @@
             <p class="mt-2 text-sm text-slate-600">Cocokkan bukti transfer dan QRIS sebelum menyetujui pembayaran.</p>
         </div>
 
-        @if (session('success'))
-            <x-ui.alert variant="success" dismissible>
-                {{ session('success') }}
-            </x-ui.alert>
-        @endif
-
-        @if (session('error'))
-            <x-ui.alert variant="destructive" dismissible>
-                {{ session('error') }}
-            </x-ui.alert>
-        @endif
-
         @if ($errors->any())
             <x-ui.alert variant="destructive" title="Verifikasi pembayaran tidak dapat diproses:" dismissible>
                 <ul class="list-inside list-disc space-y-0.5 pl-1 text-sm font-normal">
@@ -55,7 +43,7 @@
                 @endforeach
             </x-ui.tabs>
 
-            <form method="GET" action="{{ route("{$currentRoutePrefix}.payments.index") }}" class="flex w-full min-w-0 items-center gap-2 sm:w-auto sm:flex-1 sm:max-w-sm">
+            <form method="GET" action="{{ route("{$currentRoutePrefix}.payments.index") }}" class="flex w-full min-w-0 items-center gap-2 sm:w-auto sm:flex-1 sm:max-w-sm" novalidate>
                 @if ($sort && $direction)
                     <input type="hidden" name="sort" value="{{ $sort }}">
                     <input type="hidden" name="dir" value="{{ $direction }}">
@@ -78,7 +66,7 @@
                         <a
                             href="{{ route("{$currentRoutePrefix}.payments.index", ['status' => $statusFilter] + $sortParams) }}"
                             class="absolute inset-y-0 right-0 inline-flex w-11 items-center justify-center rounded-r-xl text-slate-500 transition hover:text-slate-800 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-600"
-                            title="Hapus pencarian"
+                            data-tooltip="Hapus pencarian"
                             aria-label="Hapus pencarian"
                         >
                             <x-lucide-x class="size-4" aria-hidden="true" />
@@ -90,7 +78,7 @@
                     <span>Cari</span>
                 </x-ui.button>
                 @if ($search !== '' || $statusFilter !== 'pending')
-                    <x-ui.button :href="route($currentRoutePrefix . '.payments.index')" variant="secondary" size="md" class="h-10! pointer-coarse:h-11! shrink-0 px-3!" title="Reset semua filter">
+                    <x-ui.button :href="route($currentRoutePrefix . '.payments.index')" variant="secondary" size="md" class="h-10! pointer-coarse:h-11! shrink-0 px-3!" data-tooltip="Reset semua filter">
                         <x-lucide-rotate-ccw class="size-4 shrink-0" aria-hidden="true" />
                         <span class="sr-only sm:not-sr-only">Reset</span>
                     </x-ui.button>

@@ -11,6 +11,23 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Struk Nota - {{ $transaction->transaction_code }} - CUCI.IN</title>
+    <link rel="icon" type="image/svg+xml" href="{{ asset('logo.svg') }}">
+    <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
+    <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
+    <meta name="theme-color" content="#0e7490">
+    <style media="screen">
+        #cuciin-tooltip {
+            position: fixed;
+            pointer-events: none;
+            z-index: 70;
+            max-width: min(20rem, 100vw - 16px);
+            border-radius: 8px;
+            padding: 6px 10px;
+            background: #083344;
+            color: #fff;
+            font: 500 12px/1.4 system-ui, sans-serif;
+        }
+    </style>
     <style id="base-receipt-style">
         * {
             box-sizing: border-box;
@@ -411,7 +428,7 @@
 
         <div class="bar-controls">
             {{-- Switcher Format Kertas --}}
-            <div class="segmented-group" title="Pilih lebar kertas printer kasir Anda">
+            <div class="segmented-group" data-tooltip="Pilih lebar kertas printer kasir Anda">
                 <button type="button" class="paper-size-btn" data-size="58mm" onclick="setPaperSize('58mm')">
                     58mm <span class="btn-kbd">1</span>
                 </button>
@@ -421,21 +438,21 @@
             </div>
 
             {{-- Tombol Kembali ke Detail Transaksi --}}
-            <a href="{{ route($routePrefix . '.transactions.show', $transaction, false) }}" target="_self" class="btn" title="Kembali ke halaman detail nota">
+            <a href="{{ route($routePrefix . '.transactions.show', $transaction, false) }}" target="_self" class="btn" data-tooltip="Kembali ke halaman detail nota">
                 <x-lucide-arrow-left style="width:14px;height:14px;" />
                 Kembali
             </a>
 
             {{-- Tombol Kirim WhatsApp --}}
             @if ($transaction->whatsapp_share_url)
-                <a href="{{ $transaction->whatsapp_share_url }}" target="_blank" rel="noopener" class="btn" style="color:#047857;border-color:#a7f3d0;background:#ecfdf5;" title="Kirim nota via WhatsApp">
+                <a href="{{ $transaction->whatsapp_share_url }}" target="_blank" rel="noopener" class="btn" style="color:#047857;border-color:#a7f3d0;background:#ecfdf5;" data-tooltip="Kirim nota via WhatsApp">
                     <x-lucide-message-circle style="width:14px;height:14px;" />
                     Kirim WhatsApp
                 </a>
             @endif
 
             {{-- Tombol Cetak Struk --}}
-            <button type="button" onclick="window.print()" class="btn btn-primary" title="Cetak struk kasir (Ctrl+P)">
+            <button type="button" onclick="window.print()" class="btn btn-primary" data-tooltip="Cetak struk kasir (Ctrl+P)">
                 <x-lucide-printer style="width:14px;height:14px;" />
                 Cetak Struk
                 <span class="btn-kbd" style="background:rgba(255,255,255,0.25);">Ctrl+P</span>
@@ -636,5 +653,8 @@
             window.print();
         });
     </script>
+    <div class="no-print">
+        <x-ui.tooltip standalone />
+    </div>
 </body>
 </html>

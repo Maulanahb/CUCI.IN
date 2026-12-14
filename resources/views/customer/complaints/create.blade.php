@@ -78,6 +78,7 @@
                     method="POST"
                     action="{{ route('customer.complaints.store') }}"
                     enctype="multipart/form-data"
+                    novalidate
                     class="space-y-6"
                     x-data="{
                         submitting: false,

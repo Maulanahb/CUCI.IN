@@ -69,19 +69,6 @@
             <p class="mt-2 text-sm text-slate-600">Cari nota, perbarui status cucian, dan catat pembayaran pelanggan.</p>
         </div>
 
-        {{-- Flash message --}}
-        @if (session('success'))
-            <x-ui.alert variant="success" dismissible>
-                {{ session('success') }}
-            </x-ui.alert>
-        @endif
-
-        @if (session('error'))
-            <x-ui.alert variant="destructive" dismissible>
-                {{ session('error') }}
-            </x-ui.alert>
-        @endif
-
         @if ($errors->any())
             <x-ui.alert variant="destructive" dismissible>
                 <div class="space-y-1">
@@ -97,6 +84,7 @@
 
         <search aria-label="Filter transaksi" class="block space-y-2 rounded-2xl border border-slate-200 bg-white p-3">
             <form
+                novalidate
                 method="GET"
                 action="{{ route($routePrefix . '.transactions.index') }}"
                 class="flex flex-wrap items-center gap-2"
@@ -122,6 +110,7 @@
                         type="search"
                         name="search"
                         id="search"
+                        data-tooltip="Tekan '/' untuk fokus"
                         value="{{ request('search') }}"
                         spellcheck="false"
                         autocomplete="off"
@@ -129,7 +118,7 @@
                         placeholder="Nomor nota atau nama pelanggan..."
                         class="h-10 pointer-coarse:h-11 w-full min-w-0 rounded-xl border border-slate-200 bg-slate-50/70 pl-9 pr-3 text-sm text-slate-800 transition-colors placeholder:text-slate-500 hover:border-slate-300 hover:bg-white focus:border-brand-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 lg:pr-10"
                     >
-                    <kbd class="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 rounded-md border border-slate-200 bg-slate-100 px-1.5 py-0.5 font-mono text-xs font-bold text-slate-500 lg:block" title="Tekan '/' untuk fokus">/</kbd>
+                    <kbd class="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 rounded-md border border-slate-200 bg-slate-100 px-1.5 py-0.5 font-mono text-xs font-bold text-slate-500 lg:block">/</kbd>
                 </div>
 
                 <x-ui.button type="submit" class="h-10! pointer-coarse:h-11! grow px-3.5! sm:grow-0">
@@ -275,7 +264,7 @@
                                             {{ $initials }}
                                         </div>
                                         <div class="min-w-0">
-                                            <p class="truncate text-sm font-bold text-slate-800" title="{{ $transaction->customer?->name ?? 'Pelanggan umum' }}">
+                                            <p class="truncate text-sm font-bold text-slate-800" data-tooltip="{{ $transaction->customer?->name ?? 'Pelanggan umum' }}">
                                                 {{ $transaction->customer?->name ?? 'Pelanggan umum' }}
                                             </p>
                                             @if ($transaction->customer?->phone)
@@ -285,7 +274,7 @@
                                                         target="_blank"
                                                         rel="noopener"
                                                         class="mt-0.5 inline-flex items-center gap-1 rounded font-mono text-xs tabular-nums text-slate-500 transition hover:text-emerald-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
-                                                        title="Kirim nota via WhatsApp"
+                                                        data-tooltip="Kirim nota via WhatsApp"
                                                         @click.stop
                                                     >
                                                         <x-lucide-message-circle class="size-3 shrink-0 text-emerald-600" aria-hidden="true" />
@@ -304,7 +293,7 @@
                                 {{-- Layanan & Bobot --}}
                                 <td class="px-3 py-3.5">
                                     <div class="max-w-[165px]">
-                                        <p class="truncate text-sm font-semibold text-slate-800" title="{{ $firstService }}">
+                                        <p class="truncate text-sm font-semibold text-slate-800" data-tooltip="{{ $firstService }}">
                                             {{ $firstService }}
                                         </p>
                                         <p class="mt-0.5 font-mono text-xs tabular-nums text-slate-500">
@@ -374,7 +363,7 @@
 
                                     @if ($transaction->isStorageOverdue(14))
                                         <div class="mt-1">
-                                            <span class="inline-flex items-center gap-1 whitespace-nowrap rounded-md border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-xs font-bold text-amber-800" title="Cucian sudah selesai lebih dari 14 hari di rak penyimpanan">
+                                            <span class="inline-flex items-center gap-1 whitespace-nowrap rounded-md border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-xs font-bold text-amber-800" data-tooltip="Cucian sudah selesai lebih dari 14 hari di rak penyimpanan">
                                                 <x-lucide-clock class="size-3 text-amber-600" aria-hidden="true" />
                                                 <span>Lewat Simpan ({{ (int) $transaction->updated_at?->diffInDays(now()) }} hr)</span>
                                             </span>
@@ -390,7 +379,7 @@
                                         size="xs"
                                         target="_blank"
                                         rel="noopener"
-                                        title="Cetak struk"
+                                        data-tooltip="Cetak struk"
                                         aria-label="Cetak struk {{ $transaction->transaction_code }}"
                                         class="px-2.5"
                                     >

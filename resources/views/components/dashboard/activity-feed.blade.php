@@ -72,7 +72,7 @@
                             <time
                                 class="shrink-0 text-xs text-slate-500"
                                 datetime="{{ $activity->changed_at?->toIso8601String() }}"
-                                title="{{ $activity->changed_at?->locale('id')->translatedFormat('d F Y, H:i') }}"
+                                data-tooltip="{{ $activity->changed_at?->locale('id')->translatedFormat('d F Y, H:i') }}"
                             >
                                 {{ $activity->changed_at?->locale('id')->diffForHumans() ?? '-' }}
                             </time>
@@ -108,7 +108,7 @@
                         </div>
 
                         @if ($activity->notes)
-                            <p class="mt-1 line-clamp-2 text-xs italic text-slate-500" title="{{ $activity->notes }}">
+                            <p class="mt-1 line-clamp-2 text-xs italic text-slate-500" data-tooltip="{{ $activity->notes }}">
                                 "{{ $activity->notes }}"
                             </p>
                         @endif

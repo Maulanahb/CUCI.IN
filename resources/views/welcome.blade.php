@@ -71,6 +71,10 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
         <title>Laundry Kiloan &amp; Satuan Modern &amp; Real-Time — CUCI.IN</title>
+        <link rel="icon" type="image/svg+xml" href="{{ asset('logo.svg') }}">
+        <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
+        <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
+        <meta name="theme-color" content="#0e7490">
         <meta name="description" content="CUCI.IN: laundry kiloan &amp; satuan modern dan real-time. 1 mesin 1 pelanggan, timbangan presisi, dan lacak status cucian pakai nomor nota. Buka setiap hari 07.00–21.00 WIB.">
         <link rel="canonical" href="{{ $canonicalUrl }}">
         <meta name="robots" content="index, follow">
@@ -254,7 +258,7 @@
                         {{-- Quick Tracking Box Form --}}
                         <div class="mt-8 mx-auto max-w-2xl rounded-2xl border border-slate-200 bg-white p-2.5 sm:p-3">
                             <search aria-label="Lacak status cucian">
-                                <form action="{{ route('transactions.lookup') }}" method="GET" class="flex flex-col sm:flex-row items-center gap-2">
+                                <form action="{{ route('transactions.lookup') }}" method="GET" class="flex flex-col sm:flex-row items-center gap-2" novalidate>
                                     <div class="relative w-full flex-1">
                                         <label for="landing-tracking-code" class="sr-only">Kode Nota Transaksi</label>
                                         <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-500">
@@ -875,6 +879,9 @@
                 </div>
             </div>
         </footer>
+
+        <x-ui.toast />
+        <x-ui.tooltip />
 
         {{-- Memuat Alpine.js (dibundel Livewire) agar kalkulator & menu mobile interaktif --}}
         @livewireScripts

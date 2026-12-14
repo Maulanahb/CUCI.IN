@@ -73,13 +73,7 @@
             </div>
         </div>
 
-        {{-- Alert Status & Validasi --}}
-        @if (session('success'))
-            <x-ui.alert variant="success" dismissible>
-                {{ session('success') }}
-            </x-ui.alert>
-        @endif
-
+        {{-- Alert Validasi --}}
         @if ($errors->any())
             <x-ui.alert variant="destructive" title="Verifikasi tidak dapat diproses:" dismissible>
                 <ul class="list-inside list-disc space-y-0.5 pl-1 text-sm font-normal">
@@ -121,7 +115,7 @@
                             target="_blank"
                             rel="noopener noreferrer"
                             class="block focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-600"
-                            title="Klik untuk memperbesar gambar bukti pembayaran"
+                            data-tooltip="Klik untuk memperbesar gambar bukti pembayaran"
                         >
                             <img
                                 x-ref="proofImg"
@@ -228,6 +222,7 @@
 
                         {{-- Form Setujui --}}
                         <form
+                            novalidate
                             method="POST"
                             action="{{ $verifyRoute }}"
                             x-show="!showReject"
@@ -262,6 +257,7 @@
 
                         {{-- Form Penolakan --}}
                         <form
+                            novalidate
                             method="POST"
                             action="{{ $verifyRoute }}"
                             x-show="showReject"

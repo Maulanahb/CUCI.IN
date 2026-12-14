@@ -240,7 +240,7 @@
                                                 size="icon"
                                                 target="_blank"
                                                 rel="noopener noreferrer"
-                                                title="Cetak Struk"
+                                                data-tooltip="Cetak Struk"
                                                 aria-label="Cetak struk {{ $trx->transaction_code }}"
                                             >
                                                 <x-lucide-printer class="size-3.5" aria-hidden="true" />

@@ -282,6 +282,7 @@
             {{-- ======================================================== --}}
             <div id="kasir-ticket-panel" class="min-w-0 scroll-mt-24 lg:sticky lg:top-4 lg:col-span-5">
                 <form
+                    novalidate
                     id="transaction-form"
                     method="POST"
                     enctype="multipart/form-data"
@@ -320,7 +321,7 @@
                                     id="btn-open-quick-customer"
                                     @click="openCustomerModal()"
                                     class="inline-flex min-h-9 pointer-coarse:min-h-11 items-center gap-1 rounded-lg px-2 text-xs font-bold text-brand-700 transition hover:bg-brand-50 hover:text-brand-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 sm:text-sm cursor-pointer"
-                                    title="Pintasan keyboard: Alt+P"
+                                    data-tooltip="Pintasan keyboard: Alt+P"
                                 >
                                     <x-lucide-user-plus class="size-3.5" aria-hidden="true" />
                                     <span>Pelanggan Baru</span>
@@ -346,6 +347,7 @@
                                         'border-slate-300 focus:border-brand-600 focus:ring-brand-500/20' => ! $errors->has('customer_id'),
                                     ])
                                 >
+                                <p data-validation-error-for="customer-search" role="alert" class="mt-1.5 text-xs font-medium text-rose-700" hidden></p>
                                 <ul
                                     id="customer-search-options"
                                     role="listbox"
@@ -700,7 +702,7 @@
                                 type="submit"
                                 id="btn-submit-transaction"
                                 :disabled="isSubmitting"
-                                title="Pintasan keyboard: Ctrl+Enter atau F9"
+                                data-tooltip="Pintasan keyboard: Ctrl+Enter atau F9"
                                 class="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-brand-700 px-5 text-sm font-bold text-white transition-colors hover:bg-brand-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 disabled:pointer-events-none disabled:opacity-60 cursor-pointer"
                             >
                                 <svg x-show="isSubmitting" x-cloak class="size-4 animate-spin" fill="none" viewBox="0 0 24 24" aria-hidden="true">
@@ -768,7 +770,7 @@
                 <ul id="quick-customer-errors-list" class="mt-1 list-inside list-disc space-y-0.5 pl-2 font-normal"></ul>
             </div>
 
-            <form id="form-quick-customer" onsubmit="submitQuickCustomer(event)" class="space-y-4">
+            <form id="form-quick-customer" onsubmit="submitQuickCustomer(event)" class="space-y-4" novalidate>
                 <div>
                     <label for="quick_customer_name" class="block text-sm font-bold text-slate-700">
                         Nama Pelanggan <span class="text-rose-600" aria-hidden="true">*</span>
@@ -1304,6 +1306,7 @@
             document.getElementById('customer_id').value = customer?.id ?? '';
             search.value = customer ? `${customer.name} (${customer.phone ?? ''})` : '';
             search.setCustomValidity(customer ? '' : 'Pilih pelanggan dari daftar');
+            search.dispatchEvent(new Event('change', { bubbles: true }));
             updateCustomerPreview(customer?.id);
             closeCustomerOptions();
         }

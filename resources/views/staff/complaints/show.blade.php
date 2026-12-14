@@ -124,7 +124,7 @@
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     class="group relative block focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-600"
-                                    title="Klik untuk memperbesar gambar"
+                                    data-tooltip="Klik untuk memperbesar gambar"
                                 >
                                     <img
                                         x-ref="photoImg"
@@ -225,6 +225,7 @@
                     </p>
 
                     <form
+                        novalidate
                         method="POST"
                         action="{{ $updateRoute }}"
                         class="mt-5 space-y-4"

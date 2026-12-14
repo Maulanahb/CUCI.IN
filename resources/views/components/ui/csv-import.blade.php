@@ -36,6 +36,7 @@
             method="POST"
             action="{{ $action }}"
             enctype="multipart/form-data"
+            novalidate
             @submit="submitting = true"
             class="space-y-4"
         >

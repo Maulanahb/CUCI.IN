@@ -79,7 +79,7 @@
             $hasActiveFilter = request()->filled('search') || request()->filled('status_cucian') || request()->filled('status_pembayaran');
         @endphp
         <search class="@container block rounded-2xl border border-slate-200 bg-white p-3 print:hidden">
-            <form method="GET" action="{{ route('customer.transactions.index') }}" class="flex flex-wrap items-center gap-2.5">
+            <form method="GET" action="{{ route('customer.transactions.index') }}" class="flex flex-wrap items-center gap-2.5" novalidate>
                 <select
                     id="status-cucian"
                     aria-label="Status Cucian"
@@ -128,7 +128,7 @@
                         <span>Cari</span>
                     </x-ui.button>
                     @if ($hasActiveFilter)
-                        <x-ui.button :href="route('customer.transactions.index')" variant="secondary" size="md" class="h-10! pointer-coarse:h-11! shrink-0 px-3!" title="Reset semua filter">
+                        <x-ui.button :href="route('customer.transactions.index')" variant="secondary" size="md" class="h-10! pointer-coarse:h-11! shrink-0 px-3!" data-tooltip="Reset semua filter">
                             <x-lucide-rotate-ccw class="size-4 shrink-0" aria-hidden="true" />
                             <span class="sr-only @5xl:not-sr-only">Reset</span>
                         </x-ui.button>
@@ -197,7 +197,7 @@
                                         {{-- Layanan --}}
                                         <td class="py-3.5 px-4">
                                             <div class="max-w-[220px]">
-                                                <p class="font-semibold text-slate-800 truncate" title="{{ $servicesText ?: 'Layanan Laundry' }}">
+                                                <p class="font-semibold text-slate-800 truncate" data-tooltip="{{ $servicesText ?: 'Layanan Laundry' }}">
                                                     {{ $servicesText ?: 'Layanan Laundry' }}
                                                 </p>
                                                 @if ($totalWeight > 0)
@@ -238,7 +238,7 @@
                                             <a
                                                 href="{{ $detailUrl }}"
                                                 class="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 transition hover:border-brand-300 hover:bg-slate-50 hover:text-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
-                                                title="Lihat Detail Nota"
+                                                data-tooltip="Lihat Detail Nota"
                                                 aria-label="Lihat detail nota {{ $trx->transaction_code }}"
                                             >
                                                 <x-lucide-eye class="size-4 shrink-0" aria-hidden="true" />

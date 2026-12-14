@@ -88,7 +88,7 @@
                 </x-ui.tabs>
 
                 <search class="min-w-0 flex-[1_1_20rem]">
-                    <form method="GET" action="{{ route("{$currentRoutePrefix}.customers.index") }}" class="flex items-center gap-2">
+                    <form novalidate method="GET" action="{{ route("{$currentRoutePrefix}.customers.index") }}" class="flex items-center gap-2">
                         @if ($sort !== null)
                             <input type="hidden" name="sort" value="{{ $sort }}">
                             <input type="hidden" name="dir" value="{{ $direction }}">
@@ -113,7 +113,7 @@
                                 <a
                                     href="{{ route("{$currentRoutePrefix}.customers.index", ['status' => $statusFilter] + $sortParams) }}"
                                     class="absolute inset-y-0 right-0 inline-flex w-11 items-center justify-center rounded-r-xl text-slate-500 transition hover:text-slate-800 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-600"
-                                    title="Hapus pencarian"
+                                    data-tooltip="Hapus pencarian"
                                     aria-label="Hapus pencarian"
                                 >
                                     <x-lucide-x class="size-4" aria-hidden="true" />
@@ -125,7 +125,7 @@
                             <span>Cari</span>
                         </x-ui.button>
                         @if ($search !== '' || $statusFilter !== 'all' || $sort !== null)
-                            <x-ui.button :href="route($currentRoutePrefix . '.customers.index')" variant="secondary" size="md" class="h-10! pointer-coarse:h-11! shrink-0 px-3!" title="Reset semua filter">
+                            <x-ui.button :href="route($currentRoutePrefix . '.customers.index')" variant="secondary" size="md" class="h-10! pointer-coarse:h-11! shrink-0 px-3!" data-tooltip="Reset semua filter">
                                 <x-lucide-rotate-ccw class="size-4 shrink-0" aria-hidden="true" />
                                 <span class="sr-only @5xl:not-sr-only">Reset</span>
                             </x-ui.button>
@@ -191,7 +191,7 @@
                                             target="_blank"
                                             rel="noopener noreferrer"
                                             class="group/wa inline-flex items-center gap-1.5 rounded font-mono text-sm font-bold tabular-nums text-slate-800 transition hover:text-emerald-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
-                                            title="Buka obrolan WhatsApp ke {{ $customer->name }}"
+                                            data-tooltip="Buka obrolan WhatsApp ke {{ $customer->name }}"
                                         >
                                             <x-lucide-message-circle class="size-3.5 shrink-0 text-emerald-600" aria-hidden="true" />
                                             <span class="underline-offset-2 group-hover/wa:underline">{{ $customer->phone }}</span>
@@ -203,7 +203,7 @@
 
                                 {{-- Alamat --}}
                                 <td class="px-4 py-3.5">
-                                    <span class="line-clamp-1 max-w-[210px] text-slate-600" title="{{ $customer->address ?: '-' }}">
+                                    <span class="line-clamp-1 max-w-[210px] text-slate-600" data-tooltip="{{ $customer->address ?: '-' }}">
                                         {{ $customer->address ?: '-' }}
                                     </span>
                                 </td>
@@ -216,7 +216,7 @@
                                                 {{ $customer->transactions_count }} Nota
                                             </span>
                                             @if ($customer->transactions_count >= 10)
-                                                <span class="inline-flex items-center gap-1 rounded-md border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-xs font-bold text-amber-800" title="Pelanggan loyal (>=10 transaksi)">
+                                                <span class="inline-flex items-center gap-1 rounded-md border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-xs font-bold text-amber-800" data-tooltip="Pelanggan loyal (>=10 transaksi)">
                                                     <x-lucide-crown class="size-3 shrink-0 text-amber-600" aria-hidden="true" />
                                                     <span>Loyal</span>
                                                 </span>
@@ -236,7 +236,7 @@
                                             type="button"
                                             @click="openEdit({{ $customer->id }})"
                                             class="group/act inline-flex min-h-9 pointer-coarse:min-h-11 items-center justify-center gap-1 rounded-lg border border-amber-200/80 bg-amber-50/90 px-2.5 py-1 text-xs font-bold text-amber-900 transition hover:border-amber-700 hover:bg-amber-700 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 cursor-pointer"
-                                            title="Edit data kontak dan alamat domisili"
+                                            data-tooltip="Edit data kontak dan alamat domisili"
                                         >
                                             <x-lucide-pencil class="size-3.5 text-amber-700 transition-colors group-hover/act:text-white" aria-hidden="true" />
                                             <span>Edit</span>
@@ -247,18 +247,18 @@
                                                 type="button"
                                                 @click="openDelete({{ json_encode($cData) }})"
                                                 class="group/act inline-flex min-h-9 pointer-coarse:min-h-11 w-[78px] items-center justify-center gap-1 rounded-lg border border-rose-200/80 bg-rose-50/90 px-2 py-1 text-xs font-bold text-rose-900 transition hover:border-rose-600 hover:bg-rose-600 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600 cursor-pointer"
-                                                title="Hapus pelanggan (hanya diperbolehkan untuk yang belum memiliki riwayat transaksi)"
+                                                data-tooltip="Hapus pelanggan (hanya diperbolehkan untuk yang belum memiliki riwayat transaksi)"
                                             >
                                                 <x-lucide-trash-2 class="size-3.5 text-rose-700 transition-colors group-hover/act:text-white" aria-hidden="true" />
                                                 <span>Hapus</span>
                                             </button>
                                         @elseif ($customer->transactions_count === 0)
-                                            <x-ui.badge tone="neutral" size="sm" title="Terkunci: Pelanggan terhubung dengan akun login. Kelola melalui menu Manajemen Pengguna.">
+                                            <x-ui.badge tone="neutral" size="sm" tabindex="0" data-tooltip="Terkunci: Pelanggan terhubung dengan akun login. Kelola melalui menu Manajemen Pengguna.">
                                                 <x-lucide-lock class="size-3" aria-hidden="true" />
                                                 <span>Akun Terdaftar</span>
                                             </x-ui.badge>
                                         @else
-                                            <x-ui.badge tone="neutral" size="sm" title="Terkunci: Pelanggan memiliki riwayat transaksi aktif/selesai">
+                                            <x-ui.badge tone="neutral" size="sm" tabindex="0" data-tooltip="Terkunci: Pelanggan memiliki riwayat transaksi aktif/selesai">
                                                 <x-lucide-lock class="size-3" aria-hidden="true" />
                                                 <span>Terkunci</span>
                                             </x-ui.badge>
@@ -337,7 +337,7 @@
                             </div>
                             <div class="flex shrink-0 items-center gap-1">
                                 @if ($customer->transactions_count >= 10)
-                                    <span class="inline-flex items-center gap-0.5 rounded-md border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-xs font-bold text-amber-800" title="Pelanggan loyal">
+                                    <span class="inline-flex items-center gap-0.5 rounded-md border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-xs font-bold text-amber-800" data-tooltip="Pelanggan loyal">
                                         <x-lucide-crown class="size-3 text-amber-600" aria-hidden="true" />
                                         <span class="sr-only sm:not-sr-only">Loyal</span>
                                     </span>
@@ -374,7 +374,7 @@
                                         <span>Hapus</span>
                                     </button>
                                 @elseif ($customer->transactions_count === 0)
-                                    <x-ui.badge tone="neutral" size="sm" title="Terkunci: Pelanggan terhubung dengan akun login. Kelola melalui menu Manajemen Pengguna.">
+                                    <x-ui.badge tone="neutral" size="sm" tabindex="0" data-tooltip="Terkunci: Pelanggan terhubung dengan akun login. Kelola melalui menu Manajemen Pengguna.">
                                         <x-lucide-lock class="size-3" aria-hidden="true" />
                                         <span>Akun Terdaftar</span>
                                     </x-ui.badge>
@@ -495,7 +495,7 @@
                     <a
                         :href="selectedCustomer?.create_order_url"
                         class="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-brand-700 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-brand-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 cursor-pointer"
-                        title="Buka Kasir POS untuk membuat nota cucian baru bagi pelanggan ini"
+                        data-tooltip="Buka Kasir POS untuk membuat nota cucian baru bagi pelanggan ini"
                     >
                         <x-lucide-plus-circle class="size-4 text-brand-200" aria-hidden="true" />
                         <span>Kasir POS</span>
@@ -619,6 +619,7 @@
             {{-- ============================================================= --}}
             <div x-show="drawerMode === 'edit'" class="space-y-4">
                 <form
+                    novalidate
                     id="form-edit-customer"
                     method="POST"
                     :action="selectedCustomer?.update_url"
@@ -701,6 +702,7 @@
             {{-- ============================================================= --}}
             <div x-show="drawerMode === 'create'" class="space-y-4">
                 <form
+                    novalidate
                     id="form-create-customer"
                     method="POST"
                     action="{{ route("{$currentRoutePrefix}.customers.store") }}"
@@ -790,7 +792,7 @@
                     </button>
                     <button
                         type="button"
-                        @click="const f = document.getElementById('form-edit-customer'); if (f?.reportValidity()) { isSubmitting = true; f.submit(); }"
+                        @click="document.getElementById('form-edit-customer')?.requestSubmit()"
                         :disabled="isSubmitting"
                         class="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl bg-brand-700 px-4 py-2 text-sm font-bold text-white transition hover:bg-brand-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 disabled:pointer-events-none disabled:opacity-50 sm:w-auto cursor-pointer"
                     >
@@ -811,7 +813,7 @@
                     </button>
                     <button
                         type="button"
-                        @click="const f = document.getElementById('form-create-customer'); if (f?.reportValidity()) { isSubmitting = true; f.submit(); }"
+                        @click="document.getElementById('form-create-customer')?.requestSubmit()"
                         :disabled="isSubmitting"
                         class="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl bg-brand-700 px-4 py-2 text-sm font-bold text-white transition hover:bg-brand-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 disabled:pointer-events-none disabled:opacity-50 sm:w-auto cursor-pointer"
                     >
@@ -839,7 +841,7 @@
                     <span>Penghapusan hanya diperbolehkan untuk pelanggan yang belum memiliki riwayat transaksi cucian apapun.</span>
                 </div>
 
-                <form method="POST" :action="deleteForm.actionUrl" class="mt-4 flex flex-col-reverse gap-2 border-t border-slate-100 pt-3 sm:flex-row sm:items-center sm:justify-end">
+                <form novalidate method="POST" :action="deleteForm.actionUrl" class="mt-4 flex flex-col-reverse gap-2 border-t border-slate-100 pt-3 sm:flex-row sm:items-center sm:justify-end">
                     @csrf
                     @method('DELETE')
                     <button
@@ -957,18 +959,8 @@
                                 e.preventDefault();
                                 e.stopPropagation();
 
-                                if (this.drawerMode === 'edit') {
-                                    const form = document.getElementById('form-edit-customer');
-                                    if (form && form.reportValidity()) {
-                                        this.isSubmitting = true;
-                                        form.submit();
-                                    }
-                                } else if (this.drawerMode === 'create') {
-                                    const form = document.getElementById('form-create-customer');
-                                    if (form && form.reportValidity()) {
-                                        this.isSubmitting = true;
-                                        form.submit();
-                                    }
+                                if (!this.isSubmitting && (this.drawerMode === 'edit' || this.drawerMode === 'create')) {
+                                    document.getElementById('form-' + this.drawerMode + '-customer')?.requestSubmit();
                                 }
                             }
                         });

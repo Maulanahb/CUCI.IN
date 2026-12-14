@@ -59,7 +59,7 @@
                 </x-ui.tabs>
 
                 <search class="min-w-0 flex-[1_1_22rem]">
-                    <form method="GET" action="{{ route($currentRouteName) }}" class="flex items-center gap-2">
+                    <form method="GET" action="{{ route($currentRouteName) }}" class="flex items-center gap-2" novalidate>
                         @if ($sort && $direction)
                             <input type="hidden" name="sort" value="{{ $sort }}">
                             <input type="hidden" name="dir" value="{{ $direction }}">
@@ -84,7 +84,7 @@
                                 <a
                                     href="{{ route($currentRouteName, array_filter(['status' => $currentStatus] + $sortParams)) }}"
                                     class="absolute inset-y-0 right-0 inline-flex w-11 items-center justify-center rounded-r-xl text-slate-500 transition hover:text-slate-800 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-600"
-                                    title="Hapus pencarian"
+                                    data-tooltip="Hapus pencarian"
                                     aria-label="Hapus pencarian"
                                 >
                                     <x-lucide-x class="size-4" aria-hidden="true" />
@@ -96,7 +96,7 @@
                             <span>Cari</span>
                         </x-ui.button>
                         @if ($hasFilters || $sort)
-                            <x-ui.button :href="route($currentRouteName)" variant="secondary" size="md" class="h-10! pointer-coarse:h-11! shrink-0 px-3!" title="Reset semua filter">
+                            <x-ui.button :href="route($currentRouteName)" variant="secondary" size="md" class="h-10! pointer-coarse:h-11! shrink-0 px-3!" data-tooltip="Reset semua filter">
                                 <x-lucide-rotate-ccw class="size-4 shrink-0" aria-hidden="true" />
                                 <span class="sr-only @5xl:not-sr-only">Reset</span>
                             </x-ui.button>
@@ -158,13 +158,13 @@
                                                 data-detail-link
                                                 href="{{ route($routePrefix . '.complaints.show', $complaint) }}"
                                                 aria-label="{{ $rowActionLabel }} pengaduan {{ $complaint->complaint_code }}"
-                                                title="{{ $rowActionLabel }}"
+                                                data-tooltip="{{ $rowActionLabel }}"
                                                 class="rounded text-left font-mono font-bold text-brand-700 hover:text-brand-800 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 cursor-pointer"
                                             >
                                                 {{ $complaint->complaint_code }}
                                             </a>
                                             @if ($complaint->photo_path)
-                                                <span class="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600" title="Memiliki lampiran foto">
+                                                <span class="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600" data-tooltip="Memiliki lampiran foto">
                                                     <x-lucide-camera class="size-3" aria-hidden="true" />
                                                     <span>Foto</span>
                                                 </span>
@@ -234,7 +234,7 @@
                                             data-detail-link
                                             href="{{ route($routePrefix . '.complaints.show', $complaint) }}"
                                             aria-label="{{ $rowActionLabel }} pengaduan {{ $complaint->complaint_code }}"
-                                            title="{{ $rowActionLabel }}"
+                                            data-tooltip="{{ $rowActionLabel }}"
                                             class="rounded text-left font-mono text-sm font-bold tracking-tight text-brand-700 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 cursor-pointer"
                                         >
                                             {{ $complaint->complaint_code }}
