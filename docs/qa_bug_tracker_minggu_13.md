@@ -75,6 +75,10 @@ Setiap temuan baru wajib dicatat mengikuti matriks tingkat keparahan standar, di
 | **BUG-48** | 2026-12-13 | Riwayat Customer | Halaman latar ikut bergulir di belakang detail transaksi (U-11) | Minor (P3) | Yola Nur Aida | Maulana Ahmad Bukhori | **Closed** | `fix/uat-bug-remediation` (4e01b6b, d787a5f) |
 | **BUG-49** | 2026-12-13 | Kasir POS | Tombol Kembali memulihkan form tersimpan dan berisiko membuat nota ganda (U-12) | Major (P1) | Syafrida Ade Aulia Hakim | Maulana Ahmad Bukhori | **Closed** | `fix/uat-bug-remediation` (ddc6773) |
 | **BUG-50** | 2026-12-13 | Registrasi dan pelanggan | U-13, diagnosis nomor HP di form kasir (U13-03) dan pencegahan akun ganda | Medium (P2) | M Wildan Wibisono / QA | Maulana Ahmad Bukhori | **Open** | `fix/uat-bug-remediation` (`4f35183`) |
+| **BUG-51** | 2026-12-14 | Manajemen Pengguna & Pelanggan | Menghapus pelanggan tertaut akun login menyisakan akun `users` yatim; nonaktif/hapus akun belum mencabut sesi & token aktif | Major (P1) | Internal QA | Maulana Ahmad Bukhori | **Fixed (Menunggu Retest)** | `feature/master-data-csv-import` |
+| **BUG-52** | 2026-12-14 | Laporan Admin & Ekspor | Ekspor PDF/Excel/CSV tidak sinkron dengan perubahan filter live & belum mendukung parameter bulan historis (`month=YYYY-MM`) | Major (P1) | Internal QA | Maulana Ahmad Bukhori | **Fixed (Menunggu Retest)** | `feature/master-data-csv-import` |
+| **BUG-53** | 2026-12-14 | Verifikasi Pembayaran / UI | Placeholder pencarian pada `/admin/payments` dan `/staff/payments` terpotong karena kotak input terlalu sempit | Minor (P3) | Internal QA | Maulana Ahmad Bukhori | **Fixed (Menunggu Retest)** | `feature/master-data-csv-import` |
+| **BUG-54** | 2026-12-14 | UI Global / Validasi & Tooltip | Popup validasi hitam native browser (41 form & `reportValidity`), tooltip `title` native terpotong (63 elemen), dan duplikasi flash alert | Medium (P2) | Internal QA / Audit UI | Maulana Ahmad Bukhori | **Fixed (Menunggu Retest)** | `feature/master-data-csv-import` |
 
 ---
 
@@ -788,6 +792,88 @@ Perbaikan diuji pada cabang `fix/uat-bug-remediation` hingga `3aaf226` dengan SQ
 - **Bukti lokal** Dua POST serentak dari dua proses aplikasi ke PostgreSQL 15 dengan email berbeda dan nomor ekuivalen menghasilkan satu redirect 302 dan satu respons 422. Tersimpan satu pengguna dan satu profil. Tes terpisah memastikan registrasi tidak mengambil alih profil walk-in.
 - **Turnstile** Pengujian konfigurasi dan [checklist EC2](sistem.md) ada di `256558a`. Pemeriksaan baca-saja pada 13 Desember 2026 menunjukkan verifier aktif dan halaman registrasi memuat widget. Perilaku token diuji secara lokal. Pemeriksaan ini tidak membuktikan U-13 sudah dirilis.
 - **Retest** Fokuskan pemeriksaan lanjutan BUG-50 pada skenario U13-03, U13-06, dan U13-07 serta catat hasil pada tiket yang sama.
+
+---
+
+### BUG-51: Akun Yatim di Data Pelanggan & Sesi Aktif Tidak Dicabut Saat Nonaktif/Hapus Akun
+- **Status:** **Fixed (Menunggu Retest)** *(2026-12-14)*
+- **Tingkat Keparahan:** **Major (P1)**
+- **Pelapor (Penemu):** Internal QA
+- **Penanggung Jawab (PIC):** Maulana Ahmad Bukhori
+- **Cabang Git:** `feature/master-data-csv-import`
+- **Akar Masalah Teknis:**
+  1. Menghapus pelanggan yang tertaut akun login (`user_id != null`) melalui `/admin/customers` atau `/staff/customers` hanya menghapus baris `customers` dan menyisakan akun `users` yatim yang masih bisa login ke dashboard kosong serta memblokir registrasi ulang email.
+  2. Menonaktifkan atau menghapus akun di `/admin/users` tidak langsung menghapus sesi aktif di tabel `sessions` maupun token Sanctum (`personal_access_tokens`).
+- **Tindakan Perbaikan:**
+  1. `CustomerController::destroy` menolak penghapusan pelanggan dengan `user_id != null` dan UI mengunci tombol `Hapus` menjadi badge `Akun Terdaftar`.
+  2. `UserController` (`update`, `toggleStatus`, `destroy`) langsung mencabut sesi aktif di tabel `sessions` dan token Sanctum.
+- **Skenario Retest:**
+  1. Login **Admin** & **Staff**, buka `/admin/customers` dan `/staff/customers`:
+     - Pelanggan yang punya akun login (`user_id != null`) tidak menampilkan tombol `Hapus` (muncul badge `Akun Terdaftar` di desktop & mobile).
+     - Tembak langsung `DELETE /admin/customers/{id}` atau `/staff/customers/{id}` untuk pelanggan tertaut akun -> wajib ditolak dengan pesan error dan data `customers` + `users` tetap utuh.
+     - Pelanggan walk-in tanpa akun & tanpa transaksi tetap bisa dihapus normal.
+  2. Buat akun customer baru (tanpa transaksi), login di sesi/browser kedua agar punya sesi aktif:
+     - Di sesi Admin (`/admin/users`), **nonaktifkan** akun tersebut -> sesi kedua wajib langsung ter-logout, gagal login ulang dengan pesan nonaktif, dan registrasi ulang dengan email sama ditolak.
+     - Buat 1 akun kosong lagi, login di sesi kedua, lalu **hapus permanen** dari `/admin/users` -> sesi kedua wajib langsung ter-logout, gagal login, dan email yang sama bisa dipakai daftar ulang.
+
+---
+
+### BUG-52: Ekspor Laporan Tidak Sinkron dengan Filter Tanggal & Bulan Historis
+- **Status:** **Fixed (Menunggu Retest)** *(2026-12-14)*
+- **Tingkat Keparahan:** **Major (P1)**
+- **Pelapor (Penemu):** Internal QA
+- **Penanggung Jawab (PIC):** Maulana Ahmad Bukhori
+- **Cabang Git:** `feature/master-data-csv-import`
+- **Akar Masalah Teknis:**
+  Tombol ekspor PDF, Excel (`.xls`), dan CSV di `/admin/reports` tertahan pada query bulan berjalan/lama jika tanggal diubah di form sebelum klik Terapkan, dan belum mendukung parameter `?month=YYYY-MM` untuk bulan historis.
+- **Tindakan Perbaikan:**
+  1. `ReportController` mendukung parameter `month=YYYY-MM` dengan validasi format ketat di `index`, `exportPdf`, `exportExcel`, dan `exportCsv`.
+  2. Tombol `Cetak PDF`, `Ekspor Excel (.xls)`, dan `CSV Streaming` secara reaktif menyinkronkan query filter live (`start_date`, `end_date`, `status`, `payment_status`, `search`).
+- **Skenario Retest:**
+  1. Login **Admin**, buka `/admin/reports`, klik tombol pemilih periode -> pilih bulan lalu lewat **Pilih per Bulan** -> pastikan tabel, KPI, dan label periode berubah ke bulan tersebut.
+  2. Klik `Cetak PDF`, `Ekspor Excel (.xls)`, dan `CSV Streaming` -> pastikan isi dokumen hanya memuat transaksi bulan terpilih (bukan bulan berjalan).
+  3. Ubah `Dari Tanggal` / `Sampai Tanggal` di popover kustom (atau ubah `Status Cucian` / `Status Bayar`) -> cek atribut `href` ketiga tombol ekspor langsung mengikuti parameter terbaru tanpa tertahan periode lama.
+  4. Uji negatif: akses `/admin/reports?month=2026-13` dan `/admin/reports/export/csv?month=2026-13` -> wajib ditolak dengan pesan error validasi (`Bulan tidak valid.`), tanpa 500 error.
+
+---
+
+### BUG-53: Placeholder Pencarian Terpotong di Halaman Verifikasi Pembayaran
+- **Status:** **Fixed (Menunggu Retest)** *(2026-12-14)*
+- **Tingkat Keparahan:** **Minor (P3)**
+- **Pelapor (Penemu):** Internal QA
+- **Penanggung Jawab (PIC):** Maulana Ahmad Bukhori
+- **Cabang Git:** `feature/master-data-csv-import`
+- **Akar Masalah Teknis:**
+  Kotak pencarian di `/admin/payments` dan `/staff/payments` terlalu sempit sehingga teks placeholder terpotong (`"Cari kode nota atau nama pelangg"`).
+- **Tindakan Perbaikan:**
+  Lebar input pencarian & teks placeholder dirapikan agar terbaca penuh di desktop dan mobile, serta diseragamkan dengan tombol `Cari` & `Reset` kondisional.
+- **Skenario Retest:**
+  1. Login **Admin** (`/admin/payments`) dan **Staff** (`/staff/payments`) pada desktop (1280px+) dan mobile (390px).
+  2. Pastikan teks placeholder `"Cari kode nota atau nama..."` tampil utuh tidak terpotong, input & tombol `Cari` sejajar tingginya (`40px` desktop), pencarian berfungsi mempertahankan tab status aktif, dan tombol `Reset` muncul hanya saat filter aktif.
+
+---
+
+### BUG-54: Popup Validasi Hitam Native, Tooltip `title` Native & Duplikasi Flash Alert
+- **Status:** **Fixed (Menunggu Retest)** *(2026-12-14)*
+- **Tingkat Keparahan:** **Medium (P2)**
+- **Pelapor (Penemu):** Internal QA / Audit UI
+- **Penanggung Jawab (PIC):** Maulana Ahmad Bukhori
+- **Cabang Git:** `feature/master-data-csv-import`
+- **Akar Masalah Teknis:**
+  1. 41 form belum memakai `novalidate` dan 5 jalur JS memakai `reportValidity()`, sehingga memunculkan bubble validasi hitam bawaan browser.
+  2. 63 tombol/badge memakai atribut HTML `title="..."` yang memunculkan tooltip hitam bawaan browser dan terpotong di dalam tabel.
+  3. Beberapa halaman merender flash alert duplikat.
+- **Tindakan Perbaikan:**
+  Seluruh 47 form kini memakai `novalidate` dengan helper validasi inline merah CUCI.IN (`app.js`), seluruh 63 tooltip dimigrasi ke singleton custom `data-tooltip` (`position: fixed`, anti-clipping, `Escape` dismiss), dan flash dikonsolidasikan ke `<x-ui.toast />` global.
+- **Skenario Retest:**
+  1. Uji submit form kosong/invalid pada minimal 5 modul lintas peran:
+     - **Admin:** Modal Tambah Pelanggan (`/admin/customers`), Modal Tambah Layanan (`/admin/services`), Modal Impor CSV, dan Tambah Pengguna (`/admin/users/create`).
+     - **Staff/Admin:** Kasir POS (`/admin/transactions/create`) tanpa memilih pelanggan dari daftar (harus tampil pesan inline `"Pilih pelanggan dari daftar"`, bukan bubble hitam browser) dan Modal Catat Pembayaran di detail transaksi.
+     - **Customer & Guest:** Formulir Pengaduan (`/customer/complaints/create`), Upload Bukti Bayar di detail transaksi, dan Lacak Nota (`/lookup`).
+     - Pastikan 0 bubble validasi hitam browser muncul, pesan error tampil merah inline di bawah field, fokus pindah ke field pertama yang salah, tombol submit tidak terkunci mati, dan error hilang otomatis saat input diperbaiki.
+  2. Hover mouse & fokus keyboard (`Tab`) ke tombol ikon/aksi di dalam tabel (`Edit`, `Hapus`, `Reset`, badge `Terkunci` / `Akun Terdaftar`, tombol ekspor laporan, tombol cetak struk):
+     - Pastikan 0 tooltip hitam bawaan browser muncul; hanya muncul tooltip custom CUCI.IN (`#cuciin-tooltip`) yang utuh tidak terpotong batas tabel dan langsung hilang saat tekan `Escape` (tanpa menutup modal jika sedang di dalam modal).
+  3. Lakukan aksi simpan/update/hapus (misal tambah pelanggan, ubah status layanan, upload bukti bayar di `/lookup`) -> pastikan notifikasi `<x-ui.toast />` muncul tepat 1 kali (tidak dobel), auto-hilang untuk sukses, dan untuk bukti bayar `/lookup` tetap memuat teks `"Bukti Pembayaran Terkirim!"`.
 
 ---
 
