@@ -1,6 +1,8 @@
 @props([
     'activities',
     'prefix' => null,
+    'periodLabel' => null,
+    'live' => false,
 ])
 
 @php
@@ -15,8 +17,18 @@
                 <x-lucide-history class="size-4" aria-hidden="true" />
             </div>
             <div>
-                <h2 class="text-sm font-bold text-slate-900 sm:text-base">Aktivitas Cucian</h2>
-                <p class="text-xs text-slate-500">5 pembaruan status terbaru oleh tim.</p>
+                <div class="flex items-center gap-2">
+                    <h2 class="text-sm font-bold text-slate-900 sm:text-base">Aktivitas Cucian</h2>
+                    @if ($live)
+                        <span class="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200/70">
+                            <span class="size-1.5 rounded-full bg-emerald-500" aria-hidden="true"></span>
+                            <span>Live</span>
+                        </span>
+                    @endif
+                </div>
+                <p class="text-xs text-slate-500">
+                    {{ $periodLabel ? '5 pembaruan status '.strtolower($periodLabel).'.' : '5 pembaruan status terbaru oleh tim.' }}
+                </p>
             </div>
         </div>
     </div>

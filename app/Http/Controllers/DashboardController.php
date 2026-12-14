@@ -23,15 +23,30 @@ class DashboardController extends Controller
     /**
      * Tampilkan halaman dashboard untuk Administrator.
      */
-    public function admin(): View
+    public function admin(Request $request): View
     {
-        $today = today();
+        $period = $this->resolveAdminPeriod($request);
+        $start = $period['start'];
+        $end = $period['end'];
+        $today = $end->copy()->startOfDay();
+
+        $periodTransactionsCount = Transaction::whereBetween('created_at', [$start, $end])->count();
+        $activeServicesUsed = TransactionDetail::query()
+            ->whereHas('transaction', fn (Builder $query): Builder => $query
+                ->where('status', '!=', TransactionStatus::Dibatalkan->value)
+                ->whereBetween('created_at', [$start, $end]))
+            ->distinct('service_id')
+            ->count('service_id');
 
         $stats = [
             'total_users' => User::count(),
+            'period_users' => User::whereBetween('created_at', [$start, $end])->count(),
             'total_customers' => Customer::count(),
+            'period_customers' => Customer::whereBetween('created_at', [$start, $end])->count(),
             'total_services' => Service::where('is_active', true)->count(),
+            'active_services_used' => $activeServicesUsed,
             'total_transactions' => Transaction::count(),
+            'period_transactions' => $periodTransactionsCount,
         ];
 
         $statusCounts = $this->statusCounts();
@@ -53,9 +68,24 @@ class DashboardController extends Controller
 
         $transactionsToday = Transaction::whereDate('created_at', $today)->count();
 
-        [$paymentComposition, $receivables] = $this->paymentSummary();
+        [$paymentComposition, $receivables] = $this->paymentSummary($start, $end);
+        $weeklyRevenue = $this->revenueSeries($period);
+        $weeklyTotal = (float) $weeklyRevenue->sum('total');
+        $previousStart = $period['granularity'] === 'monthly'
+            ? $start->copy()->subMonths($period['points'])
+            : $start->copy()->subDays($period['points']);
+        $previousRevenue = (float) Payment::paid()
+            ->forActiveTransactions()
+            ->where('paid_at', '>=', $previousStart)
+            ->where('paid_at', '<', $start)
+            ->sum('amount');
 
         $finance = [
+            'period_revenue' => $weeklyTotal,
+            'period_previous_revenue' => $previousRevenue,
+            'period_trend' => $previousRevenue > 0 ? ($weeklyTotal - $previousRevenue) / $previousRevenue * 100 : null,
+            'period_transactions' => $periodTransactionsCount,
+            'period_average_ticket' => $periodTransactionsCount > 0 ? $weeklyTotal / $periodTransactionsCount : 0.0,
             'today' => $revenueToday,
             'month' => $revenueMonth,
             'receivables' => $receivables,
@@ -65,9 +95,6 @@ class DashboardController extends Controller
                 ? (($revenueToday - $revenueYesterday) / $revenueYesterday) * 100
                 : null,
         ];
-
-        $weeklyRevenue = $this->weeklyRevenue($today);
-        $weeklyTotal = (float) $weeklyRevenue->sum('total');
 
         $paymentTotal = array_sum($paymentComposition);
         $paymentBreakdown = collect([
@@ -83,9 +110,9 @@ class DashboardController extends Controller
             ...$meta,
         ])->values();
 
-        [$methodBreakdown, $methodTotal] = $this->paymentMethodBreakdown($today);
+        [$methodBreakdown, $methodTotal] = $this->paymentMethodBreakdown($start, $end);
 
-        $topServices = $this->topServices($today);
+        $topServices = $this->topServices($start, $end);
 
         $recentTransactions = Transaction::with(['customer', 'details.service'])
             ->latest('id')
@@ -98,12 +125,13 @@ class DashboardController extends Controller
             ->get();
 
         $recentActivities = $this->recentActivities();
-        $recentCustomers = $this->recentCustomers();
+        $recentCustomers = $this->recentCustomers(5, $start, $end);
 
         return view('admin.dashboard', compact(
             'stats',
             'statusCounts',
             'finance',
+            'period',
             'weeklyRevenue',
             'weeklyTotal',
             'paymentBreakdown',
@@ -123,9 +151,10 @@ class DashboardController extends Controller
      *
      * @return array{diterima: int, diproses: int, selesai: int, diambil: int}
      */
-    private function statusCounts(): array
+    private function statusCounts(?Carbon $start = null, ?Carbon $end = null): array
     {
         $counts = Transaction::toBase()
+            ->when($start && $end, fn ($query) => $query->whereBetween('created_at', [$start, $end]))
             ->selectRaw(
                 'count(case when status = ? then 1 end) as diterima, '
                 .'count(case when status = ? then 1 end) as diproses, '
@@ -153,7 +182,7 @@ class DashboardController extends Controller
      *
      * @return Collection<int, LaundryStatusHistory>
      */
-    private function recentActivities(int $limit = 5): Collection
+    private function recentActivities(int $limit = 5, ?Carbon $start = null, ?Carbon $end = null): Collection
     {
         $activities = LaundryStatusHistory::with([
             'changedBy:id,name',
@@ -161,6 +190,7 @@ class DashboardController extends Controller
             'transaction.customer:id,name',
             'transaction.statusHistories:id,transaction_id,status',
         ])
+            ->when($start && $end, fn (Builder $query): Builder => $query->whereBetween('changed_at', [$start, $end]))
             ->latest('changed_at')
             ->latest('id')
             ->take($limit)
@@ -181,9 +211,10 @@ class DashboardController extends Controller
      *
      * @return Collection<int, Customer>
      */
-    private function recentCustomers(int $limit = 5): Collection
+    private function recentCustomers(int $limit = 5, ?Carbon $start = null, ?Carbon $end = null): Collection
     {
         return Customer::withCount('transactions')
+            ->when($start && $end, fn (Builder $query): Builder => $query->whereBetween('created_at', [$start, $end]))
             ->latest('created_at')
             ->latest('id')
             ->take($limit)
@@ -223,25 +254,29 @@ class DashboardController extends Controller
     }
 
     /**
-     * Hitung piutang dan komposisi status pembayaran seluruh transaksi non-batal.
+     * Hitung piutang seluruh transaksi non-batal dan komposisi pembayaran periode aktif.
      *
      * @return array{0: array<string, int>, 1: float}
      */
-    private function paymentSummary(): array
+    private function paymentSummary(?Carbon $start = null, ?Carbon $end = null): array
     {
         $composition = ['Lunas' => 0, 'DP' => 0, 'Belum Bayar' => 0];
         $receivables = 0.0;
 
         Transaction::query()
             ->where('status', '!=', TransactionStatus::Dibatalkan->value)
-            ->select(['id', 'total_amount'])
+            ->select(['id', 'total_amount', 'created_at'])
             ->withSum(['payments as paid_sum' => fn (Builder $query): Builder => $query->paid()], 'amount')
-            ->chunkById(200, function (Collection $transactions) use (&$composition, &$receivables): void {
+            ->chunkById(200, function (Collection $transactions) use (&$composition, &$receivables, $start, $end): void {
                 foreach ($transactions as $transaction) {
                     $total = (float) $transaction->total_amount;
                     $paid = (float) ($transaction->paid_sum ?? 0);
                     $remaining = max(0.0, $total - $paid);
                     $receivables += $remaining;
+
+                    if (($start && $transaction->created_at < $start) || ($end && $transaction->created_at > $end)) {
+                        continue;
+                    }
 
                     if ($total > 0 && $remaining <= 0) {
                         $composition['Lunas']++;
@@ -257,35 +292,92 @@ class DashboardController extends Controller
     }
 
     /**
-     * Susun pemasukan sah tujuh hari terakhir, termasuk hari tanpa transaksi.
-     *
+     * @return array{key: string, label: string, short_label: string, range_label: string, empty_message: string, granularity: string, options: array<string, string>, start: Carbon, end: Carbon, points: int}
+     */
+    private function resolveAdminPeriod(Request $request): array
+    {
+        $options = [
+            'weekly' => '7 Hari',
+            'monthly' => '30 Hari',
+            '3_months' => '3 Bulan',
+            '6_months' => '6 Bulan',
+            '1_year' => '1 Tahun',
+        ];
+        $key = $request->query('period');
+        if (! is_string($key) || ! isset($options[$key])) {
+            $key = 'weekly';
+        }
+
+        $points = match ($key) {
+            'monthly' => 30,
+            '3_months' => 3,
+            '6_months' => 6,
+            '1_year' => 12,
+            default => 7,
+        };
+        $byMonth = in_array($key, ['3_months', '6_months', '1_year'], true);
+        $end = today()->locale('id')->endOfDay();
+        $start = $end->copy()->startOfDay();
+        if ($byMonth) {
+            $start->startOfMonth()->subMonths($points - 1);
+        } else {
+            $start->subDays($points - 1);
+        }
+
+        $shortLabel = $options[$key];
+        $label = $shortLabel.' Terakhir';
+
+        return [
+            'key' => $key,
+            'label' => $label,
+            'short_label' => $shortLabel,
+            'range_label' => $start->translatedFormat('d M Y').' - '.$end->translatedFormat('d M Y'),
+            'empty_message' => 'Belum ada pembayaran sah '.strtolower($label).'.',
+            'granularity' => $byMonth ? 'monthly' : 'daily',
+            'options' => $options,
+            'start' => $start,
+            'end' => $end,
+            'points' => $points,
+        ];
+    }
+
+    /**
+     * @param  array{key: string, start: Carbon, end: Carbon, granularity: string, points: int}  $period
      * @return Collection<int, array{date: string, label: string, full_label: string, total: float, height: float}>
      */
-    private function weeklyRevenue(Carbon $today): Collection
+    private function revenueSeries(array $period): Collection
     {
-        $dayNames = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+        $byMonth = $period['granularity'] === 'monthly';
+        $bucket = $byMonth ? match (Payment::query()->getConnection()->getDriverName()) {
+            'pgsql' => "to_char(paid_at, 'YYYY-MM')",
+            'mysql', 'mariadb' => "date_format(paid_at, '%Y-%m')",
+            default => "strftime('%Y-%m', paid_at)",
+        } : 'date(paid_at)';
 
-        $revenueByDay = Payment::paid()
+        $totals = Payment::paid()
             ->forActiveTransactions()
-            ->whereBetween('paid_at', [$today->copy()->subDays(6)->startOfDay(), $today->copy()->endOfDay()])
-            ->get(['amount', 'paid_at'])
-            ->groupBy(fn (Payment $payment): string => $payment->paid_at->toDateString())
-            ->map(fn (Collection $payments): float => (float) $payments->sum('amount'));
+            ->whereBetween('paid_at', [$period['start'], $period['end']])
+            ->selectRaw("{$bucket} as bucket, sum(amount) as total")
+            ->groupBy('bucket')
+            ->toBase()
+            ->pluck('total', 'bucket');
 
-        $weeklyRevenue = collect(range(6, 0))->map(function (int $daysAgo) use ($today, $revenueByDay, $dayNames): array {
-            $date = $today->copy()->subDays($daysAgo);
+        $series = collect(range(0, $period['points'] - 1))->map(function (int $index) use ($period, $byMonth, $totals): array {
+            $date = $period['start']->copy();
+            $byMonth ? $date->addMonths($index) : $date->addDays($index);
+            $key = $date->format($byMonth ? 'Y-m' : 'Y-m-d');
 
             return [
                 'date' => $date->toDateString(),
-                'label' => $dayNames[$date->dayOfWeek],
-                'full_label' => $date->format('d/m'),
-                'total' => (float) ($revenueByDay[$date->toDateString()] ?? 0),
+                'label' => $date->translatedFormat($byMonth ? 'M' : 'D'),
+                'full_label' => $date->translatedFormat($byMonth ? 'F Y' : 'd/m'),
+                'total' => (float) ($totals[$key] ?? 0),
             ];
         });
 
-        $maxRevenue = (float) $weeklyRevenue->max('total');
+        $maxRevenue = (float) $series->max('total');
 
-        return $weeklyRevenue->map(function (array $day) use ($maxRevenue): array {
+        return $series->map(function (array $day) use ($maxRevenue): array {
             $day['height'] = $maxRevenue > 0 && $day['total'] > 0
                 ? max(2.0, ($day['total'] / $maxRevenue) * 100)
                 : 0.0;
@@ -295,34 +387,35 @@ class DashboardController extends Controller
     }
 
     /**
-     * Komposisi nominal pembayaran sah per metode dalam 30 hari terakhir.
+     * Komposisi nominal pembayaran sah per metode dalam periode aktif.
      *
      * @return array{0: Collection<int, array{method: string, total: float, percentage: float, bar_class: string}>, 1: float}
      */
-    private function paymentMethodBreakdown(Carbon $today): array
+    private function paymentMethodBreakdown(Carbon $start, Carbon $end): array
     {
         $totals = Payment::paid()
             ->forActiveTransactions()
-            ->where('paid_at', '>=', $today->copy()->subDays(29)->startOfDay())
-            ->get(['method', 'amount'])
+            ->whereBetween('paid_at', [$start, $end])
+            ->selectRaw('method, sum(amount) as total')
             ->groupBy('method')
-            ->map(fn (Collection $payments): float => (float) $payments->sum('amount'));
+            ->toBase()
+            ->pluck('total', 'method');
 
         return [$this->methodBreakdown($totals), (float) $totals->sum()];
     }
 
     /**
-     * Lima layanan dengan kontribusi pendapatan tertinggi dalam 30 hari terakhir.
+     * Lima layanan dengan kontribusi pendapatan tertinggi dalam periode aktif.
      *
      * @return Collection<int, object{service_name: string, quantity: float, revenue: float, share: float}>
      */
-    private function topServices(Carbon $today): Collection
+    private function topServices(Carbon $start, Carbon $end): Collection
     {
         $topServices = TransactionDetail::query()
             ->join('transactions', 'transactions.id', '=', 'transaction_details.transaction_id')
             ->join('services', 'services.id', '=', 'transaction_details.service_id')
             ->where('transactions.status', '!=', TransactionStatus::Dibatalkan->value)
-            ->where('transactions.created_at', '>=', $today->copy()->subDays(29)->startOfDay())
+            ->whereBetween('transactions.created_at', [$start, $end])
             ->groupBy('services.id', 'services.name')
             ->selectRaw(
                 'services.name as service_name, '
@@ -377,7 +470,7 @@ class DashboardController extends Controller
         $todayTransactions = Transaction::query()
             ->whereDate('created_at', $today)
             ->where('status', '!=', TransactionStatus::Dibatalkan->value)
-            ->select(['id', 'total_amount'])
+            ->select(['id', 'total_amount', 'created_at'])
             ->withSum(['payments as paid_sum' => fn (Builder $query): Builder => $query->paid()], 'amount')
             ->get();
 

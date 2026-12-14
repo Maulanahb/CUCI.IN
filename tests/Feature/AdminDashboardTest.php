@@ -231,6 +231,7 @@ class AdminDashboardTest extends TestCase
     public function test_admin_dashboard_provides_recent_status_activities_and_customers(): void
     {
         $this->travelTo(Carbon::parse('2026-10-20 10:00:00'));
+        $this->customer->forceFill(['created_at' => now()])->save();
 
         $staff = User::factory()->staff()->create(['name' => 'Budi Kasir']);
         $transaction = $this->transaction(75000);
@@ -358,6 +359,106 @@ class AdminDashboardTest extends TestCase
             ->assertSee('2,49 kg')
             ->assertDontSee('2,0 kg')
             ->assertDontSee('2,5 kg');
+    }
+
+    public function test_admin_dashboard_supports_monthly_period_filter(): void
+    {
+        $this->travelTo(Carbon::parse('2026-12-14 12:00'));
+
+        $recentCustomer = Customer::factory()->create(['name' => 'Pelanggan 20 Hari', 'created_at' => now()->subDays(20)]);
+        $oldCustomer = Customer::factory()->create(['name' => 'Pelanggan 40 Hari', 'created_at' => now()->subDays(40)]);
+
+        foreach ([20 => 30000, 40 => 20000] as $days => $amount) {
+            $date = now()->subDays($days);
+            $transaction = $this->transaction(40000);
+            $transaction->forceFill(['created_at' => $date])->save();
+            $this->payment($transaction, $amount, 'Terverifikasi', $date);
+        }
+
+        $response = $this->actingAs($this->admin)->get(route('admin.dashboard', ['period' => 'monthly']));
+        $response->assertOk()->assertSee('Pemasukan 30 Hari Terakhir')->assertViewHas('paymentTotal', 1);
+        $series = $response->viewData('weeklyRevenue');
+        $this->assertCount(30, $series);
+        $this->assertSame(30000.0, $series[9]['total']);
+        $this->assertSame(30, substr_count($response->getContent(), '@click="toggleActive('));
+        $finance = $response->viewData('finance');
+        $this->assertSame(30000.0, $finance['period_revenue']);
+        $this->assertSame(20000.0, $finance['period_previous_revenue']);
+        $this->assertSame(50.0, $finance['period_trend']);
+        $this->assertSame(30000.0, $finance['receivables']);
+        $this->assertSame(1, $response->viewData('stats')['period_transactions']);
+        $this->assertSame(2, $response->viewData('stats')['period_customers']); // setUp customer + recentCustomer
+        $this->assertTrue($response->viewData('recentCustomers')->contains('id', $recentCustomer->id));
+        $this->assertFalse($response->viewData('recentCustomers')->contains('id', $oldCustomer->id));
+        $this->assertCount(2, $response->viewData('recentTransactions'));
+        $this->assertSame(2, $response->viewData('statusCounts')['diterima']);
+    }
+
+    public function test_admin_dashboard_supports_one_year_period_filter(): void
+    {
+        $this->travelTo(Carbon::parse('2026-12-14 12:00'));
+
+        $service = Service::factory()->create();
+        foreach ([
+            '2025-12-20' => 25000,
+            '2026-01-15' => 40000,
+            '2026-06-10' => 60000,
+            '2026-12-05' => 50000,
+        ] as $date => $amount) {
+            $transaction = $this->transaction($amount);
+            $transaction->forceFill(['created_at' => Carbon::parse($date)])->save();
+            $this->detail($transaction, $service, 1, $amount);
+            $this->payment($transaction, $amount, 'Terverifikasi', Carbon::parse($date), 'Transfer');
+        }
+
+        $response = $this->actingAs($this->admin)->get(route('admin.dashboard', ['period' => '1_year']));
+        $response->assertOk()->assertSee('Pemasukan 1 Tahun Terakhir')->assertSee('Transaksi 1 Tahun');
+
+        $series = $response->viewData('weeklyRevenue');
+        $this->assertCount(12, $series);
+        $this->assertSame('Januari 2026', $series->first()['full_label']);
+        $this->assertSame('Desember 2026', $series->last()['full_label']);
+        $this->assertSame(40000.0, $series->first()['total']);
+        $this->assertSame(60000.0, $series[5]['total']);
+        $this->assertSame(50000.0, $series->last()['total']);
+
+        $finance = $response->viewData('finance');
+        $this->assertSame(150000.0, $finance['period_revenue']);
+        $this->assertSame(25000.0, $finance['period_previous_revenue']);
+        $this->assertSame(500.0, $finance['period_trend']);
+        $this->assertSame(3, $response->viewData('stats')['period_transactions']);
+        $this->assertSame(150000.0, $response->viewData('methodBreakdown')->firstWhere('method', 'Transfer')['total']);
+    }
+
+    public function test_admin_dashboard_supports_three_and_six_month_period_filters(): void
+    {
+        $this->travelTo(Carbon::parse('2026-12-14 12:00'));
+        $service = Service::factory()->create();
+        foreach (['2026-06-30' => 5000, '2026-07-01' => 10000, '2026-10-01' => 20000, '2026-10-31' => 30000] as $date => $amount) {
+            $transaction = $this->transaction($amount);
+            $transaction->forceFill(['created_at' => Carbon::parse($date)])->save();
+            $this->detail($transaction, $service, 1, $amount);
+            $this->payment($transaction, $amount, 'Terverifikasi', Carbon::parse($date), 'QRIS');
+        }
+
+        foreach ([3 => [50000.0, 0.0, 0.0], 6 => [10000.0, 0.0, 0.0, 50000.0, 0.0, 0.0]] as $months => $expected) {
+            $response = $this->actingAs($this->admin)->get(route('admin.dashboard', ['period' => $months.'_months']));
+            $response->assertOk()->assertSee("Pemasukan {$months} Bulan Terakhir");
+            $series = $response->viewData('weeklyRevenue');
+            $this->assertSame($expected, $series->pluck('total')->all());
+            $this->assertSame('Desember 2026', $series->last()['full_label']);
+            $this->assertSame(array_sum($expected), $response->viewData('methodBreakdown')->firstWhere('method', 'QRIS')['total']);
+            $this->assertSame(array_sum($expected), $response->viewData('topServices')->first()->revenue);
+        }
+    }
+
+    public function test_admin_dashboard_falls_back_to_weekly_for_invalid_period(): void
+    {
+        $response = $this->actingAs($this->admin)->get(route('admin.dashboard', ['period' => 'invalid']));
+        $response->assertOk()->assertSee('Pemasukan 7 Hari Terakhir')->assertSee('Transaksi 7 Hari');
+        $this->assertSame('weekly', $response->viewData('period')['key']);
+        $this->assertCount(7, $response->viewData('weeklyRevenue'));
+        $this->assertNull($response->viewData('finance')['period_trend']);
     }
 
     private function transaction(float $totalAmount, TransactionStatus $status = TransactionStatus::Diterima): Transaction

@@ -44,33 +44,64 @@
                     </x-ui.button>
                 </div>
             </div>
+
+            <div class="mt-5 flex flex-col gap-3 border-t border-slate-100 pt-4 sm:flex-row sm:items-center sm:justify-between">
+                <div class="flex flex-wrap items-center gap-2 text-xs text-slate-600">
+                    <span class="inline-flex items-center gap-1.5 rounded-lg bg-slate-50 px-2.5 py-1.5 font-medium tabular-nums text-slate-700 ring-1 ring-slate-200/80">
+                        <x-lucide-calendar-days class="size-3.5 text-brand-600" aria-hidden="true" />
+                        <span>Periode: {{ $period['range_label'] }}</span>
+                    </span>
+                </div>
+
+                <nav aria-label="Periode analitik" class="max-w-full overflow-x-auto">
+                    <div class="inline-flex min-w-full rounded-xl bg-slate-100 p-1 ring-1 ring-slate-200/80 sm:min-w-0">
+                        @foreach ($period['options'] as $key => $label)
+                            <a
+                                href="{{ route('admin.dashboard', ['period' => $key]) }}"
+                                @if ($period['key'] === $key) aria-current="page" @endif
+                                @class([
+                                    'flex min-h-8 pointer-coarse:min-h-11 flex-1 items-center justify-center whitespace-nowrap rounded-lg px-2.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-600 sm:flex-none sm:px-3',
+                                    'bg-white text-brand-700 shadow-xs ring-1 ring-slate-200/70' => $period['key'] === $key,
+                                    'text-slate-600 hover:text-slate-900' => $period['key'] !== $key,
+                                ])
+                            >{{ $label }}</a>
+                        @endforeach
+                    </div>
+                </nav>
+            </div>
         </div>
 
-        {{-- Ringkasan Master Data Monolitik --}}
-        <section aria-label="Ringkasan master data" class="grid grid-cols-2 overflow-hidden rounded-2xl border border-slate-200 bg-white lg:grid-cols-4">
-            {{-- Total Pengguna --}}
+        {{-- Ringkasan Pertumbuhan & Master Data --}}
+        <section aria-label="Ringkasan periode dan master data" class="grid grid-cols-2 overflow-hidden rounded-2xl border border-slate-200 bg-white lg:grid-cols-4">
+            {{-- Pengguna Baru --}}
             <div class="border-b border-r border-slate-200 p-4 sm:p-5 lg:border-b-0">
                 <div class="flex items-center justify-between gap-2">
-                    <span class="text-xs font-medium text-slate-600">Total Pengguna</span>
+                    <span class="text-xs font-medium text-slate-600">Pengguna Baru</span>
                     <div class="flex size-7 items-center justify-center rounded-lg bg-slate-100 text-slate-600">
                         <x-lucide-shield-check class="size-4" aria-hidden="true" />
                     </div>
                 </div>
                 <p class="mt-2 font-mono text-xl font-bold tabular-nums text-slate-900 sm:text-2xl">
-                    {{ number_format($stats['total_users'], 0, ',', '.') }}
+                    {{ number_format($stats['period_users'], 0, ',', '.') }}
+                </p>
+                <p class="mt-1 text-xs tabular-nums text-slate-500">
+                    dari {{ number_format($stats['total_users'], 0, ',', '.') }} total pengguna
                 </p>
             </div>
 
-            {{-- Total Pelanggan --}}
+            {{-- Pelanggan Baru --}}
             <div class="border-b border-slate-200 p-4 sm:p-5 lg:border-b-0 lg:border-r">
                 <div class="flex items-center justify-between gap-2">
-                    <span class="text-xs font-medium text-slate-600">Total Pelanggan</span>
+                    <span class="text-xs font-medium text-slate-600">Pelanggan Baru</span>
                     <div class="flex size-7 items-center justify-center rounded-lg bg-brand-50 text-brand-600">
                         <x-lucide-users class="size-4" aria-hidden="true" />
                     </div>
                 </div>
                 <p class="mt-2 font-mono text-xl font-bold tabular-nums text-slate-900 sm:text-2xl">
-                    {{ number_format($stats['total_customers'], 0, ',', '.') }}
+                    {{ number_format($stats['period_customers'], 0, ',', '.') }}
+                </p>
+                <p class="mt-1 text-xs tabular-nums text-slate-500">
+                    dari {{ number_format($stats['total_customers'], 0, ',', '.') }} total pelanggan
                 </p>
             </div>
 
@@ -85,18 +116,24 @@
                 <p class="mt-2 font-mono text-xl font-bold tabular-nums text-slate-900 sm:text-2xl">
                     {{ number_format($stats['total_services'], 0, ',', '.') }}
                 </p>
+                <p class="mt-1 text-xs tabular-nums text-slate-500">
+                    {{ number_format($stats['active_services_used'], 0, ',', '.') }} dipakai periode ini
+                </p>
             </div>
 
-            {{-- Total Transaksi --}}
+            {{-- Transaksi Periode --}}
             <div class="p-4 sm:p-5">
                 <div class="flex items-center justify-between gap-2">
-                    <span class="text-xs font-medium text-slate-600">Total Transaksi</span>
+                    <span class="text-xs font-medium text-slate-600">Transaksi {{ $period['short_label'] }}</span>
                     <div class="flex size-7 items-center justify-center rounded-lg bg-sky-50 text-sky-600">
                         <x-lucide-receipt class="size-4" aria-hidden="true" />
                     </div>
                 </div>
                 <p class="mt-2 font-mono text-xl font-bold tabular-nums text-slate-900 sm:text-2xl">
-                    {{ number_format($stats['total_transactions'], 0, ',', '.') }}
+                    {{ number_format($stats['period_transactions'], 0, ',', '.') }}
+                </p>
+                <p class="mt-1 text-xs tabular-nums text-slate-500">
+                    dari {{ number_format($stats['total_transactions'], 0, ',', '.') }} total transaksi
                 </p>
             </div>
         </section>
@@ -135,18 +172,29 @@
                 @endif
             </div>
 
-            {{-- Pemasukan Bulan Ini --}}
+            {{-- Pemasukan Periode --}}
             <div class="border-b border-slate-200 p-4 sm:p-5 lg:p-6 xl:border-b-0 xl:border-r">
                 <div class="flex items-center justify-between gap-2">
-                    <span class="text-xs font-medium text-slate-600">Pemasukan Bulan Ini</span>
+                    <span class="text-xs font-medium text-slate-600">Pemasukan {{ $period['label'] }}</span>
                     <div class="flex size-9 items-center justify-center rounded-xl bg-brand-50 text-brand-700">
                         <x-lucide-calendar-days class="size-4" aria-hidden="true" />
                     </div>
                 </div>
                 <p class="mt-3 font-mono text-xl font-bold tracking-tight tabular-nums text-slate-900 sm:text-2xl xl:text-3xl">
-                    <x-ui.money :value="$finance['month']" />
+                    <x-ui.money :value="$finance['period_revenue']" />
                 </p>
-                <p class="mt-1.5 text-xs text-slate-500">Akumulasi pembayaran sah bulan berjalan.</p>
+                @if ($finance['period_trend'] !== null)
+                    <p class="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs text-slate-500">
+                        <span @class([
+                            'inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 font-mono font-semibold tabular-nums',
+                            'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/70' => $finance['period_trend'] >= 0,
+                            'bg-rose-50 text-rose-700 ring-1 ring-rose-200/70' => $finance['period_trend'] < 0,
+                        ])>{{ $finance['period_trend'] > 0 ? '+' : '' }}{{ number_format($finance['period_trend'], 1, ',', '.') }}%</span>
+                        <span>dibanding periode sebelumnya</span>
+                    </p>
+                @else
+                    <p class="mt-1.5 text-xs text-slate-500">{{ $period['range_label'] }}</p>
+                @endif
             </div>
 
             {{-- Piutang Berjalan --}}
@@ -163,26 +211,26 @@
                 <p class="mt-1.5 text-xs text-slate-500">Sisa tagihan transaksi yang belum lunas.</p>
             </div>
 
-            {{-- Transaksi Hari Ini --}}
+            {{-- Rata-Rata Nota & Transaksi Periode --}}
             <div class="p-4 sm:p-5 lg:p-6">
                 <div class="flex items-center justify-between gap-2">
-                    <span class="text-xs font-medium text-slate-600">Transaksi Hari Ini</span>
+                    <span class="text-xs font-medium text-slate-600">Rata-Rata per Nota</span>
                     <div class="flex size-9 items-center justify-center rounded-xl bg-slate-100 text-slate-700">
                         <x-lucide-receipt-text class="size-4" aria-hidden="true" />
                     </div>
                 </div>
                 <p class="mt-3 font-mono text-xl font-bold tracking-tight tabular-nums text-slate-900 sm:text-2xl xl:text-3xl">
-                    {{ number_format($finance['transactions_today'], 0, ',', '.') }}
+                    <x-ui.money :value="$finance['period_average_ticket']" />
                 </p>
                 <p class="mt-1.5 text-xs text-slate-500">
-                    Rata-rata <span class="font-mono font-semibold text-slate-700"><x-ui.money :value="$finance['average_ticket']" /></span> per nota.
+                    Hari ini <span class="font-mono font-semibold text-slate-700">{{ number_format($finance['transactions_today'], 0, ',', '.') }}</span> transaksi.
                 </p>
             </div>
         </section>
 
         {{-- Grafik Pemasukan & Status Pembayaran --}}
         <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
-            {{-- Area Chart Pemasukan 7 Hari --}}
+            {{-- Area Chart Pemasukan --}}
             @php
                 $maxRevenue = (float) ($weeklyRevenue->max('total') ?: 1);
                 $avgRevenue = $weeklyRevenue->count() > 0 ? (int) round($weeklyRevenue->avg('total')) : 0;
@@ -246,7 +294,7 @@
                             <x-lucide-trending-up class="size-4" aria-hidden="true" />
                         </span>
                         <div>
-                            <h2 class="text-sm font-bold text-slate-900 sm:text-base">Pemasukan 7 Hari Terakhir</h2>
+                            <h2 class="text-sm font-bold text-slate-900 sm:text-base">Pemasukan {{ $period['label'] }}</h2>
                             <p class="text-xs text-slate-500">Hanya pembayaran tunai, transfer, dan QRIS yang sudah sah.</p>
                         </div>
                     </div>
@@ -262,7 +310,7 @@
                         @endif
                         <div class="flex items-center gap-2 rounded-lg border border-slate-200/80 bg-slate-50/80 px-3 py-1.5">
                             <div class="text-left sm:text-right">
-                                <p class="text-xs font-semibold uppercase leading-none tracking-wider text-slate-500">Total 7 Hari</p>
+                                <p class="text-xs font-semibold uppercase leading-none tracking-wider text-slate-500">Total {{ $period['short_label'] }}</p>
                                 <p class="mt-0.5 font-mono text-sm font-bold leading-none tabular-nums text-brand-700">
                                     <x-ui.money :value="$weeklyTotal" />
                                 </p>
@@ -295,10 +343,10 @@
                     <div class="relative w-full rounded-2xl border border-slate-100 bg-slate-50/50 p-3 pt-4 sm:p-4 sm:pt-5">
                         {{-- SVG Canvas --}}
                         @if ($weeklyTotal == 0)
-                            <p class="grid h-52 place-items-center text-center text-sm text-slate-600">Belum ada pembayaran sah 7 hari terakhir.</p>
+                            <p class="grid h-52 place-items-center text-center text-sm text-slate-600">{{ $period['empty_message'] }}</p>
                         @else
                         <svg viewBox="0 0 700 250" class="h-52 w-full overflow-visible sm:h-60" preserveAspectRatio="none" role="img" aria-labelledby="revenue-chart-title">
-                            <title id="revenue-chart-title">Grafik pemasukan 7 hari terakhir, total Rp {{ number_format($weeklyTotal ?? 0, 0, ',', '.') }}</title>
+                            <title id="revenue-chart-title">Grafik pemasukan {{ strtolower($period['label']) }}, total Rp {{ number_format($weeklyTotal ?? 0, 0, ',', '.') }}</title>
                             <defs>
                                 <linearGradient id="revenueAreaGrad" x1="0" y1="0" x2="0" y2="1">
                                     <stop offset="0%" style="stop-color: var(--color-brand-700)" stop-opacity="0.18" />
@@ -405,15 +453,15 @@
                             x-show="activeIdx !== null"
                             class="pointer-events-none absolute z-10 mb-2.5 -translate-y-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-slate-800 ring-1 ring-slate-900/5 whitespace-nowrap transition-[left,top] duration-100"
                             :class="{
-                                '-translate-x-[92%]': (activeIdx ?? lastIdx) >= 5,
-                                '-translate-x-[8%]': (activeIdx ?? lastIdx) <= 1,
-                                '-translate-x-1/2': (activeIdx ?? lastIdx) > 1 && (activeIdx ?? lastIdx) < 5
+                                '-translate-x-[92%]': tooltipPoint?.pctX >= 75,
+                                '-translate-x-[8%]': tooltipPoint?.pctX <= 25,
+                                '-translate-x-1/2': tooltipPoint?.pctX > 25 && tooltipPoint?.pctX < 75
                             }"
                             :style="tooltipPoint ? `left: ${tooltipPoint.pctX}%; top: ${tooltipPoint.pctY}%;` : ''"
                             role="tooltip"
                         >
                             <div class="flex items-center gap-2">
-                                <span class="text-xs font-semibold text-slate-500" x-text="tooltipPoint ? (tooltipPoint.label + ', ' + tooltipPoint.full_label) : ''"></span>
+                                <span class="text-xs font-semibold text-slate-500" x-text="tooltipPoint ? ({{ Js::from($period['granularity'] === 'monthly') }} ? tooltipPoint.full_label : (tooltipPoint.label + ', ' + tooltipPoint.full_label)) : ''"></span>
                                 <template x-if="tooltipPoint?.is_peak">
                                     <span class="rounded-md bg-amber-50 px-1.5 py-0.5 text-xs font-bold text-amber-700 ring-1 ring-inset ring-amber-500/20">Puncak</span>
                                 </template>
@@ -432,6 +480,7 @@
                         {{-- Hitbox Buttons for Pointer, Touch & Keyboard Navigation --}}
                         <div
                             class="absolute inset-0 flex"
+                            style="margin-inline: {{ max(0, ($padX - $stepX / 2) / $viewWidth * 100) }}%;"
                             @pointerleave="if ($event.pointerType === 'mouse') setActive(null)"
                             @focusout="if (!$el.contains($event.relatedTarget)) setActive(null)"
                         >
@@ -459,12 +508,16 @@
                     <div class="mt-2.5 px-3 sm:px-4" aria-hidden="true">
                         <div class="relative h-6 w-full">
                             @foreach ($chartPoints as $idx => $pt)
+                                @continue($period['key'] === 'monthly' && $idx % 5 !== 0 && !$loop->last)
                                 <span
-                                    class="absolute -translate-x-1/2 text-center text-xs transition-colors duration-150"
+                                    @class([
+                                        'absolute -translate-x-1/2 whitespace-nowrap text-center text-xs transition-colors duration-150',
+                                        'hidden sm:inline' => $period['key'] === '1_year' && $idx % 2 === 1 && !$loop->last,
+                                    ])
                                     :class="activeIdx === {{ $idx }} ? 'font-bold text-brand-700' : '{{ $loop->last ? 'font-bold text-brand-700' : 'text-slate-500 font-medium' }}'"
                                     style="left: {{ $pt['pctX'] }}%;"
                                 >
-                                    {{ $pt['label'] }}
+                                    {{ $period['key'] === 'monthly' ? substr($pt['full_label'], 0, 2) : $pt['label'] }}
                                 </span>
                             @endforeach
                         </div>
@@ -475,17 +528,17 @@
                             Lihat data tabel
                         </summary>
                         <table class="mt-2 w-full text-left text-xs">
-                            <caption class="sr-only">Tabel pemasukan 7 hari terakhir</caption>
+                            <caption class="sr-only">Tabel pemasukan {{ strtolower($period['label']) }}</caption>
                             <thead>
                                 <tr class="border-b border-slate-100 text-slate-500">
-                                    <th scope="col" class="pb-2 font-semibold">Tanggal</th>
+                                    <th scope="col" class="pb-2 font-semibold">{{ $period['granularity'] === 'monthly' ? 'Bulan' : 'Tanggal' }}</th>
                                     <th scope="col" class="pb-2 text-right font-semibold">Pemasukan</th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-slate-100 text-slate-700">
                                 @foreach ($weeklyRevenue as $day)
                                     <tr>
-                                        <td class="py-1.5">{{ $day['label'] }}, {{ $day['full_label'] }}</td>
+                                        <td class="py-1.5">{{ $period['granularity'] === 'monthly' ? $day['full_label'] : $day['label'].', '.$day['full_label'] }}</td>
                                         <td class="py-1.5 text-right font-mono font-semibold tabular-nums">
                                             <x-ui.money :value="$day['total']" />
                                         </td>
@@ -498,7 +551,7 @@
 
                 {{-- Bottom Method Payment Breakdown --}}
                 <div class="mt-4 flex flex-wrap items-center justify-between gap-2.5 border-t border-slate-100 pt-3.5">
-                    <span class="text-xs font-medium text-slate-500">Metode bayar 30 hari terakhir:</span>
+                    <span class="text-xs font-medium text-slate-500">Metode bayar {{ strtolower($period['label']) }}:</span>
                     <div class="flex flex-wrap items-center gap-2">
                         @if ($methodTotal > 0)
                             @foreach ($methodBreakdown as $method)
@@ -521,7 +574,7 @@
                         <x-lucide-pie-chart class="size-4 text-brand-600" aria-hidden="true" />
                         <h2 class="text-sm font-bold text-slate-900 sm:text-base">Status Pembayaran</h2>
                     </div>
-                    <p class="mt-0.5 text-xs text-slate-500">Seluruh transaksi aktif di sistem.</p>
+                    <p class="mt-0.5 text-xs text-slate-500">Transaksi nonbatal {{ strtolower($period['label']) }}.</p>
                 </div>
 
                 @if ($paymentTotal > 0)
@@ -583,12 +636,18 @@
 
         {{-- Pipeline Status Cucian Real-Time --}}
         <div class="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
-            <div class="mb-4 border-b border-slate-100 pb-3">
-                <div class="flex items-center gap-2">
-                    <x-lucide-activity class="size-4 text-brand-600" aria-hidden="true" />
-                    <h2 class="text-sm font-bold text-slate-900 sm:text-base">Antrean &amp; Status Operasional Cucian</h2>
+            <div class="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <x-lucide-activity class="size-4 text-brand-600" aria-hidden="true" />
+                        <h2 class="text-sm font-bold text-slate-900 sm:text-base">Antrean &amp; Status Operasional Cucian</h2>
+                    </div>
+                    <p class="mt-0.5 text-xs text-slate-500">Distribusi status pengerjaan cucian saat ini di seluruh sistem.</p>
                 </div>
-                <p class="mt-0.5 text-xs text-slate-500">Distribusi status pengerjaan cucian di seluruh sistem.</p>
+                <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200/70">
+                    <span class="size-1.5 rounded-full bg-emerald-500" aria-hidden="true"></span>
+                    <span>Live</span>
+                </span>
             </div>
 
             <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -656,8 +715,14 @@
                             <x-lucide-receipt class="size-4" aria-hidden="true" />
                         </div>
                         <div>
-                            <h2 id="admin-recent-transactions-heading" class="text-sm font-bold text-slate-900 sm:text-base">Transaksi Terbaru</h2>
-                            <p class="text-xs text-slate-500">5 transaksi terbaru.</p>
+                            <div class="flex items-center gap-2">
+                                <h2 id="admin-recent-transactions-heading" class="text-sm font-bold text-slate-900 sm:text-base">Transaksi Terbaru</h2>
+                                <span class="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200/70">
+                                    <span class="size-1.5 rounded-full bg-emerald-500" aria-hidden="true"></span>
+                                    <span>Live</span>
+                                </span>
+                            </div>
+                            <p class="text-xs text-slate-500">5 transaksi terbaru di sistem.</p>
                         </div>
                     </div>
                     <a
@@ -783,18 +848,18 @@
                 @endif
             </div>
 
-            {{-- Card Layanan Terlaris 30 Hari --}}
+            {{-- Card Layanan Terlaris --}}
             <div class="flex min-w-0 flex-col rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 lg:col-span-1">
                 <div class="mb-4 flex items-center gap-2 border-b border-slate-100 pb-3">
                     <x-lucide-trophy class="size-4 text-brand-600" aria-hidden="true" />
                     <div>
                         <h2 class="text-sm font-bold text-slate-900 sm:text-base">Layanan Terlaris</h2>
-                        <p class="text-xs text-slate-500">Kontribusi 30 hari terakhir.</p>
+                        <p class="text-xs text-slate-500">Kontribusi {{ strtolower($period['label']) }}.</p>
                     </div>
                 </div>
 
                 @if ($topServices->isEmpty())
-                    <p class="flex flex-1 items-center justify-center py-6 text-center text-xs text-slate-500">Belum ada layanan terjual dalam 30 hari terakhir.</p>
+                    <p class="flex flex-1 items-center justify-center py-6 text-center text-xs text-slate-500">Belum ada layanan terjual dalam {{ strtolower($period['label']) }}.</p>
                 @else
                     <div class="space-y-4">
                         @foreach ($topServices as $service)
@@ -823,8 +888,8 @@
 
         {{-- Baris 2: Aktivitas Cucian & Pelanggan Baru (Sejajar 1:1) --}}
         <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
-            <x-dashboard.activity-feed :activities="$recentActivities" prefix="admin" />
-            <x-dashboard.new-customers :customers="$recentCustomers" prefix="admin" />
+            <x-dashboard.activity-feed :activities="$recentActivities" prefix="admin" :live="true" />
+            <x-dashboard.new-customers :customers="$recentCustomers" prefix="admin" :period-label="$period['label']" />
         </div>
 
         {{-- Baris 3: Katalog Layanan Aktif (Strip Horizontal 4 Kolom) --}}

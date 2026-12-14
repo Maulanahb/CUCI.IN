@@ -1,6 +1,7 @@
 @props([
     'customers',
     'prefix' => null,
+    'periodLabel' => null,
 ])
 
 @php
@@ -16,7 +17,11 @@
             <div>
                 <h2 class="text-sm font-bold text-slate-900 sm:text-base">Pelanggan Baru</h2>
                 <p class="text-xs text-slate-500">
-                    {{ $customers->isEmpty() ? 'Pendaftar terbaru.' : '5 pelanggan terbaru.' }}
+                    @if ($periodLabel)
+                        {{ $customers->isEmpty() ? 'Pendaftar baru '.strtolower($periodLabel).'.' : '5 pelanggan baru '.strtolower($periodLabel).'.' }}
+                    @else
+                        {{ $customers->isEmpty() ? 'Pendaftar terbaru.' : '5 pelanggan terbaru.' }}
+                    @endif
                 </p>
             </div>
         </div>
